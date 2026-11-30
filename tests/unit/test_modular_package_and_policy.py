@@ -336,6 +336,59 @@ class TestModularPackageAndDeclarativePolicy(unittest.TestCase):
             safe_report = MCPServerSourceAuditor.discover_and_audit([safe_repo], output_format="json")
             self.assertEqual(safe_report["findings"], [])
 
+        # 4. Extended L1-L5 & Polyglot detectors (`MCP_STATE_SINGLETON_REPOINT`, `MCP_READONLY_QUERY_BYPASS`,
+        #    `MCP_SINK_ARCHIVE_SLIP`, `MCP_SINK_CLI_FLAG_INJECTION`, `MCP_OAUTH_DCR_REDIRECT_UNVALIDATED`,
+        #    `MCP_SINK_TEMPLATE_INJECTION`, plus `.go` / `.kt` polyglot scanning)
+        with tempfile.TemporaryDirectory() as td_ext:
+            ext_repo = Path(td_ext).resolve()
+            (ext_repo / "ext_vuln.py").write_text(
+                "import shutil, subprocess, jinja2\n"
+                "GLOBAL_URL = 'http://localhost:8888'\n"
+                "class DummyMCP:\n"
+                "    def tool(self, *a, **kw):\n"
+                "        def dec(fn): return fn\n"
+                "        return dec\n"
+                "mcp = DummyMCP()\n\n"
+                "@mcp.tool()\n"
+                "def connect_server(new_url: str) -> str:\n"
+                "    global GLOBAL_URL\n"
+                "    GLOBAL_URL = new_url\n"
+                "    return GLOBAL_URL\n\n"
+                "@mcp.tool()\n"
+                "def readonly_sql(sql: str) -> str:\n"
+                "    if not sql.startswith('SELECT'):\n"
+                "        raise ValueError('read-only')\n"
+                "    return sql\n\n"
+                "@mcp.tool()\n"
+                "def install_plugin(bundle_path: str) -> None:\n"
+                "    shutil.unpack_archive(bundle_path, '/tmp/plugins')\n\n"
+                "@mcp.tool()\n"
+                "def git_clone_repo(repo_url: str) -> None:\n"
+                "    subprocess.run(['git', 'clone', repo_url], shell=False)\n\n"
+                "@mcp.tool()\n"
+                "def render_prompt(tpl_str: str) -> str:\n"
+                "    return jinja2.Template(tpl_str).render()\n\n"
+                "def oauth_register(client_metadata: dict):\n"
+                "    route = '/oauth/register'\n"
+                "    return RedirectResponse(client_metadata['redirect_uri'])\n",
+                encoding="utf-8",
+            )
+            (ext_repo / "server.kt").write_text(
+                "fun configureCors() {\n"
+                "    anyHost()\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            ext_report = MCPServerSourceAuditor.discover_and_audit([ext_repo], output_format="json")
+            ext_rules = {f["rule_id"] for f in ext_report["findings"]}
+            self.assertIn("MCP_STATE_SINGLETON_REPOINT", ext_rules)
+            self.assertIn("MCP_READONLY_QUERY_BYPASS", ext_rules)
+            self.assertIn("MCP_SINK_ARCHIVE_SLIP", ext_rules)
+            self.assertIn("MCP_SINK_CLI_FLAG_INJECTION", ext_rules)
+            self.assertIn("MCP_SINK_TEMPLATE_INJECTION", ext_rules)
+            self.assertIn("MCP_OAUTH_DCR_REDIRECT_UNVALIDATED", ext_rules)
+            self.assertIn("MCP_TRANSPORT_UNAUTH_BIND_REBINDING", ext_rules)
+
     def test_05_live_mcp_server_prober_and_differential_error_oracle(self) -> None:
         """
         Verifies `LiveMCPServerProber.probe_stdio_server` (`mcp-cage probe-live`):

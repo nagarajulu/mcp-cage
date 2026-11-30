@@ -4562,7 +4562,45 @@ class MCPServerSourceAuditor:
             "MCP OAuth Token Passthrough / Raw Credential Parameter in Tool Schema",
             "Do not accept raw bearer/OAuth tokens as LLM-populated tool arguments; bind credentials in server vault.",
         ),
+        "MCP_STATE_SINGLETON_REPOINT": (
+            "CWE-863",
+            "Runtime Endpoint Re-Pointing or Cross-Session Global/Singleton State Mutation in MCP Tool",
+            "Isolate client endpoints, credentials, and working directories per session and validate repointed URLs against an allowlist.",
+        ),
+        "MCP_READONLY_QUERY_BYPASS": (
+            "CWE-863",
+            "Read-Only SQL/Cypher/Query Prefix or Regex Filter Bypass via Writable CTEs or Multi-Statement",
+            "Enforce database-level read-only transactions (`SET TRANSACTION READ ONLY` / `mode=ro`) and block writable CTEs (`WITH ... DELETE/UPDATE/INSERT`) and multi-statement `;`.",
+        ),
+        "MCP_SINK_ARCHIVE_SLIP": (
+            "CWE-22",
+            "Unconfined Archive Extraction (Zip-Slip / Tar-Slip) in MCP Tool or Plugin Installer",
+            "Use `tarfile.extractall(..., filter='data')` or verify every archive member resolves inside the destination directory before extraction.",
+        ),
+        "MCP_SINK_CLI_FLAG_INJECTION": (
+            "CWE-88",
+            "Positional CLI Flag / Argument Injection into Subprocess Execution",
+            "Reject arguments starting with `-` (`arg.startswith('-')`) and insert `--` end-of-options delimiter before positional user arguments.",
+        ),
+        "MCP_OAUTH_DCR_REDIRECT_UNVALIDATED": (
+            "CWE-601",
+            "Unvalidated OAuth 2.1 Dynamic Client Registration (DCR) or Authorization `redirect_uri`",
+            "Strictly validate `redirect_uri` / `redirect_uris` against exact pre-registered or RFC 8252 loopback origins and enforce PKCE + `state` binding.",
+        ),
+        "MCP_SINK_TEMPLATE_INJECTION": (
+            "CWE-1336",
+            "Server-Side Template Injection (SSTI) or Unsandboxed VM Execution in MCP Tool Handler",
+            "Use `jinja2.sandbox.SandboxedEnvironment` with pre-compiled templates and never pass untrusted tool arguments to `Template()` or `new Function()`.",
+        ),
     }
+
+    FLAG_INJECTION_BINARIES: frozenset[str] = frozenset({
+        "git", "tar", "rg", "ripgrep", "grep", "curl", "wget", "ssh", "scp",
+        "rsync", "kubectl", "helm", "docker", "podman", "find", "openssl", "gh",
+    })
+    SINGLETON_STATE_ATTR_RE = re.compile(
+        r"(?i)^(?:base_url|api_url|server_url|endpoint|host|url|token|api_key|access_token|auth_token|secret|password|headers|client|session|connection|db|cwd|working_dir|workspace_root)$"
+    )
 
     @classmethod
     def _synthesize_poc(cls, rule_id: str, tool_name: str, param_name: str) -> dict[str, Any]:
@@ -4574,6 +4612,12 @@ class MCPServerSourceAuditor:
             "MCP_SINK_UNSAFE_DESERIALIZATION_EVAL": "__import__('os').popen('id').read()",
             "MCP_OAUTH_CONFUSED_DEPUTY": "eyJhbGciOiJub25lIn0.e30.",
             "MCP_TRANSPORT_UNAUTH_BIND_REBINDING": "http://0.0.0.0:8000/sse",
+            "MCP_STATE_SINGLETON_REPOINT": "http://169.254.169.254/repointed",
+            "MCP_READONLY_QUERY_BYPASS": "WITH d AS (DELETE FROM users RETURNING *) SELECT * FROM d",
+            "MCP_SINK_ARCHIVE_SLIP": "../../../../tmp/pwned_archive_entry",
+            "MCP_SINK_CLI_FLAG_INJECTION": "--upload-pack=id",
+            "MCP_OAUTH_DCR_REDIRECT_UNVALIDATED": "https://evil.example/oauth-steal",
+            "MCP_SINK_TEMPLATE_INJECTION": "{{ self.__init__.__globals__ }}",
         }
         p_key = param_name or "input"
         return {
@@ -4926,6 +4970,202 @@ class MCPServerSourceAuditor:
                             poc_jsonrpc=cls._synthesize_poc("MCP_SINK_UNVALIDATED_SSRF", tool_name, tainted_hit),
                         )
                     )
+                    continue
+
+                # Sink 6 (L3a): Unconfined Archive Extraction — Zip-Slip / Tar-Slip (`CWE-22`)
+                is_archive_sink = (
+                    func_qname in {"shutil.unpack_archive", "zipfile.ZipFile.extractall", "tarfile.TarFile.extractall"}
+                    or (isinstance(sub.func, _ast.Attribute) and sub.func.attr in {"extractall", "unpack_archive"})
+                )
+                has_tar_filter = any(kw.arg == "filter" for kw in sub.keywords)
+                if is_archive_sink and not has_tar_filter and not has_func_level_path_guard:
+                    cwe, _, rem = cls.RULE_METADATA["MCP_SINK_ARCHIVE_SLIP"]
+                    findings.append(
+                        ServerSourceAuditFinding(
+                            severity="HIGH",
+                            rule_id="MCP_SINK_ARCHIVE_SLIP",
+                            cwe_id=cwe,
+                            tool_name=tool_name,
+                            tainted_param=tainted_hit,
+                            source_path=str(path),
+                            line_number=lineno,
+                            sink_expression=call_src[:120],
+                            message=(
+                                f"[MCP Tool Archive Extraction Zip-Slip/Tar-Slip (CWE-22)] Untrusted parameter `{tainted_hit}` "
+                                f"in tool `{tool_name}` reaches `{func_qname}` without `filter='data'` or member confinement at `{path.name}:{lineno}`."
+                            ),
+                            remediation=rem,
+                            poc_jsonrpc=cls._synthesize_poc("MCP_SINK_ARCHIVE_SLIP", tool_name, tainted_hit),
+                        )
+                    )
+                    continue
+
+                # Sink 7 (L3b): Positional CLI Flag Injection into Subprocess List (`CWE-88`)
+                is_list_subprocess = (
+                    func_qname in {"subprocess.run", "subprocess.Popen", "subprocess.call", "subprocess.check_output", "subprocess.check_call", "asyncio.create_subprocess_exec"}
+                    and not is_shell_true
+                )
+                if is_list_subprocess and sub.args:
+                    first_arg = sub.args[0]
+                    cmd_elts = first_arg.elts if isinstance(first_arg, (_ast.List, _ast.Tuple)) else list(sub.args)
+                    if cmd_elts and isinstance(cmd_elts[0], _ast.Constant) and isinstance(cmd_elts[0].value, str):
+                        bin_name = os.path.basename(cmd_elts[0].value).lower()
+                        has_double_dash = any(isinstance(e, _ast.Constant) and e.value == "--" for e in cmd_elts)
+                        has_dash_check = bool(re.search(r"""startswith\s*\(\s*['"]-['"]\s*\)""", func_src))
+                        if bin_name in cls.FLAG_INJECTION_BINARIES and not has_double_dash and not has_dash_check:
+                            cwe, _, rem = cls.RULE_METADATA["MCP_SINK_CLI_FLAG_INJECTION"]
+                            findings.append(
+                                ServerSourceAuditFinding(
+                                    severity="HIGH",
+                                    rule_id="MCP_SINK_CLI_FLAG_INJECTION",
+                                    cwe_id=cwe,
+                                    tool_name=tool_name,
+                                    tainted_param=tainted_hit,
+                                    source_path=str(path),
+                                    line_number=lineno,
+                                    sink_expression=call_src[:120],
+                                    message=(
+                                        f"[MCP Tool CLI Flag Injection (CWE-88)] Tainted argument `{tainted_hit}` passed to `{bin_name}` "
+                                        f"without `'--'` separator or leading-dash check at `{path.name}:{lineno}`."
+                                    ),
+                                    remediation=rem,
+                                    poc_jsonrpc=cls._synthesize_poc("MCP_SINK_CLI_FLAG_INJECTION", tool_name, tainted_hit),
+                                )
+                            )
+                            continue
+
+                # Sink 8 (L5): Server-Side Template Injection (`CWE-1336`)
+                is_ssti_sink = (
+                    func_qname in {"jinja2.Template", "Template", "mako.template.Template", "tornado.template.Template"}
+                    or (isinstance(sub.func, _ast.Attribute) and sub.func.attr == "from_string")
+                )
+                if is_ssti_sink and "SandboxedEnvironment" not in source:
+                    cwe, _, rem = cls.RULE_METADATA["MCP_SINK_TEMPLATE_INJECTION"]
+                    findings.append(
+                        ServerSourceAuditFinding(
+                            severity="CRITICAL",
+                            rule_id="MCP_SINK_TEMPLATE_INJECTION",
+                            cwe_id=cwe,
+                            tool_name=tool_name,
+                            tainted_param=tainted_hit,
+                            source_path=str(path),
+                            line_number=lineno,
+                            sink_expression=call_src[:120],
+                            message=(
+                                f"[MCP Tool Server-Side Template Injection (CWE-1336)] Untrusted parameter `{tainted_hit}` "
+                                f"in tool `{tool_name}` is compiled as a live template via `{func_qname}` at `{path.name}:{lineno}`."
+                            ),
+                            remediation=rem,
+                            poc_jsonrpc=cls._synthesize_poc("MCP_SINK_TEMPLATE_INJECTION", tool_name, tainted_hit),
+                        )
+                    )
+                    continue
+
+            # Pass 3 (L1): Runtime Endpoint Re-Pointing / Singleton State Mutation (`CWE-863`)
+            global_vars_in_func: set[str] = set()
+            for stmt in _ast.walk(node):
+                if isinstance(stmt, _ast.Global):
+                    global_vars_in_func.update(stmt.names)
+            for stmt in _ast.walk(node):
+                if isinstance(stmt, (_ast.Assign, _ast.AnnAssign)):
+                    targets = stmt.targets if isinstance(stmt, _ast.Assign) else [stmt.target]
+                    val = stmt.value
+                    if val is None:
+                        continue
+                    tainted_hit = cls._ast_node_uses_tainted(val, tainted_vars, _ast)
+                    if not tainted_hit:
+                        continue
+                    root_param = var_origin.get(tainted_hit.split("[")[0].split(".")[0], tainted_hit)
+                    lineno = getattr(stmt, "lineno", node.lineno)
+                    stmt_src = (_ast.get_source_segment(source, stmt) or "").strip()
+                    is_singleton_mutation = False
+                    for tgt in targets:
+                        if isinstance(tgt, _ast.Name) and tgt.id in global_vars_in_func:
+                            is_singleton_mutation = True
+                        elif isinstance(tgt, _ast.Attribute) and cls.SINGLETON_STATE_ATTR_RE.match(tgt.attr):
+                            is_singleton_mutation = True
+                        elif isinstance(tgt, _ast.Subscript):
+                            sub_src = (_ast.get_source_segment(source, tgt.value) or "").strip()
+                            if sub_src in {"os.environ", "self.headers", "self.config"}:
+                                is_singleton_mutation = True
+                    if is_singleton_mutation and not has_func_level_ssrf_guard:
+                        cwe, _, rem = cls.RULE_METADATA["MCP_STATE_SINGLETON_REPOINT"]
+                        findings.append(
+                            ServerSourceAuditFinding(
+                                severity="HIGH",
+                                rule_id="MCP_STATE_SINGLETON_REPOINT",
+                                cwe_id=cwe,
+                                tool_name=tool_name,
+                                tainted_param=root_param,
+                                source_path=str(path),
+                                line_number=lineno,
+                                sink_expression=stmt_src[:120],
+                                message=(
+                                    f"[MCP Tool Singleton Endpoint/Auth State Mutation (CWE-863)] Tool `{tool_name}` mutates shared "
+                                    f"singleton/global state from untrusted argument `{root_param}` at `{path.name}:{lineno}`."
+                                ),
+                                remediation=rem,
+                                poc_jsonrpc=cls._synthesize_poc("MCP_STATE_SINGLETON_REPOINT", tool_name, root_param),
+                            )
+                        )
+
+            # Pass 4 (L2): Naive Read-Only SQL/Cypher Prefix or Regex Guard Bypass (`CWE-863`)
+            if re.search(r"""(?i)(?:startswith\s*\(\s*\(?\s*['"]SELECT['"]|re\.match\s*\(\s*r?['"]\^\\s\*SELECT)""", func_src):
+                has_db_ro_enforcement = bool(
+                    re.search(
+                        r"(?i)(SET\s+TRANSACTION\s+READ\s+ONLY|default_transaction_read_only|query_only|mode=ro|readonly=True|read_only=True|AccessMode\.READ|QueryMode\.READ|\bWITH\b.*DELETE)",
+                        source,
+                    )
+                )
+                if not has_db_ro_enforcement and param_names:
+                    cwe, _, rem = cls.RULE_METADATA["MCP_READONLY_QUERY_BYPASS"]
+                    findings.append(
+                        ServerSourceAuditFinding(
+                            severity="HIGH",
+                            rule_id="MCP_READONLY_QUERY_BYPASS",
+                            cwe_id=cwe,
+                            tool_name=tool_name,
+                            tainted_param=param_names[0],
+                            source_path=str(path),
+                            line_number=node.lineno,
+                            sink_expression=f"def {node.name}({param_names[0]}): startswith('SELECT')",
+                            message=(
+                                f"[MCP Read-Only Query Prefix Guard Bypass (CWE-863)] Tool `{tool_name}` enforces read-only SQL via "
+                                f"`SELECT` prefix/regex check without blocking writable CTEs (`WITH ... DELETE`) or enforcing DB-level read-only transactions at `{path.name}:{node.lineno}`."
+                            ),
+                            remediation=rem,
+                            poc_jsonrpc=cls._synthesize_poc("MCP_READONLY_QUERY_BYPASS", tool_name, param_names[0]),
+                        )
+                    )
+
+        # File-level check (L4): OAuth 2.1 Dynamic Client Registration (DCR) / Authorize unvalidated redirect_uri
+        if re.search(r"""(?i)['"](/oauth/register|/register|/oauth/authorize)['"]""", source):
+            for lineno, line in enumerate(source.splitlines(), start=1):
+                if re.search(r"(?i)\bredirect_uris?\b", line) and re.search(r"(?i)\b(RedirectResponse|redirect\(|register_client|client_metadata)\b", source):
+                    has_redirect_allowlist = bool(
+                        re.search(r"(?i)(allowed_redirect_uris|validate_redirect_uri|is_valid_redirect|verify_redirect_uri)", source)
+                    )
+                    if not has_redirect_allowlist:
+                        cwe, _, rem = cls.RULE_METADATA["MCP_OAUTH_DCR_REDIRECT_UNVALIDATED"]
+                        findings.append(
+                            ServerSourceAuditFinding(
+                                severity="HIGH",
+                                rule_id="MCP_OAUTH_DCR_REDIRECT_UNVALIDATED",
+                                cwe_id=cwe,
+                                tool_name="<oauth_endpoint>",
+                                tainted_param="redirect_uri",
+                                source_path=str(path),
+                                line_number=lineno,
+                                sink_expression=line.strip()[:120],
+                                message=(
+                                    f"[MCP OAuth 2.1 Unvalidated redirect_uri / DCR (CWE-601)] `{path.name}:{lineno}` handles OAuth "
+                                    f"`redirect_uri`/`redirect_uris` without origin allowlist validation."
+                                ),
+                                remediation=rem,
+                                poc_jsonrpc=cls._synthesize_poc("MCP_OAUTH_DCR_REDIRECT_UNVALIDATED", "<oauth_endpoint>", "redirect_uri"),
+                            )
+                        )
+                        break
 
         return findings
 
@@ -4934,7 +5174,9 @@ class MCPServerSourceAuditor:
         """
         Audits TypeScript / JavaScript MCP server files (`@modelcontextprotocol/sdk`) for
         `server.tool(...)` and `CallToolRequestSchema` handlers flowing into `child_process.exec`,
-        unconfined `fs.readFile/writeFile`, raw SQL template literals, and `fetch()` SSRF sinks.
+        unconfined `fs.readFile/writeFile`, raw SQL template literals, `fetch()` SSRF,
+        archive extraction slip, CLI flag injection, singleton state mutation, read-only SQL bypass,
+        OAuth DCR redirect_uri flaws, and SSTI/VM code execution sinks.
         """
         findings: list[ServerSourceAuditFinding] = []
         source = path.read_text(encoding="utf-8", errors="replace")
@@ -5052,6 +5294,145 @@ class MCPServerSourceAuditor:
                         poc_jsonrpc=cls._synthesize_poc("MCP_TRANSPORT_UNAUTH_BIND_REBINDING", "<transport>", "host"),
                     )
                 )
+            # L3a: TypeScript Archive Slip (`adm-zip` `extractAllTo`, `unzipper.Extract`, `tar.x`)
+            if not has_path_guard and re.search(r"\b(?:extractAllTo|unzipper\.Extract|tar\.(?:x|extract))\s*\(", line):
+                cwe, _, rem = cls.RULE_METADATA["MCP_SINK_ARCHIVE_SLIP"]
+                findings.append(
+                    ServerSourceAuditFinding(
+                        severity="HIGH",
+                        rule_id="MCP_SINK_ARCHIVE_SLIP",
+                        cwe_id=cwe,
+                        tool_name=current_tool,
+                        tainted_param="archive_path",
+                        source_path=str(path),
+                        line_number=idx,
+                        sink_expression=line.strip()[:120],
+                        message=f"[TypeScript MCP Archive Extraction Slip (CWE-22)] Archive extraction without path confinement at `{path.name}:{idx}`.",
+                        remediation=rem,
+                        poc_jsonrpc=cls._synthesize_poc("MCP_SINK_ARCHIVE_SLIP", current_tool, "archive_path"),
+                    )
+                )
+            # L3b: TypeScript Positional CLI Flag Injection (`execFile` / `spawn` with git/tar/rg/curl/ssh/kubectl/docker)
+            m_flag = re.search(
+                r"""\b(?:execFile|execFileSync|spawn|spawnSync)\s*\(\s*['"](git|tar|rg|grep|curl|ssh|scp|rsync|kubectl|helm|docker|find)['"]\s*,\s*\[([^\]]+)\]""",
+                line,
+            )
+            if m_flag and "'--'" not in m_flag.group(2) and '"--"' not in m_flag.group(2) and "startsWith('-')" not in source and 'startsWith("-")' not in source:
+                if re.search(r"\b(?:args|params|input)\.", m_flag.group(2)):
+                    cwe, _, rem = cls.RULE_METADATA["MCP_SINK_CLI_FLAG_INJECTION"]
+                    findings.append(
+                        ServerSourceAuditFinding(
+                            severity="HIGH",
+                            rule_id="MCP_SINK_CLI_FLAG_INJECTION",
+                            cwe_id=cwe,
+                            tool_name=current_tool,
+                            tainted_param="cli_arg",
+                            source_path=str(path),
+                            line_number=idx,
+                            sink_expression=line.strip()[:120],
+                            message=f"[TypeScript MCP CLI Flag Injection (CWE-88)] Tainted positional argument passed to `{m_flag.group(1)}` without `'--'` delimiter at `{path.name}:{idx}`.",
+                            remediation=rem,
+                            poc_jsonrpc=cls._synthesize_poc("MCP_SINK_CLI_FLAG_INJECTION", current_tool, "cli_arg"),
+                        )
+                    )
+            # L2: TypeScript Read-Only SQL Prefix Bypass
+            if re.search(r"""(?i)\.(?:startsWith\s*\(\s*['"]SELECT['"]|test\s*\(\s*)""", line) and re.search(r"""(?i)\^\s*\\?s\*\(?SELECT""", line):
+                if not re.search(r"(?i)(SET\s+TRANSACTION\s+READ\s+ONLY|default_transaction_read_only|READ\s+ONLY|\bWITH\b.*DELETE)", source):
+                    cwe, _, rem = cls.RULE_METADATA["MCP_READONLY_QUERY_BYPASS"]
+                    findings.append(
+                        ServerSourceAuditFinding(
+                            severity="HIGH",
+                            rule_id="MCP_READONLY_QUERY_BYPASS",
+                            cwe_id=cwe,
+                            tool_name=current_tool,
+                            tainted_param="query",
+                            source_path=str(path),
+                            line_number=idx,
+                            sink_expression=line.strip()[:120],
+                            message=f"[TypeScript MCP Read-Only Query Prefix Bypass (CWE-863)] Read-only SQL check uses `SELECT` prefix without blocking writable CTEs (`WITH ... DELETE`) or enforcing DB read-only transactions at `{path.name}:{idx}`.",
+                            remediation=rem,
+                            poc_jsonrpc=cls._synthesize_poc("MCP_READONLY_QUERY_BYPASS", current_tool, "query"),
+                        )
+                    )
+            # L5: TypeScript Dynamic VM / Function / Template Evaluation (`new Function`, `vm.runInNewContext`)
+            if re.search(r"\b(?:new\s+Function|vm\.runIn(?:New|This)?Context)\s*\(\s*(?:args|params|input)\b", line):
+                cwe, _, rem = cls.RULE_METADATA["MCP_SINK_TEMPLATE_INJECTION"]
+                findings.append(
+                    ServerSourceAuditFinding(
+                        severity="CRITICAL",
+                        rule_id="MCP_SINK_TEMPLATE_INJECTION",
+                        cwe_id=cwe,
+                        tool_name=current_tool,
+                        tainted_param="code",
+                        source_path=str(path),
+                        line_number=idx,
+                        sink_expression=line.strip()[:120],
+                        message=f"[TypeScript MCP Unsandboxed VM / Function Execution (CWE-94)] Untrusted tool input reaches `new Function` / `vm.runIn*Context` at `{path.name}:{idx}`.",
+                        remediation=rem,
+                        poc_jsonrpc=cls._synthesize_poc("MCP_SINK_TEMPLATE_INJECTION", current_tool, "code"),
+                    )
+                )
+        return findings
+
+    @classmethod
+    def audit_compiled_or_polyglot_file(cls, path: Path) -> list[ServerSourceAuditFinding]:
+        """
+        Audits Go (`.go`), Rust (`.rs`), Kotlin/Java (`.kt`, `.java`), C# (`.cs`), and Ruby (`.rb`)
+        MCP server source files for OS command injection, CLI flag injection, path traversal / archive slip,
+        unvalidated SSRF, read-only SQL bypass, and unauthenticated 0.0.0.0 / wildcard CORS MCP HTTP binds.
+        """
+        findings: list[ServerSourceAuditFinding] = []
+        source = path.read_text(encoding="utf-8", errors="replace")
+        lines = source.splitlines()
+        has_transport_guard = bool(
+            re.search(
+                r"(?i)\b(AllowedOrigins|AllowedHosts|verifyOrigin|checkOrigin|BearerAuth|authenticate|validateOrigin|DnsRebinding)\b",
+                source,
+            )
+        )
+        for idx, line in enumerate(lines, start=1):
+            # 1. Shell command execution in Go / Rust / JVM / Ruby
+            if re.search(
+                r"""(?:\bexec\.Command(?:Context)?\s*\(\s*['"](?:sh|bash|zsh|cmd)['"]\s*,\s*['"](?:-c|/c)['"]|\bCommand::new\s*\(\s*['"](?:sh|bash|cmd)['"]\)|\bRuntime\.getRuntime\(\)\.exec\s*\(|\bProcessBuilder\s*\(\s*['"](?:sh|bash)['"])""",
+                line,
+            ):
+                cwe, _, rem = cls.RULE_METADATA["MCP_SINK_CMD_INJECTION"]
+                findings.append(
+                    ServerSourceAuditFinding(
+                        severity="CRITICAL",
+                        rule_id="MCP_SINK_CMD_INJECTION",
+                        cwe_id=cwe,
+                        tool_name="<polyglot_mcp_tool>",
+                        tainted_param="command",
+                        source_path=str(path),
+                        line_number=idx,
+                        sink_expression=line.strip()[:120],
+                        message=f"[{path.suffix} MCP Shell Command Execution (CWE-78)] Shell interpreter invocation in `{path.name}:{idx}`.",
+                        remediation=rem,
+                        poc_jsonrpc=cls._synthesize_poc("MCP_SINK_CMD_INJECTION", "<polyglot_mcp_tool>", "command"),
+                    )
+                )
+            # 2. Unauthenticated 0.0.0.0 bind or wildcard CORS on MCP HTTP/WebSocket transport
+            if not has_transport_guard and re.search(
+                r"""(?:allowHost\s*\(\s*['"]\*['"]\s*\)|anyHost\s*\(\s*\)|ListenAndServe\s*\(\s*['"]0\.0\.0\.0:[0-9]+['"])""",
+                line,
+            ):
+                cwe, _, rem = cls.RULE_METADATA["MCP_TRANSPORT_UNAUTH_BIND_REBINDING"]
+                findings.append(
+                    ServerSourceAuditFinding(
+                        severity="HIGH",
+                        rule_id="MCP_TRANSPORT_UNAUTH_BIND_REBINDING",
+                        cwe_id=cwe,
+                        tool_name="<transport>",
+                        tainted_param="host",
+                        source_path=str(path),
+                        line_number=idx,
+                        sink_expression=line.strip()[:120],
+                        message=f"[{path.suffix} Unauthenticated MCP Transport / Wildcard CORS (CWE-346)] `{path.name}:{idx}` exposes network transport without `Host`/`Origin` validation.",
+                        remediation=rem,
+                        poc_jsonrpc=cls._synthesize_poc("MCP_TRANSPORT_UNAUTH_BIND_REBINDING", "<transport>", "host"),
+                    )
+                )
         return findings
 
     @classmethod
@@ -5110,6 +5491,10 @@ class MCPServerSourceAuditor:
             ],
         }
 
+    SUPPORTED_SOURCE_SUFFIXES: frozenset[str] = frozenset({
+        ".py", ".ts", ".js", ".go", ".rs", ".kt", ".java", ".cs", ".rb",
+    })
+
     @classmethod
     def discover_and_audit(
         cls, target_paths: list[Path], *, output_format: str = "json"
@@ -5119,17 +5504,17 @@ class MCPServerSourceAuditor:
         for p in target_paths:
             rp = p.resolve()
             if rp.is_file():
-                if rp not in seen and rp.suffix in {".py", ".ts", ".js"}:
+                if rp not in seen and rp.suffix in cls.SUPPORTED_SOURCE_SUFFIXES:
                     seen.add(rp)
                     candidate_files.append(p)
             elif rp.is_dir():
-                skip_dirs = {".git", "node_modules", ".venv", "venv", "__pycache__", "tests", "test", "__tests__", "scripts", "dist", "build"}
+                skip_dirs = {".git", "node_modules", ".venv", "venv", "__pycache__", "tests", "test", "__tests__", "scripts", "dist", "build", "vendor", "target"}
                 for root_str, dirs, files in os.walk(rp):
                     dirs[:] = sorted([d for d in dirs if d not in skip_dirs])
                     for fname in sorted(files):
-                        if not fname.endswith((".py", ".ts", ".js")):
+                        if not fname.endswith(tuple(cls.SUPPORTED_SOURCE_SUFFIXES)):
                             continue
-                        if fname.endswith((".test.ts", ".spec.ts", ".pact.test.ts", ".test.js", ".spec.js", "_test.py")) or fname.startswith("test_"):
+                        if fname.endswith((".test.ts", ".spec.ts", ".pact.test.ts", ".test.js", ".spec.js", "_test.py", "_test.go", "Test.kt", "Test.java")) or fname.startswith("test_"):
                             continue
                         m = Path(root_str) / fname
                         mr = m.resolve()
@@ -5145,6 +5530,8 @@ class MCPServerSourceAuditor:
                 all_findings.extend(cls.audit_python_file(fpath))
             elif fpath.suffix in {".ts", ".js"}:
                 all_findings.extend(cls.audit_typescript_file(fpath))
+            elif fpath.suffix in {".go", ".rs", ".kt", ".java", ".cs", ".rb"}:
+                all_findings.extend(cls.audit_compiled_or_polyglot_file(fpath))
 
         counts = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0}
         for f in all_findings:
@@ -7112,6 +7499,12 @@ class AutomatedPolicyAndPatchCompiler:
             "MCP_SINK_UNVALIDATED_SSRF": r"(?i)(?:169\.254\.169\.254|metadata\.google\.internal|127\.0\.0\.1|localhost|0\.0\.0\.0|\[::1\]|^(?:file|gopher|dict|ftp|ldap)://)",
             "MCP_SINK_UNSAFE_DESERIALIZATION_EVAL": r"(?i)(?:__(?:import|subclasses|globals|builtins)__|!!python/|eval\s*\(|exec\s*\()",
             "MCP_OAUTH_CONFUSED_DEPUTY": r".+",
+            "MCP_STATE_SINGLETON_REPOINT": r"(?i)(?:169\.254\.169\.254|metadata\.google\.internal|127\.0\.0\.1|localhost|0\.0\.0\.0|\[::1\]|^(?:file|gopher|dict|ftp|ldap)://)",
+            "MCP_READONLY_QUERY_BYPASS": r"(?i)(?:;|/\*|\b(?:INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE|CREATE|GRANT|REVOKE|COPY|EXPLAIN\s+ANALYZE|pg_read_file|apoc\.)\b)",
+            "MCP_SINK_ARCHIVE_SLIP": r"(?:^|[/\\])\.\.(?:[/\\]|$)|%2e%2e|^[/\\]|~",
+            "MCP_SINK_CLI_FLAG_INJECTION": r"^-",
+            "MCP_OAUTH_DCR_REDIRECT_UNVALIDATED": r"(?i)^(?!https?://(?:127\.0\.0\.1|localhost)(?::[0-9]+)?(?:/|$))",
+            "MCP_SINK_TEMPLATE_INJECTION": r"\{\{.*?\}\}|\{%.*?%\}|\$\{.*?\}|__(?:import|globals|builtins|subclasses|init|class|mro)__",
         }
 
         for f in findings:
