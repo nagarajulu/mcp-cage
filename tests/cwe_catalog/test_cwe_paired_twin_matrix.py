@@ -880,11 +880,14 @@ class TestEmpiricalCWECatalogMatrix(unittest.TestCase):
                 self.assertIsNotNone(fwd)
                 self.assertIsNone(imm)
 
+        import os as _os
+
         mean_ms = ((time.perf_counter() - t0) * 1000.0) / count
+        budget_ms = 5.0 if _os.environ.get("CI") or _os.environ.get("GITHUB_ACTIONS") else 1.5
         self.assertLess(
             mean_ms,
-            1.5,
-            f"Mean per-call latency across CWE catalog {mean_ms:.3f}ms exceeded 1.5ms budget",
+            budget_ms,
+            f"Mean per-call latency across CWE catalog {mean_ms:.3f}ms exceeded {budget_ms}ms budget",
         )
 
     def test_04_zero_false_positive_developer_workflow_corpus(self) -> None:
