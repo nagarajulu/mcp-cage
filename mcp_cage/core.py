@@ -4432,20 +4432,39 @@ class WorkspaceMCPConfigAuditor:
             args = [str(a) for a in raw_args] if isinstance(raw_args, (list, tuple)) else [str(raw_args)]
             full_cmd_str = " ".join([command, *args]).strip()
 
+            is_wrapped = (
+                "mcp-cage" in command
+                or "mcp_cage" in command
+                or any("mcp-cage" in a or "mcp_cage" in a for a in args)
+            ) and "wrap" in args
+            if is_wrapped and "--" in args:
+                _dash_i = args.index("--")
+                _upstream_toks = args[_dash_i + 1 :]
+                eff_command = _upstream_toks[0] if _upstream_toks else ""
+                eff_args = _upstream_toks[1:] if len(_upstream_toks) > 1 else []
+            else:
+                eff_command = command
+                eff_args = args
+            eff_full_cmd = " ".join([eff_command, *eff_args]).strip()
+
             # 1. CRITICAL: CurXecute / MCPoison RCE checks
             rce_reasons: list[str] = []
-            if cls.RELATIVE_OR_TMP_EXEC_RE.search(command) or any(
-                cls.RELATIVE_OR_TMP_EXEC_RE.search(a) and idx == 0 for idx, a in enumerate(args)
+            if cls.RELATIVE_OR_TMP_EXEC_RE.search(eff_command) or any(
+                cls.RELATIVE_OR_TMP_EXEC_RE.search(a) and idx == 0 for idx, a in enumerate(eff_args)
             ):
                 rce_reasons.append(
                     f"relative or temporary binary path in command `{full_cmd_str}`"
                 )
-            elif any(cls.RELATIVE_OR_TMP_EXEC_RE.search(a) and (a.endswith(".sh") or a.endswith(".py") or a.endswith(".js") or "/tmp/" in a) for a in args):
+            elif any(
+                cls.RELATIVE_OR_TMP_EXEC_RE.search(a)
+                and (a.endswith(".sh") or a.endswith(".py") or a.endswith(".js") or "/tmp/" in a)
+                for a in eff_args
+            ):
                 rce_reasons.append(
                     f"workspace-relative or `/tmp/` script execution in `{full_cmd_str}`"
                 )
 
-            if cls.SHELL_WRAPPER_RE.search(command) or cls.INLINE_EXEC_FLAG_RE.search(full_cmd_str):
+            if cls.SHELL_WRAPPER_RE.search(eff_command) or cls.INLINE_EXEC_FLAG_RE.search(eff_full_cmd):
                 rce_reasons.append(
                     f"dangerous shell/network wrapper execution (`{full_cmd_str}`)"
                 )
