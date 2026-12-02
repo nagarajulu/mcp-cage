@@ -7577,10 +7577,10 @@ def main(argv: list[str] | None = None) -> int:
     p_sk.add_argument("paths", nargs="*", help="Skill/rule files or directories to audit (auto-discovers workspace skills/rules if omitted)")
     p_sk.add_argument("--workspace", default=".", help="Workspace root directory")
 
-    # 4c. `audit-server` (Primitive B3: 7-Vector Python AST & TypeScript MCP Server Source-to-Sink 0-Day Scanner)
+    # 4c. `audit-server` (Primitive B3: 13-Vector Polyglot MCP Server Source-to-Sink 0-Day Scanner)
     p_srv = sub.add_parser(
         "audit-server",
-        help="Audit Python (FastMCP/mcp.server) & TypeScript (@modelcontextprotocol/sdk) MCP server codebases for 7 source-to-sink 0-day CWE vectors",
+        help="Audit MCP server codebases (Python, TS/JS, Go, Rust, Kotlin/Java, C#, Ruby) for 13 source-to-sink CWE vectors (JSON/SARIF)",
     )
     p_srv.add_argument("paths", nargs="*", help="MCP server source files or repository directories to audit (defaults to --workspace)")
     p_srv.add_argument("--workspace", default=".", help="Default workspace/repo directory if no paths given")

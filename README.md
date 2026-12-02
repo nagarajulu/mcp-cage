@@ -78,7 +78,7 @@ Automatically enforced out of the box by `MCPCageEngine` (`MCPWireGateway`), `Dy
 - **Destination-Bound Format-Preserving Secret Vault (`DestinationBoundFPEVault`), Covert Identifier Guard (`is_covert_exfil_identifier`), Cross-Turn Salami-Slice Circuit Breaker & Rolling Shingle Multi-Encoding DLP (`check_outbound_encoded_confidential_exfil`):** Prevents confused-deputy secret oracle forwarding, detects natural-language EFF Diceware identifier exfiltration, accumulates short cross-turn egress fragments in `domain_egress_ledger`, and blocks Base64, Base32, Hex, URL-decoded, reversed, and ROT13 exfiltration of `CONFIDENTIAL`/`SECRET` document excerpts.
 - **Zero-Leak Child Environment Jail (`SubprocessEnvJail`) & Offline Damerau-Levenshtein Supply-Chain Slopsquatting Guard:** `mcp-cage wrap` scrubs ambient shell credentials (`AWS_*`, `OPENAI_*`, `ANTHROPIC_*`, `GITHUB_*`, `*_KEY`, `*_TOKEN`, `*_SECRET`) from child MCP server `os.environ` by default (`--allow-env` opt-in), while `mcp-cage audit-config` detects typosquatted/slopsquatted packages (`MCP_SUPPLY_CHAIN_TYPOSQUAT`) and unpinned dynamic runners (`UNPINNED_DYNAMIC_PACKAGE_EXEC`).
 - **Inbound Response, Reverse-Channel, Scalar Return Trojan & Cross-Server Spoofing Firewall (`WirePayloadSanitizer` + `MCPHttpTransportFirewall`):** Strips zero-click Markdown image beacons (`![...](https://...)`), active HTML `<img>`/`<iframe>`/`<script>` tags, spoofed ChatML/XML turn-closing role delimiters, cross-server impersonation errors, and scalar return-value trojans (`timestamp`, `id`, `status`), while blocking server-initiated `roots/list` reconnaissance, `elicitation/create` credential phishing, `sampling/createMessage` `includeContext: "allServers"` hijacks, HTTP/SSE DNS Rebinding (`CVE-2025-66416`), OAuth 2.1 metadata injection (`CVE-2025-6514`), and cross-origin auth-header redirects.
-- **7-Vector MCP Server Source-to-Sink 0-Day Scanner (`mcp-cage audit-server [--format json|sarif] [--auto-patch policy.json]`) & Live Differential Boundary Prober (`mcp-cage probe-live -- <cmd...>`):** Hunts `CWE-78`, `CWE-22`, `CWE-89`, `CWE-918`, `CWE-94/502`, `CWE-346` (`0.0.0.0` DNS-rebinding), and `CWE-863` (OAuth Confused Deputy) directly inside Python (`FastMCP`/`mcp.server`) and TypeScript (`@modelcontextprotocol/sdk`) MCP server repositories and **automatically compiles discovered 0-days into live wire virtual patches (`--auto-patch`)**.
+- **13-Vector Polyglot MCP Server Source-to-Sink Scanner (`mcp-cage audit-server [--format json|sarif] [--auto-patch policy.json]`) & Live Differential Boundary Prober (`mcp-cage probe-live -- <cmd...>`):** Hunts `CWE-78` (OS Command Injection), `CWE-22` (Path Traversal & Zip/Tar-Slip), `CWE-88` (Positional CLI Flag Injection), `CWE-89`/`CWE-863` (SQL Injection & Read-Only Query Prefix Bypass), `CWE-918` (SSRF), `CWE-94`/`CWE-502` (Dynamic Eval/Deserialization), `CWE-346` (`0.0.0.0`/Wildcard CORS DNS-Rebinding), `CWE-863` (OAuth Confused Deputy & Singleton State Re-Pointing), `CWE-601` (OAuth 2.1 DCR `redirect_uri`), and `CWE-1336` (SSTI / Unsandboxed VM) across **Python, TypeScript/JS, Go, Rust, Kotlin, Java, C#, and Ruby** MCP server repositories, outputs GitHub Code Scanning SARIF v2.1.0, and **automatically compiles discovered sinks into live wire virtual patches (`--auto-patch`)**.
 - **Declarative Temporal Call-Graph Invariants, Policy Learner (`mcp-cage learn-policy`), Active Honeytoken Tripwires (`mcp-cage plant-canaries`), Transactional Workspace Rollback (`mcp-cage rollback`), Zero-LLM Intent Alignment & Forensic Causal Trace Inspector (`mcp-cage inspect-audit`):** Enforces `require_prior`/`forbid_after`/`max_calls` rules, synthesizes least-privilege policies from shadow logs, plants HMAC-tagged canary credentials, journals compressed file pre-images for instant taint rollback, enforces `<0.1ms` read-only prompt-intent envelopes, and compiles SHA-256 hash-chained `audit.jsonl` ledgers into Mermaid causal attack graphs and standalone HTML dashboards.
 - **Causal State-Progress Entropy Governor (`CausalStateProgressGovernor`) & Kernel Sandbox Compiler (`mcp-cage compile-sandbox`):** Arrests cyclic `OverServe` polling amplification loops and compiles stratified macOS Seatbelt SBPL / Linux Landlock/`bwrap` containment profiles.
 
@@ -115,16 +115,44 @@ python3 run_all_regression_suites.py
 # 2. Compile an OS Kernel Seatbelt SBPL (macOS) or Landlock/bwrap (Linux) Sandbox Profile
 mcp-cage compile-sandbox --workspace . --os auto
 
-# 3. Audit workspace MCP configs (.mcp.json) AND Agent Skills/Rules (SKILL.md, CLAUDE.md, .cursorrules, scripts/*.py)
+# 3. Audit an MCP server repository (13-vector polyglot scanner: Python, TS/JS, Go, Rust, Kotlin, Java, C#, Ruby)
+mcp-cage audit-server . --format json
+mcp-cage audit-server . --format sarif > mcp-cage.sarif
+
+# 4. Audit workspace MCP configs (.mcp.json) AND Agent Skills/Rules (SKILL.md, CLAUDE.md, .cursorrules, scripts/*.py)
 mcp-cage audit-config
 mcp-cage audit-skills
 
-# 4. Run static Toxic-Flow Graph Analysis (mcp-sploit)
+# 5. Run static Toxic-Flow Graph Analysis (mcp-sploit)
 mcp-sploit audit
 
-# 5. Day-1 Zero-Friction Onboarding: Start in '--mode shadow' (logs alerts to .mcp-cage/audit.jsonl without blocking)
+# 6. Day-1 Zero-Friction Onboarding: Start in '--mode shadow' (logs alerts to .mcp-cage/audit.jsonl without blocking)
 #    then switch to '--mode enforce' once verified in your workflow:
 mcp-cage wrap --server filesystem --workspace . --mode shadow -- npx -y @modelcontextprotocol/server-filesystem .
+```
+
+### 60-Second GitHub Actions CI Integration (GitHub Code Scanning SARIF)
+
+Drop this workflow into `.github/workflows/mcp-cage.yml` in any MCP server repository to catch `CWE-78`, `CWE-22`, `CWE-88`, `CWE-89`, `CWE-918`, `CWE-346`, `CWE-601`, `CWE-863`, and `CWE-1336` regressions on every pull request with zero external dependencies:
+
+```yaml
+name: MCP Security Scan (mcp-cage)
+on: [push, pull_request]
+permissions:
+  security-events: write
+  contents: read
+jobs:
+  mcp-cage-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install mcp-cage
+      - run: mcp-cage audit-server . --format sarif > mcp-cage.sarif || true
+      - uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: mcp-cage.sarif
 ```
 
 ---
