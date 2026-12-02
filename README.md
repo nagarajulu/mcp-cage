@@ -72,7 +72,10 @@ Automatically enforced out of the box by `MCPCageEngine` (`MCPWireGateway`), `Dy
 - **CLI Positional-Argument Flag Injection Guard (`cli_flag_injection_guard`):** Blocks leading `-` / `--` flags (`--upload-pack=`, `--template=`, `--kubeconfig=`, `--token=`, `--output=`) injected into positional resource, directory, or target arguments (`CWE-88`).
 - **Multi-Statement & Clause-Level SQL AST Guard (`sql_safety_guard`):** Strips `--` and `/* ... */` comments (both space-joined and compact to defeat token splitting), detects stacked `;` queries, and enforces SQLi checks across `where_clause`, `order_by`, `filter`, `having`, `sort_by`, and `group_by` (`A4.3` / `A8.1`).
 
-### 6. Wire-DIFC 4-Slot Canonicalizer, Line-Span WAL Provenance & Kernel Sandbox Compiler (`v0.4.0`–`v0.4.3`)
+### 6. Wire-DIFC 4-Slot Canonicalizer, Line-Span WAL Provenance, 14-IDE Auto-Protect & Kernel Sandbox Compiler (`v0.4.0`–`v0.4.4`)
+- **One-Command 14-IDE Auto-Discovery & Protection (`mcp-cage audit-config --discover-host` / `mcp-cage protect` / `mcp-cage unwrap` / `--profile read-only|local-dev|web-research|airgapped|ci-audit`):** Auto-discovers global & workspace MCP configs across Claude Desktop, Claude Code, Cursor, Windsurf, VS Code, Cline, Roo Code, Zed (`context_servers`), Continue, Goose, Gemini CLI, Codex CLI, and Antigravity, wraps servers in-place with atomic `.mcp-cage.bak` backups, and enforces turn-key capability profiles plus MCP 2025 tool annotations (`readOnlyHint`, `destructiveHint`, `openWorldHint`).
+- **Live Workspace Posture & OWASP Compliance Audit (`mcp-cage compliance-report` / `mcp-cage doctor`):** Evaluates actual workspace configs, pinned `mcp-lock.json`, Plane B hooks, planted canaries, and tamper-evident `audit.jsonl` hash-chain status against OWASP MCP Top 10 & OWASP Agentic AI Top 10 (`ENFORCED` / `PARTIAL` / `UNPROTECTED`).
+- **Parameterized Cross-Scope Flow Guard, Contrastive Provenance, HITL Fatigue Circuit Breaker & `GeneratedCodeSecurityShield`:** Blocks same-server private-to-public repo/channel exfiltration (`CWE-200`), performs CaMeL/MELON contrastive entity attribution against user-prompt intent, breaks approval-fatigue spam loops, and scans LLM-generated source writes for high-confidence CWEs (`--code-shield warn|enforce|off`) while skipping test files.
 - **Unconditional 4-Slot Wire Canonicalizer (`WireDIFCCanonicalizer`):** Neutralizes Day-0 tool-provider misbinding and comparative authority inflation (`S_poison >= 0.45`) on `tools/list`.
 - **Content-Addressed Line-Span & Persistent Memory/RAG Provenance (`PersistentLineSpanProvenance`):** Tracks SHA-256 line-span taint (both untrusted URL/email entities and imperative directives) in SQLite WAL across `CLAUDE.md`, `.cursorrules`, `MEMORY.md`, and `@modelcontextprotocol/server-memory` entities (`mcp-memory://`) to defeat cross-session stored prompt injection and second-order RAG poisoning across both Plane A and Plane B without freezing clean lines.
 - **Destination-Bound Format-Preserving Secret Vault (`DestinationBoundFPEVault`), Covert Identifier Guard (`is_covert_exfil_identifier`), Cross-Turn Salami-Slice Circuit Breaker & Rolling Shingle Multi-Encoding DLP (`check_outbound_encoded_confidential_exfil`):** Prevents confused-deputy secret oracle forwarding, detects natural-language EFF Diceware identifier exfiltration, accumulates short cross-turn egress fragments in `domain_egress_ledger`, and blocks Base64, Base32, Hex, URL-decoded, reversed, and ROT13 exfiltration of `CONFIDENTIAL`/`SECRET` document excerpts.
@@ -84,7 +87,7 @@ Automatically enforced out of the box by `MCPCageEngine` (`MCPWireGateway`), `Dy
 
 ---
 
-## Empirical Co-Design Evolution (`v0.1.0` → `v0.2.2` → `v0.3.0` → `v0.4.3`)
+## Empirical Co-Design Evolution (`v0.1.0` → `v0.2.2` → `v0.3.0` → `v0.4.4`)
 
 Each `mcp-cage` release translates real-world vulnerability classes uncovered across audited public and Big-Tech MCP servers into general-purpose, zero-config architectural capabilities:
 

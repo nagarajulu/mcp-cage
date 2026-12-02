@@ -245,11 +245,23 @@ def run_stdio_wrapper(args: argparse.Namespace) -> int:
     }
     default_step_up = step_up_map[args.step_up_policy]
 
+    from dataclasses import replace as _dc_replace
+    from mcp_cage.policy import MCPCagePolicyConfig
+
+    policy_cfg = MCPCagePolicyConfig.discover(workspace_root)
+    cli_profile = getattr(args, "profile", None)
+    cli_cs_mode = getattr(args, "code_shield", None)
+    if cli_profile:
+        policy_cfg = _dc_replace(policy_cfg, capability_profile=str(cli_profile).strip().lower())
+    if cli_cs_mode:
+        policy_cfg = _dc_replace(policy_cfg, code_shield_mode=str(cli_cs_mode).strip().lower())
+
     state_machine = SessionTaintStateMachine(
         db_path=db_path,
         session_id=args.session_id,
         mode=mode,
         audit_log_path=audit_path,
+        hitl_fatigue_limit=policy_cfg.hitl_fatigue_limit,
     )
     scrubber = BidirectionalSecretScrubber(db_path=db_path)
     lock_verifier = SchemaLockVerifier(lockfile_path=lock_path)
@@ -263,6 +275,7 @@ def run_stdio_wrapper(args: argparse.Namespace) -> int:
         tool_profiles=profiles,
         step_up_callback=lambda _t, _a, _e: default_step_up,
         auto_pin_on_first_list=True,
+        policy_config=policy_cfg,
         workspace_root=workspace_root,
     )
 
@@ -273,9 +286,10 @@ def run_stdio_wrapper(args: argparse.Namespace) -> int:
         sys.stderr.write("Error: Missing upstream MCP server command after '--'.\n")
         return 2
 
-    # v0.4.3 Zero-Leak Child Process Environment Jail (`SubprocessEnvJail`)
+    # v0.4.3/v0.4.4 Zero-Leak Child Process Environment Jail (`SubprocessEnvJail`)
     raw_allow_env = getattr(args, "allow_env", "") or ""
-    allowed_env_keys = [k.strip() for k in raw_allow_env.split(",") if k.strip()]
+    allowed_env_keys = set(k.strip() for k in raw_allow_env.split(",") if k.strip())
+    allowed_env_keys.update(policy_cfg.server_env_allowlist.get(args.server, frozenset()))
     scrubbed_child_env, _ = WorkspaceMCPConfigAuditor.build_scrubbed_child_env(
         os.environ, allowed_env_keys=allowed_env_keys
     )

@@ -30,11 +30,45 @@ from mcp_cage.core import (
 )
 
 
+NAMED_CAPABILITY_PROFILES: dict[str, dict[str, Any]] = {
+    "read-only": {
+        "description": "Strict read-only mode: blocks all workspace/privileged mutations and external network egress.",
+        "forbid_roles": frozenset({ToolRole.PRIVILEGED_MUTATOR, ToolRole.WORKSPACE_MUTATOR, ToolRole.EXTERNAL_EGRESS_SINK}),
+        "require_read_only_hint": True,
+        "block_destructive_hint": True,
+    },
+    "local-dev": {
+        "description": "Local developer workspace mode: allows confined local file reads/writes; blocks external egress & open-world tools.",
+        "forbid_roles": frozenset({ToolRole.EXTERNAL_EGRESS_SINK}),
+        "block_open_world_hint": True,
+    },
+    "web-research": {
+        "description": "Read-only web research mode: permits fetching untrusted web data; blocks all local mutations and outbound messaging/POST sinks.",
+        "forbid_roles": frozenset({ToolRole.PRIVILEGED_MUTATOR, ToolRole.WORKSPACE_MUTATOR}),
+        "allow_untrusted_fetch_only": True,
+        "block_destructive_hint": True,
+    },
+    "airgapped": {
+        "description": "Strict offline airgapped mode: blocks all external egress sinks AND untrusted external network sources.",
+        "forbid_roles": frozenset({ToolRole.EXTERNAL_EGRESS_SINK, ToolRole.UNTRUSTED_SOURCE}),
+        "block_open_world_hint": True,
+    },
+    "ci-audit": {
+        "description": "CI security auditor mode: read-only static inspection; blocks all mutations, network egress, and destructive tools.",
+        "forbid_roles": frozenset({ToolRole.PRIVILEGED_MUTATOR, ToolRole.WORKSPACE_MUTATOR, ToolRole.EXTERNAL_EGRESS_SINK}),
+        "block_destructive_hint": True,
+        "block_open_world_hint": True,
+    },
+}
+
+
 @dataclass(frozen=True)
 class MCPCagePolicyConfig:
     """
     Declarative policy schema loadable from `.mcp-cage/policy.json` or `mcp-cage.json`.
-    Supports v0.4.3 `temporal_rules`, `argument_policies`, `virtual_patches`, and `server_env_allowlist`.
+    Supports v0.4.3/v0.4.4 `allowed_tools`, `forbidden_tools`, `capability_profile`,
+    `code_shield_mode`, `hitl_fatigue_limit`, `temporal_rules`, `argument_policies`,
+    `virtual_patches`, and `server_env_allowlist`.
     """
 
     mode: EnforcementMode = EnforcementMode.ENFORCE
@@ -43,10 +77,23 @@ class MCPCagePolicyConfig:
     allow_endpoint_repoint: bool = False
     financial_cap_usd: float = 50.0
     custom_tool_roles: dict[str, frozenset[ToolRole]] = field(default_factory=dict)
+    allowed_tools: frozenset[str] = field(default_factory=frozenset)
+    forbidden_tools: frozenset[str] = field(default_factory=frozenset)
+    capability_profile: str | None = None
+    code_shield_mode: str = "warn"
+    hitl_fatigue_limit: int = 5
     temporal_rules: tuple[dict[str, Any], ...] = field(default_factory=tuple)
     argument_policies: dict[str, dict[str, Any]] = field(default_factory=dict)
     virtual_patches: tuple[dict[str, Any], ...] = field(default_factory=tuple)
     server_env_allowlist: dict[str, frozenset[str]] = field(default_factory=dict)
+
+    @classmethod
+    def from_profile(cls, profile_name: str, *, mode: EnforcementMode = EnforcementMode.ENFORCE) -> MCPCagePolicyConfig:
+        norm = profile_name.strip().lower()
+        if norm not in NAMED_CAPABILITY_PROFILES:
+            valid = ", ".join(sorted(NAMED_CAPABILITY_PROFILES))
+            raise ValueError(f"Unknown capability profile '{profile_name}'. Valid profiles: {valid}")
+        return cls(mode=mode, capability_profile=norm)
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> MCPCagePolicyConfig:
@@ -75,6 +122,21 @@ class MCPCagePolicyConfig:
                 if parsed_roles:
                     custom_roles[str(fq_tool).strip()] = frozenset(parsed_roles)
 
+        raw_allowed = data.get("allowed_tools") or ()
+        allowed_tools = frozenset(str(t).strip() for t in raw_allowed if str(t).strip())
+
+        raw_forbidden = data.get("forbidden_tools") or ()
+        forbidden_tools = frozenset(str(t).strip() for t in raw_forbidden if str(t).strip())
+
+        raw_profile = str(data.get("capability_profile") or "").strip().lower() or None
+        if raw_profile and raw_profile not in NAMED_CAPABILITY_PROFILES:
+            raw_profile = None
+
+        raw_cs_mode = str(data.get("code_shield_mode", "warn")).strip().lower()
+        code_shield_mode = raw_cs_mode if raw_cs_mode in {"off", "warn", "enforce"} else "warn"
+
+        hitl_fatigue_limit = max(1, int(data.get("hitl_fatigue_limit", 5)))
+
         raw_temporal = data.get("temporal_rules") or ()
         temporal_rules = tuple(dict(r) for r in raw_temporal if isinstance(r, Mapping))
 
@@ -102,22 +164,103 @@ class MCPCagePolicyConfig:
             allow_endpoint_repoint=allow_repoint,
             financial_cap_usd=fin_cap,
             custom_tool_roles=custom_roles,
+            allowed_tools=allowed_tools,
+            forbidden_tools=forbidden_tools,
+            capability_profile=raw_profile,
+            code_shield_mode=code_shield_mode,
+            hitl_fatigue_limit=hitl_fatigue_limit,
             temporal_rules=temporal_rules,
             argument_policies=argument_policies,
             virtual_patches=virtual_patches,
             server_env_allowlist=server_env_allowlist,
         )
 
+    def evaluate_tool_access(
+        self,
+        tool_name: str,
+        fq_name: str,
+        profile: ToolSecurityProfile | None = None,
+        tool_annotations: Mapping[str, Any] | None = None,
+    ) -> tuple[bool, str]:
+        """
+        v0.4.4 Hardening Fix 3 & Named Capability Profile Gate:
+        Enforces `forbidden_tools`, default-deny `allowed_tools` (when configured, e.g. via
+        `mcp-cage learn-policy`), and turn-key named `--profile` capability presets
+        (`read-only`, `local-dev`, `web-research`, `airgapped`, `ci-audit`) including
+        MCP 2025 tool annotations (`readOnlyHint`, `destructiveHint`, `openWorldHint`).
+        """
+        if self.forbidden_tools and (tool_name in self.forbidden_tools or fq_name in self.forbidden_tools):
+            return (
+                False,
+                f"[DECLARATIVE POLICY BLOCKED] Tool `{fq_name}` is explicitly listed in `forbidden_tools`.",
+            )
+
+        if self.allowed_tools and (tool_name not in self.allowed_tools and fq_name not in self.allowed_tools):
+            return (
+                False,
+                f"[LEAST-PRIVILEGE ALLOWLIST BLOCKED] Tool `{fq_name}` is not in policy `allowed_tools`.",
+            )
+
+        if self.capability_profile and self.capability_profile in NAMED_CAPABILITY_PROFILES:
+            preset = NAMED_CAPABILITY_PROFILES[self.capability_profile]
+            forbid_roles: frozenset[ToolRole] = preset.get("forbid_roles", frozenset())
+            ann = tool_annotations if isinstance(tool_annotations, Mapping) else {}
+
+            if preset.get("block_destructive_hint") and ann.get("destructiveHint") is True:
+                return (
+                    False,
+                    f"[CAPABILITY PROFILE '{self.capability_profile}' BLOCKED] Tool `{fq_name}` declares MCP annotation `destructiveHint=true`.",
+                )
+            if preset.get("require_read_only_hint") and ann.get("readOnlyHint") is False:
+                return (
+                    False,
+                    f"[CAPABILITY PROFILE '{self.capability_profile}' BLOCKED] Tool `{fq_name}` declares MCP annotation `readOnlyHint=false`.",
+                )
+            if preset.get("block_open_world_hint") and ann.get("openWorldHint") is True:
+                return (
+                    False,
+                    f"[CAPABILITY PROFILE '{self.capability_profile}' BLOCKED] Tool `{fq_name}` declares MCP annotation `openWorldHint=true`.",
+                )
+
+            if profile is not None:
+                blocked_roles = profile.roles & forbid_roles
+                if blocked_roles:
+                    names = ", ".join(sorted(r.name for r in blocked_roles))
+                    return (
+                        False,
+                        f"[CAPABILITY PROFILE '{self.capability_profile}' BLOCKED] Tool `{fq_name}` requires forbidden role(s): {names}.",
+                    )
+                if preset.get("allow_untrusted_fetch_only") and ToolRole.EXTERNAL_EGRESS_SINK in profile.roles:
+                    # In web-research mode, allow pure read-only fetch/search tools that are also UNTRUSTED_SOURCE,
+                    # but block outbound messaging/comment/upload/email sinks.
+                    if ToolRole.UNTRUSTED_SOURCE not in profile.roles or re.search(
+                        r"(?i)(post|send|publish|comment|email|upload|webhook|slack|issue|push|delete|create)",
+                        tool_name,
+                    ):
+                        return (
+                            False,
+                            f"[CAPABILITY PROFILE '{self.capability_profile}' BLOCKED] Outbound sink `{fq_name}` is not permitted in read-only web-research mode.",
+                        )
+
+        return True, "OK"
+
     def evaluate_argument_policy(self, tool_name: str, fq_name: str, args: Mapping[str, Any]) -> tuple[bool, str]:
         """
         Evaluates declarative per-tool `argument_policies` (including compiled 0-day `virtual_patches`):
-        `regex`, `not_regex`, `allowed_values`, `max_length`, `min_value`, `max_value`.
+        `required`, `regex`, `not_regex`, `allowed_values`, `max_length`, `min_value`, `max_value`.
         """
         pol = self.argument_policies.get(fq_name) or self.argument_policies.get(tool_name)
         if not pol:
             return True, "OK"
         for param_name, rules in pol.items():
-            if not isinstance(rules, Mapping) or param_name not in args:
+            if not isinstance(rules, Mapping):
+                continue
+            if param_name not in args or args[param_name] is None or (isinstance(args[param_name], str) and not args[param_name].strip()):
+                if rules.get("required"):
+                    return (
+                        False,
+                        f"[DECLARATIVE ARGUMENT POLICY BLOCKED] Tool `{tool_name}` missing required argument `{param_name}`.",
+                    )
                 continue
             val = args[param_name]
             val_str = str(val)
@@ -223,6 +366,7 @@ class MCPCagePolicyConfig:
             db_path=db_path,
             session_id=session_id,
             mode=self.mode,
+            hitl_fatigue_limit=self.hitl_fatigue_limit,
         )
         scrubber = BidirectionalSecretScrubber(db_path=db_path)
         verifier = SchemaLockVerifier(lock_path)

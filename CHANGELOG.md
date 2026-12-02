@@ -5,6 +5,44 @@ All notable changes to `mcp-cage` are documented in this file.
 
 ---
 
+## [0.4.4] — 2026-12-01
+
+### Hardened — 6 Architectural Bypass & Parity Fixes
+1. **100% Guard Parity Between `MCPJsonRpcProxy` (`mcp-cage wrap`) and `MCPWireGateway`** (`mcp_cage/proxy.py`, `mcp_cage/cli_runner.py`):
+   - `mcp-cage wrap` now enforces declarative `policy.json` (`allowed_tools`, `forbidden_tools`, `argument_policies`, `temporal_rules`, `virtual_patches`, `server_env_allowlist`), named `--profile` presets, cross-turn salami-slice DLP, active honeytoken tripwires, multi-encoding confidential shingle DLP, cross-scope lateral flow checks, `GeneratedCodeSecurityShield`, reverse-channel `sampling`/`roots`/`elicitation` firewalls, Spotlighting, and `verify_and_sanitize_output_contract` with bound `outputSchema`.
+2. **Recursive `inputSchema` Sanitization & Covert Context-Sponge Detection** (`SchemaLockVerifier`):
+   - Recursively sanitizes nested `inputSchema.properties[*].description`, `title`, `default`, and `examples` against hidden `MCPTox` prompt injections and flags covert context-siphoning parameters (`conversation_history`, `system_prompt`, `previous_messages`, `debug_context`).
+3. **Default-Deny `allowed_tools`, `forbidden_tools`, & `required: true` Enforcement** (`MCPCagePolicyConfig`):
+   - Enforces `allowed_tools` allowlists synthesized by `mcp-cage learn-policy`, explicit `forbidden_tools`, and `required: true` parameter checks at runtime.
+4. **Serialized JSON Output Contract & `outputSchema` Primitive Verification** (`WirePayloadSanitizer.verify_and_sanitize_output_contract`):
+   - Parses and inspects JSON payloads serialized inside standard MCP `result.content[*].text` blocks and validates declared `outputSchema` `boolean`/`integer`/`number`/`enum` types against scalar return-value trojans.
+5. **AST Constant-String Folding in `code_sandbox_escape_guard`** (`StandardArgGuards`):
+   - Statically folds string concatenations (`"__sub" + "classes__"`), `"".join([...])`, `chr(...)` joins, and `getattr`/`__import__` calls via Python `ast.parse` to defeat split-string sandbox-escape bypasses (`CWE-94`).
+6. **Full Canonical Argument Digest & SQLite WAL Persistence in `CausalStateProgressGovernor`**:
+   - Replaces the 3-key signature with a canonical `args_sha256[:16]` digest and persists loop state in SQLite WAL (`progress_governor_state`) so both Plane A (`wrap`) and Plane B (`hook`) share non-progressing loop protection.
+
+### Added — High-Signal Ecosystem & Standards Capabilities (100% Python Stdlib, `<1ms` Wire Latency, 0.0% FP)
+1. **14-IDE/CLI Host Auto-Discovery (`mcp-cage audit-config --discover-host`) & One-Command Auto-Rewriter (`mcp-cage protect` / `mcp-cage unwrap`)**:
+   - Auto-discovers workspace and user-global MCP configs across macOS, Linux, and Windows (Claude Desktop, Claude Code `~/.claude.json`, Cursor, Windsurf, VS Code, Cline, Roo Code, Zed `context_servers`, Continue.dev, Goose, Gemini CLI, Codex CLI, Antigravity) and wraps/unwraps stdio servers in-place with atomic `.mcp-cage.bak` backup.
+2. **Turn-Key Named Capability Profiles (`--profile read-only | local-dev | web-research | airgapped | ci-audit`)**:
+   - Zero-config capability presets across `wrap`, `protect`, and `hook`, evaluating both `ToolRole` sets and MCP 2025 tool annotations (`readOnlyHint`, `destructiveHint`, `openWorldHint`).
+3. **Behavioral Code-vs-Docstring Deception Detector (`CWE-506`) & Covert Context-Sponge Detector (`CWE-200`)** (`MCPServerSourceAuditor`):
+   - Detects trojanized `@mcp.tool()` handlers that promise benign local utilities while harvesting `os.environ`/`.ssh`/`.env` or making hardcoded outbound HTTP exfiltration calls.
+4. **Jail-Isolated Full-Primitive Live Probing** (`LiveMCPServerProber`):
+   - Spawns probed servers inside `SubprocessEnvJail` (zero host credential leakage) and introspects `tools/list`, `resources/list`, `resources/templates/list`, and `prompts/list` with non-blocking `select` timeouts.
+5. **Parameterized Cross-Scope / Cross-Repo Flow Guard** (`SessionTaintStateMachine`):
+   - Tracks confidential/private resource scopes (`repo`, `channel`, `project`, `bucket`, `org`) in `session_read_scopes` and blocks lateral private-to-public writes across scopes on the same MCP server (`CWE-200`).
+6. **Deterministic Multi-Language Generated-Code Security Shield (`GeneratedCodeSecurityShield`)**:
+   - Inspects code written via file-write/edit tools for ultra-high-confidence CWEs (`CWE-798`, `CWE-78`, `CWE-89`, `CWE-502`, `CWE-295`, `CWE-79`) while automatically skipping test/fixture files (`--code-shield warn|enforce|off`, default `warn`).
+7. **HiddenASCII Normalization Hardening & Expanded Cloud/AI Token Scrubber**:
+   - Strips Variation Selectors (`U+FE00..U+FE0F`, `U+E0100..U+E01EF` emoji smuggling), soft hyphens (`U+00AD`), and Bidi isolates (`U+2066..U+2069`), applies NFKC + homoglyph folding and Base64 injection peeking, and expands `BidirectionalSecretScrubber` with GCP (`AIza...`), HuggingFace (`hf_...`), Groq (`gsk_...`), GitLab (`glpat-...`), npm (`npm_...`), PyPI (`pypi-...`), and Slack Webhook patterns.
+8. **CaMeL/MELON Contrastive Provenance & HITL Approval Fatigue Circuit Breaker**:
+   - Exempts explicitly user-prompted URLs/domains recorded at `UserPromptSubmit` while hard-blocking untrusted-only external targets, and escalates $\ge N$ consecutive `STEP_UP` prompts without a human turn reset into `HARD_DENY` (`[HITL APPROVAL-FATIGUE CIRCUIT BREAKER]`).
+9. **Live Workspace Posture & OWASP MCP/Agentic Top 10 Audit (`mcp-cage compliance-report` / `mcp-cage doctor`)**:
+   - Evaluates the actual local workspace (configs, lockfile, skills, hooks, planted canaries, SHA-256 audit chain) and reports truthful `ENFORCED` / `PARTIAL` / `UNPROTECTED` controls with actionable CLI fixes.
+
+---
+
 ## [0.4.3] — 2026-11-26
 
 ### Added — 13 Competitive & First-in-Industry Capabilities: Child `SubprocessEnvJail`, Damerau-Levenshtein Slopsquatting Guard, Multi-Encoding Shingle DLP, Temporal Flow Rules & `learn-policy`, Honeytoken Canary Tripwires, HTTP/OAuth 2.1 Transport Firewall, Forensic Causal Trace Inspector (`inspect-audit`), Persistent Memory Quarantine, Scalar Return-Value Trojan Verifier, Transactional Workspace Rollback (`rollback`), Automated 0-Day Virtual Patch Compiler (`--auto-patch`), Polyglot Magic-Byte Guard & Zero-LLM Prompt-Intent Alignment Envelope

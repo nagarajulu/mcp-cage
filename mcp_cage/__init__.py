@@ -52,6 +52,7 @@ from mcp_cage.core import (
     ForensicAuditInspector,
     GateDecisionType,
     GateEvaluation,
+    GeneratedCodeSecurityShield,
     InFlightRequest,
     Integrity,
     LiveMCPServerProber,
@@ -74,6 +75,7 @@ from mcp_cage.core import (
     ToxicFlowGraphAnalyzer,
     WireDIFCCanonicalizer,
     WirePayloadSanitizer,
+    WorkspaceCompliancePostureAuditor,
     WorkspaceMCPConfigAuditor,
     WorkspaceSkillAndRuleAuditor,
     __version__,
@@ -100,7 +102,7 @@ from mcp_cage.core import (
     url_path_segment_guard,
     validate_outbound_network_target,
 )
-from mcp_cage.policy import MCPCagePolicyConfig
+from mcp_cage.policy import MCPCagePolicyConfig, NAMED_CAPABILITY_PROFILES
 
 __all__ = [
     "__version__",
@@ -123,6 +125,7 @@ __all__ = [
     "ForensicAuditInspector",
     "GateDecisionType",
     "GateEvaluation",
+    "GeneratedCodeSecurityShield",
     "HEX_EXFIL_LABEL_RE",
     "InFlightRequest",
     "Integrity",
@@ -134,6 +137,7 @@ __all__ = [
     "MCPHttpTransportFirewall",
     "MCPServerSourceAuditor",
     "MCPWireGateway",
+    "NAMED_CAPABILITY_PROFILES",
     "POSIX_CMD_SUBST_RE",
     "PROTECTED_DOTFILE_WRITE_PATTERNS",
     "PUBLIC_DOC_PATTERNS",
@@ -158,6 +162,7 @@ __all__ = [
     "WORKSPACE_PATH_KEYS",
     "WireDIFCCanonicalizer",
     "WirePayloadSanitizer",
+    "WorkspaceCompliancePostureAuditor",
     "WorkspaceMCPConfigAuditor",
     "WorkspaceSkillAndRuleAuditor",
     "bigram_transition_plausibility",
