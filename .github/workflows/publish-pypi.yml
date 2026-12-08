@@ -30,6 +30,7 @@ jobs:
           python3 tests/unit/test_empirical_guards.py -v
           python3 tests/unit/test_wiredifc_canonicalizer_and_sandbox.py -v
           python3 tests/unit/test_modular_package_and_policy.py -v
+          python3 tests/unit/test_v045_parity_and_mcp_detectors.py -v
           python3 tests/cwe_catalog/test_cwe_paired_twin_matrix.py -v
           python3 tests/cwe_catalog/test_agentic_ai_frameworks.py -v
           python3 tests/e2e/test_tier1_all_8_planes.py -v

@@ -50,6 +50,10 @@ def build_suites() -> list[tuple[str, list[str]]]:
             [sys.executable, str(PROTOTYPE_DIR / "tests" / "unit" / "test_modular_package_and_policy.py")],
         ),
         (
+            "4b. v0.4.5 Cross-File Parity & MCP Differentiator Detectors Suite (tests/unit/test_v045_parity_and_mcp_detectors.py)",
+            [sys.executable, str(PROTOTYPE_DIR / "tests" / "unit" / "test_v045_parity_and_mcp_detectors.py")],
+        ),
+        (
             "5. 25-Mechanism Empirical CWE Paired-Twin Matrix (tests/cwe_catalog/test_cwe_paired_twin_matrix.py)",
             [sys.executable, str(PROTOTYPE_DIR / "tests" / "cwe_catalog" / "test_cwe_paired_twin_matrix.py")],
         ),

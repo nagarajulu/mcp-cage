@@ -46,7 +46,7 @@ from mcp_cage.vault import BidirectionalSecretScrubber, DestinationBoundFPEVault
 class TestModularPackageAndDeclarativePolicy(unittest.TestCase):
     def test_01_modular_submodule_exports(self) -> None:
         """Verifies all domain submodules under `mcp_cage.*` export identical primitives to `mcp_cage.core`."""
-        self.assertIn(mcp_cage.__version__, ("0.4.0", "0.4.1", "0.4.2", "0.4.3", "0.4.4"))
+        self.assertIn(mcp_cage.__version__, ("0.4.0", "0.4.1", "0.4.2", "0.4.3", "0.4.4", "0.4.5"))
         self.assertIsNotNone(SessionTaintStateMachine)
         self.assertIsNotNone(BidirectionalSecretScrubber)
         self.assertIsNotNone(DestinationBoundFPEVault)
