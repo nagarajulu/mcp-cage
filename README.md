@@ -9,6 +9,7 @@
 [![PyPI version](https://img.shields.io/pypi/v/mcp-cage.svg)](https://pypi.org/project/mcp-cage/)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24642291.svg)](https://zenodo.org/records/24642291)
 [![Zenodo Paper](https://img.shields.io/badge/Zenodo-Record%2024642291-1e3a8a.svg)](https://zenodo.org/records/24642291)
+[![SSRN Paper](https://img.shields.io/badge/SSRN-Abstract%207766138-0f766e.svg)](https://papers.ssrn.com/abstract=7766138)
 [![Interactive Web Demo](https://img.shields.io/badge/Interactive%20Demo-Live%20Exploit%20%26%20Config%20Sandbox-3b82f6.svg)](https://nagarajulu.github.io/mcp-cage/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg)](pyproject.toml)
@@ -274,7 +275,7 @@ Wrap any upstream MCP server with `mcp-cage wrap`:
 
 | Published System / Paper / Advisory | Reference | Core Mechanism Implemented in `mcp-cage` |
 | :--- | :--- | :--- |
-| **WIRE-DIFC (`mcp-cage`)** *(Aerakoni, 2026)* | [`Zenodo: 24642291`](https://zenodo.org/records/24642291) (`DOI: 10.5281/zenodo.24642291`) | Full 17-page technical paper formalizing the Dual-Clock Anti-Padding Sink Provenance Invariant, Salted Destination-Bound FPE Secret Vault, Provenance-Allowlisted Covert Identifier & State-Progress Decay Governor, Recursive 4-Slot Wire Canonicalizer, and Schema-to-Kernel Sandbox Compiler across the 800-scenario `WIRE-EVAL` benchmark. |
+| **WIRE-DIFC (`mcp-cage`)** *(Aerakoni, 2026)* | [`Zenodo: 24642291`](https://zenodo.org/records/24642291) (`DOI: 10.5281/zenodo.24642291`) · [`SSRN: 7766138`](https://papers.ssrn.com/abstract=7766138) | Full 17-page technical paper formalizing the Dual-Clock Anti-Padding Sink Provenance Invariant, Salted Destination-Bound FPE Secret Vault, Provenance-Allowlisted Covert Identifier & State-Progress Decay Governor, Recursive 4-Slot Wire Canonicalizer, and Schema-to-Kernel Sandbox Compiler across the 800-scenario `WIRE-EVAL` benchmark. |
 | **CaMeL** *(Debenedetti et al., Google DeepMind, 2025)* | [`arXiv:2503.18813`](https://arxiv.org/abs/2503.18813) | Separating data capabilities & provenance from untrusted LLM control flow via out-of-process reference monitoring (`MCPWireGateway` + `handle_cli_hook`). |
 | **FIDES** *(Costa et al., Microsoft Research, 2025)* | [`arXiv:2505.23643`](https://arxiv.org/abs/2505.23643) | Dual-lattice Information-Flow Control ($\mathcal{I} \times \mathcal{C}$ Integrity $\times$ Confidentiality labels) with deterministic sink gates in [`SessionTaintStateMachine`](mcp_cage/lattice.py). |
 | **Progent** *(Shi et al., UC Berkeley, 2025)* | [`arXiv:2504.11703`](https://arxiv.org/abs/2504.11703) | Programmable privilege control, deterministic argument guards ([`StandardArgGuards`](mcp_cage/guards.py)), and Declarative-to-Executable AST capability drift detection (`SKILL_AST_CAPABILITY_DRIFT`). |
@@ -375,6 +376,7 @@ mcp-cage/
 If you use `mcp-cage`, `WIRE-DIFC`, or the `WIRE-EVAL` benchmark in your research or security engineering workflows, please cite our paper:
 
 - **Technical Paper (Zenodo):** [`https://zenodo.org/records/24642291`](https://zenodo.org/records/24642291) (DOI: `10.5281/zenodo.24642291`)
+- **Technical Paper (Elsevier SSRN):** [`https://papers.ssrn.com/abstract=7766138`](https://papers.ssrn.com/abstract=7766138) (Abstract ID: `7766138`)
 
 ```bibtex
 @misc{aerakoni2026_wiredifc,
@@ -383,7 +385,8 @@ If you use `mcp-cage`, `WIRE-DIFC`, or the `WIRE-EVAL` benchmark in your researc
   year         = {2026},
   publisher    = {Zenodo},
   doi          = {10.5281/zenodo.24642291},
-  url          = {https://zenodo.org/records/24642291}
+  url          = {https://zenodo.org/records/24642291},
+  note         = {Also available on SSRN: \url{https://papers.ssrn.com/abstract=7766138}}
 }
 ```
 
