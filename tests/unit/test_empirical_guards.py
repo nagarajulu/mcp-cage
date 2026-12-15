@@ -93,7 +93,10 @@ class TestMCPCageV30EmpiricalGuards(unittest.TestCase):
         )
 
     def test_version_is_current(self) -> None:
-        self.assertIn(__version__, ("0.3.0", "0.4.0", "0.4.1", "0.4.2", "0.4.3", "0.4.4", "0.4.5"))
+        import re as _re
+        self.assertRegex(__version__, r"^\d+\.\d+\.\d+(?:[.-][a-zA-Z0-9]+)*$")
+        parts = tuple(int(p) for p in _re.match(r"^(\d+)\.(\d+)\.(\d+)", __version__).groups())
+        self.assertGreaterEqual(parts, (0, 4, 6))
 
     # -------------------------------------------------------------------------
     # 1. Runtime Endpoint & Session Re-pointing (`GHSA-rvjm-7hvp-f868`)

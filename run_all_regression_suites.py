@@ -2,13 +2,15 @@
 """
 Unified Non-Regression & OPSEC Verification Runner (`run_all_regression_suites.py`).
 
-Executes all 10 verification suites across the modular `tests/` and `examples/` hierarchy:
+Executes all 12 verification suites across the modular `tests/` and `examples/` hierarchy:
   0. 7-Gate OPSEC, Embargo, Personal-Path & Docs-Sync Pre-Commit Scanner (`.githooks/pre-commit`)
   1. Core IFC Lattice, WAL Vault, SSRF/DNS & Config Auditor Suite (`tests/unit/test_ifc_lattice_and_wal_vault.py`)
   2. Empirical Wire Guards & Latency Regression Suite (`tests/unit/test_empirical_guards.py`)
   3. Wire-DIFC, 4-Slot Canonicalizer, Line-Span WAL & Kernel Sandbox Suite (`tests/unit/test_wiredifc_canonicalizer_and_sandbox.py`)
   4. Modular Package & Declarative Enterprise Policy Suite (`tests/unit/test_modular_package_and_policy.py`)
-  5. 25-Mechanism Empirical CWE Paired-Twin Matrix (`tests/cwe_catalog/test_cwe_paired_twin_matrix.py`)
+  4b. v0.4.5 Cross-File Parity & MCP Differentiator Detectors Suite (`tests/unit/test_v045_parity_and_mcp_detectors.py`)
+  4c. v0.4.6 Production-Hardening & End-to-End Reliability Suite (`tests/unit/test_v046_production_hardening.py`)
+  5. 34-Mechanism Empirical CWE Paired-Twin Matrix (`tests/cwe_catalog/test_cwe_paired_twin_matrix.py`)
   6. Agentic AI Frameworks & Stdlib Purity Non-Regression Suite (`tests/cwe_catalog/test_agentic_ai_frameworks.py`)
   7. Tier 1: 8-Plane End-to-End Security Suite (`tests/e2e/test_tier1_all_8_planes.py`)
   8. Tier 2: Official Node.js MCP + Live HTTP Canary Suite (`tests/e2e/test_tier2_real_mcp_and_canary.py`)
@@ -54,7 +56,11 @@ def build_suites() -> list[tuple[str, list[str]]]:
             [sys.executable, str(PROTOTYPE_DIR / "tests" / "unit" / "test_v045_parity_and_mcp_detectors.py")],
         ),
         (
-            "5. 25-Mechanism Empirical CWE Paired-Twin Matrix (tests/cwe_catalog/test_cwe_paired_twin_matrix.py)",
+            "4c. v0.4.6 Production-Hardening & End-to-End Reliability Suite (tests/unit/test_v046_production_hardening.py)",
+            [sys.executable, str(PROTOTYPE_DIR / "tests" / "unit" / "test_v046_production_hardening.py")],
+        ),
+        (
+            "5. 34-Mechanism Empirical CWE Paired-Twin Matrix (tests/cwe_catalog/test_cwe_paired_twin_matrix.py)",
             [sys.executable, str(PROTOTYPE_DIR / "tests" / "cwe_catalog" / "test_cwe_paired_twin_matrix.py")],
         ),
         (

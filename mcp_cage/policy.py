@@ -11,6 +11,7 @@ and custom tool role overrides (`custom_tool_roles`) without editing Python sour
 from __future__ import annotations
 
 import json
+import math
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -107,7 +108,12 @@ class MCPCagePolicyConfig:
         trusted_endpoints = frozenset(str(h).strip().lower() for h in raw_endpoints if str(h).strip())
 
         allow_repoint = bool(data.get("allow_endpoint_repoint", False))
-        fin_cap = float(data.get("financial_cap_usd", 50.0))
+        raw_fin_cap = data.get("financial_cap_usd", 50.0)
+        if isinstance(raw_fin_cap, bool) or not isinstance(raw_fin_cap, (int, float)):
+            raise ValueError(f"Invalid financial_cap_usd: expected finite non-negative number, got {raw_fin_cap!r}")
+        fin_cap = float(raw_fin_cap)
+        if not math.isfinite(fin_cap) or fin_cap < 0.0:
+            raise ValueError(f"Invalid financial_cap_usd: must be finite and >= 0, got {raw_fin_cap!r}")
 
         custom_roles: dict[str, frozenset[ToolRole]] = {}
         raw_roles = data.get("custom_tool_roles") or {}
@@ -135,7 +141,10 @@ class MCPCagePolicyConfig:
         raw_cs_mode = str(data.get("code_shield_mode", "warn")).strip().lower()
         code_shield_mode = raw_cs_mode if raw_cs_mode in {"off", "warn", "enforce"} else "warn"
 
-        hitl_fatigue_limit = max(1, int(data.get("hitl_fatigue_limit", 5)))
+        raw_fatigue = data.get("hitl_fatigue_limit", 5)
+        if isinstance(raw_fatigue, bool) or not isinstance(raw_fatigue, int):
+            raise ValueError(f"Invalid hitl_fatigue_limit: expected positive integer, got {raw_fatigue!r}")
+        hitl_fatigue_limit = max(1, raw_fatigue)
 
         raw_temporal = data.get("temporal_rules") or ()
         temporal_rules = tuple(dict(r) for r in raw_temporal if isinstance(r, Mapping))
@@ -242,12 +251,31 @@ class MCPCagePolicyConfig:
                             f"[CAPABILITY PROFILE '{self.capability_profile}' BLOCKED] Outbound sink `{fq_name}` is not permitted in read-only web-research mode.",
                         )
 
+            # Fail-closed `read-only` check: unannotated unknown/NEUTRAL tools without `readOnlyHint=true` are blocked
+            if preset.get("require_read_only_hint") and ann.get("readOnlyHint") is not True:
+                if profile is None or ToolRole.NEUTRAL in profile.roles:
+                    return (
+                        False,
+                        f"[CAPABILITY PROFILE '{self.capability_profile}' BLOCKED] Tool `{fq_name}` lacks MCP annotation `readOnlyHint=true` (fail-closed on unannotated/neutral tool).",
+                    )
+
         return True, "OK"
+
+    @staticmethod
+    def _lookup_arg_value(args: Mapping[str, Any], param_name: str) -> tuple[bool, Any]:
+        if param_name in args:
+            return True, args[param_name]
+        for container_key in ("params", "args", "arguments", "input", "payload", "data", "body"):
+            nested = args.get(container_key)
+            if isinstance(nested, Mapping) and param_name in nested:
+                return True, nested[param_name]
+        return False, None
 
     def evaluate_argument_policy(self, tool_name: str, fq_name: str, args: Mapping[str, Any]) -> tuple[bool, str]:
         """
         Evaluates declarative per-tool `argument_policies` (including compiled 0-day `virtual_patches`):
         `required`, `regex`, `not_regex`, `allowed_values`, `max_length`, `min_value`, `max_value`.
+        Coerces numeric strings fail-closed (rejecting bool/NaN/Inf/non-numeric) and inspects nested containers.
         """
         pol = self.argument_policies.get(fq_name) or self.argument_policies.get(tool_name)
         if not pol:
@@ -255,14 +283,14 @@ class MCPCagePolicyConfig:
         for param_name, rules in pol.items():
             if not isinstance(rules, Mapping):
                 continue
-            if param_name not in args or args[param_name] is None or (isinstance(args[param_name], str) and not args[param_name].strip()):
+            found, val = self._lookup_arg_value(args, param_name)
+            if not found or val is None or (isinstance(val, str) and not val.strip()):
                 if rules.get("required"):
                     return (
                         False,
                         f"[DECLARATIVE ARGUMENT POLICY BLOCKED] Tool `{tool_name}` missing required argument `{param_name}`.",
                     )
                 continue
-            val = args[param_name]
             val_str = str(val)
             cwe_tag = str(rules.get("virtual_patch_cwe") or "POLICY")
             if "not_regex" in rules and re.search(str(rules["not_regex"]), val_str):
@@ -275,27 +303,52 @@ class MCPCagePolicyConfig:
                     False,
                     f"[DECLARATIVE ARGUMENT POLICY BLOCKED] Tool `{tool_name}` argument `{param_name}` failed required pattern `{rules['regex']}`.",
                 )
-            if "allowed_values" in rules and val not in set(rules["allowed_values"]):
-                return (
-                    False,
-                    f"[DECLARATIVE ARGUMENT POLICY BLOCKED] Tool `{tool_name}` argument `{param_name}`='{val}' not in allowed values {rules['allowed_values']}.",
-                )
+            if "allowed_values" in rules:
+                allowed_list = list(rules["allowed_values"])
+                if val not in allowed_list:
+                    return (
+                        False,
+                        f"[DECLARATIVE ARGUMENT POLICY BLOCKED] Tool `{tool_name}` argument `{param_name}`='{val}' not in allowed values {allowed_list}.",
+                    )
             if "max_length" in rules and len(val_str) > int(rules["max_length"]):
                 return (
                     False,
                     f"[DECLARATIVE ARGUMENT POLICY BLOCKED] Tool `{tool_name}` argument `{param_name}` length {len(val_str)} exceeds max_length {rules['max_length']}.",
                 )
-            if ("min_value" in rules or "max_value" in rules) and isinstance(val, (int, float)):
-                if "min_value" in rules and float(val) < float(rules["min_value"]):
-                    return False, f"[DECLARATIVE ARGUMENT POLICY BLOCKED] `{param_name}`={val} < min_value {rules['min_value']}."
-                if "max_value" in rules and float(val) > float(rules["max_value"]):
-                    return False, f"[DECLARATIVE ARGUMENT POLICY BLOCKED] `{param_name}`={val} > max_value {rules['max_value']}."
+            if "min_value" in rules or "max_value" in rules:
+                if isinstance(val, bool):
+                    return False, f"[DECLARATIVE ARGUMENT POLICY BLOCKED] `{param_name}`={val} is boolean, expected number."
+                try:
+                    num_val = float(val)
+                except (TypeError, ValueError):
+                    return False, f"[DECLARATIVE ARGUMENT POLICY BLOCKED] `{param_name}`='{val}' is non-numeric."
+                if math.isnan(num_val) or math.isinf(num_val):
+                    return False, f"[DECLARATIVE ARGUMENT POLICY BLOCKED] `{param_name}`={val} is non-finite."
+                if "min_value" in rules and num_val < float(rules["min_value"]):
+                    return False, f"[DECLARATIVE ARGUMENT POLICY BLOCKED] `{param_name}`={num_val} < min_value {rules['min_value']}."
+                if "max_value" in rules and num_val > float(rules["max_value"]):
+                    return False, f"[DECLARATIVE ARGUMENT POLICY BLOCKED] `{param_name}`={num_val} > max_value {rules['max_value']}."
         return True, "OK"
+
+    @staticmethod
+    def _matches_history_entry(history_entry: str, spec: str) -> bool:
+        """Exact tool-name or fq_name match (never loose substring matching)."""
+        h = history_entry.strip()
+        s = spec.strip()
+        if not h or not s:
+            return False
+        if h == s:
+            return True
+        if "." not in s and h.endswith(f".{s}"):
+            return True
+        if "." not in h and s.endswith(f".{h}"):
+            return True
+        return False
 
     def evaluate_temporal_rules(self, tool_name: str, fq_name: str, call_history: list[str]) -> tuple[bool, str]:
         """
         Evaluates declarative temporal call-graph invariants (`require_prior`, `forbid_after`, `max_calls`)
-        against the session's prior tool call history.
+        against the session's prior tool call history using exact tool/fq_name matching.
         """
         if not self.temporal_rules:
             return True, "OK"
@@ -308,21 +361,30 @@ class MCPCagePolicyConfig:
 
             if rtype == "require_prior":
                 req_prior = str(rule.get("required_prior_tool") or "").strip()
-                if req_prior and not any(req_prior in h for h in call_history):
+                if req_prior and not any(self._matches_history_entry(h, req_prior) for h in call_history):
                     return (
                         False,
                         f"[TEMPORAL CALL-GRAPH INVARIANT BLOCKED ({rid})] Tool `{fq_name}` requires prior execution of `{req_prior}` in this session.",
                     )
             elif rtype == "forbid_after":
                 trig = str(rule.get("trigger_tool") or "").strip()
-                if trig and any(trig in h for h in call_history):
+                if trig and any(self._matches_history_entry(h, trig) for h in call_history):
                     return (
                         False,
                         f"[TEMPORAL CALL-GRAPH INVARIANT BLOCKED ({rid})] Tool `{fq_name}` is forbidden after `{trig}` was invoked in this session.",
                     )
             elif rtype == "max_calls":
-                limit = int(rule.get("max_calls") or 1)
-                prior_count = sum(1 for h in call_history if target in h)
+                raw_limit = rule.get("max_calls")
+                if raw_limit is None:
+                    limit = 1
+                elif isinstance(raw_limit, bool) or not isinstance(raw_limit, int):
+                    return (
+                        False,
+                        f"[TEMPORAL RATE-LIMIT INVARIANT BLOCKED ({rid})] Invalid max_calls={raw_limit!r} (fail-closed).",
+                    )
+                else:
+                    limit = max(0, raw_limit)
+                prior_count = sum(1 for h in call_history if self._matches_history_entry(h, target))
                 if prior_count >= limit:
                     return (
                         False,

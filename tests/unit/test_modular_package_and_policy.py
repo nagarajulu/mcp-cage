@@ -46,7 +46,10 @@ from mcp_cage.vault import BidirectionalSecretScrubber, DestinationBoundFPEVault
 class TestModularPackageAndDeclarativePolicy(unittest.TestCase):
     def test_01_modular_submodule_exports(self) -> None:
         """Verifies all domain submodules under `mcp_cage.*` export identical primitives to `mcp_cage.core`."""
-        self.assertIn(mcp_cage.__version__, ("0.4.0", "0.4.1", "0.4.2", "0.4.3", "0.4.4", "0.4.5"))
+        import re as _re
+        self.assertRegex(mcp_cage.__version__, r"^\d+\.\d+\.\d+(?:[.-][a-zA-Z0-9]+)*$")
+        ver_parts = tuple(int(p) for p in _re.match(r"^(\d+)\.(\d+)\.(\d+)", mcp_cage.__version__).groups())
+        self.assertGreaterEqual(ver_parts, (0, 4, 6))
         self.assertIsNotNone(SessionTaintStateMachine)
         self.assertIsNotNone(BidirectionalSecretScrubber)
         self.assertIsNotNone(DestinationBoundFPEVault)

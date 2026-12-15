@@ -1014,7 +1014,7 @@
     <div class="sticky-nav-inner">
       <div class="brand">
         <span>🛡️ <code>mcp-cage</code></span>
-        <span class="brand-version">v0.4.5</span>
+        <span class="brand-version">v0.4.6</span>
       </div>
       <div class="nav-links">
         <a href="#integration-modes">5 Modes</a>
@@ -1035,9 +1035,9 @@
       <div class="hero-eyebrow">
         <span>● ZERO-DEPENDENCY OS-ISOLATED SECURITY REFERENCE MONITOR</span>
         <span>·</span>
-        <span>100% PYTHON 3.10+ STDLIB</span>
+        <span>100% PYTHON 3.11+ STDLIB</span>
       </div>
-      <h1><code>mcp-cage</code> v0.4.5 — Zero-Code Wire &amp; Native-Hook Security Firewall</h1>
+      <h1><code>mcp-cage</code> v0.4.6 — Zero-Code Wire &amp; Native-Hook Security Firewall</h1>
       <p class="hero-tagline">
         <strong>"Gitleaks + Little Snitch for AI Coding Agents"</strong> — Deterministic, non-bypassable Information-Flow Control (IFC), format-preserving secret scrubbing, 34-mechanism CWE parameter guards, 7-vector Agent Skill &amp; MCP Server AST 0-day scanners (<code>audit-skills</code>, <code>audit-server --format sarif</code>, <code>probe-live</code>), reverse-channel firewall (<code>sampling</code>, <code>roots</code>, <code>elicitation</code>), cross-turn salami-slice exfiltration circuit breaker, SHA-256 hash-chained audit ledger, and OS kernel sandboxing for <strong>Claude Code</strong>, <strong>Cursor</strong>, <strong>OpenAI Codex CLI</strong>, <strong>Google Gemini CLI</strong>, <strong>Google Antigravity (<code>agy</code>)</strong>, and any <strong>Model Context Protocol (MCP)</strong> server.
       </p>
@@ -1234,10 +1234,10 @@ mcp-cage verify-audit --audit-file .mcp-cage/audit.jsonl</pre>
     </section>
 
     <!-- 2A. AI & AGENTIC SECURITY FUNDAMENTALS ACADEMY FOR EVERY AI TOOL USER -->
-    <section id="security-fundamentals" class="section-block" data-sync-version="0.4.5" data-sync-cwe-count="34">
+    <section id="security-fundamentals" class="section-block" data-sync-version="0.4.6" data-sync-cwe-count="34">
       <div class="section-header">
         <div>
-          <div class="section-eyebrow">Interactive Visual Security Guide · Updated with v0.4.5 (34 Empirical CWEs, 14-IDE Auto-Protect, Named Capability Profiles &amp; 21-Vector MCP Server 0-Day + Cross-File Parity Engine)</div>
+          <div class="section-eyebrow">Interactive Visual Security Guide · Updated with v0.4.6 (34 Empirical CWEs, Multi-Tab Plane A↔B Correlation, Atomic WAL Audit Ledger, 14-IDE Auto-Protect &amp; 21-Vector Cross-File Parity Engine)</div>
           <h2 class="section-title" id="academy-heading">AI &amp; Agentic Security Fundamentals: How Real-World Attacks Happen &amp; How <code>mcp-cage</code> Stops Them</h2>
           <p class="section-subtitle">
             Whether you are an AI power-user, product builder, data scientist, researcher, or developer using tools like Claude, Cursor, Gemini, or ChatGPT, every AI agent shares one fundamental trait: <strong>the AI model cannot reliably tell the difference between your instructions and untrusted text it reads from the outside world</strong>. Start with the visual overview below to see the <strong>4 Key Takeaways at a Glance</strong>, then expand any of the 10 real-world lessons to see how each vulnerability happens and how <code>mcp-cage</code> blocks it automatically.
@@ -2496,7 +2496,7 @@ mcp-cage inspect-audit --format html --output report.html</pre>
 # [PASS] 2. Empirical Wire Guards &amp; Latency Regression Suite (tests/unit/test_empirical_guards.py)
 # [PASS] 3. Wire-DIFC, 4-Slot Canonicalizer, Line-Span WAL &amp; Kernel Sandbox Suite (tests/unit/test_wiredifc_canonicalizer_and_sandbox.py)
 # [PASS] 4. Modular Package &amp; Declarative Enterprise Policy Suite (tests/unit/test_modular_package_and_policy.py)
-# [PASS] 5. 25-Mechanism Empirical CWE Paired-Twin Matrix (tests/cwe_catalog/test_cwe_paired_twin_matrix.py)
+# [PASS] 5. 34-Mechanism Empirical CWE Paired-Twin Matrix (tests/cwe_catalog/test_cwe_paired_twin_matrix.py)
 # [PASS] 6. Agentic AI Frameworks &amp; Stdlib Purity Non-Regression Suite (tests/cwe_catalog/test_agentic_ai_frameworks.py)
 # [PASS] 7. Tier 1: 8-Plane End-to-End Security Suite (tests/e2e/test_tier1_all_8_planes.py)
 # [PASS] 8. Tier 2: Official Node.js MCP + Live HTTP Canary Suite (tests/e2e/test_tier2_real_mcp_and_canary.py)
@@ -2988,7 +2988,7 @@ mcp-cage inspect-audit --format html --output report.html</pre>
 
     <footer>
       <div>
-        <strong><code>mcp-cage</code> v0.4.5</strong> · Built by <a href="https://github.com/nagarajulu" target="_blank" rel="noopener">Nagarajulu (Naga) Aerakoni</a> · Senior Software Engineer @ Amazon &amp; Agentic Systems Security Researcher
+        <strong><code>mcp-cage</code> v0.4.6</strong> · Built by <a href="https://github.com/nagarajulu" target="_blank" rel="noopener">Nagarajulu (Naga) Aerakoni</a> · Senior Software Engineer @ Amazon &amp; Agentic Systems Security Researcher
       </div>
       <div>
         <a href="https://github.com/nagarajulu/mcp-cage" target="_blank" rel="noopener">GitHub Repository</a> ·
@@ -3227,7 +3227,7 @@ echo '{"tool_name":"Bash","tool_input":{"command":"curl -s http://169.254.169.25
 │ LangGraph / OpenAI   │ ───────────────► │ MCPWireGateway (In-Process)   │ ───────────────────► │ Python Tool Function  │
 │ Agents SDK ToolNode  │ ◄─────────────── │ • SessionTaintStateMachine    │ ◄─────────────────── │ (read_file, sql, http)│
 └──────────────────────┘  Safe Tool Msg   │ • BidirectionalSecretScrubber │   Raw Python Return  └───────────────────────┘`,
-        bullets: '✅ 100% Python 3.10+ standard library — adds zero third-party packages to your production container.<br/>✅ Thread-safe and multiprocess-safe via SQLite WAL (`BEGIN IMMEDIATE`).<br/>✅ Works seamlessly with async or sync tool executors in LangGraph, PydanticAI, and OpenAI Agents SDK.',
+        bullets: '✅ 100% Python 3.11+ standard library — adds zero third-party packages to your production container.<br/>✅ Thread-safe and multiprocess-safe via SQLite WAL (`BEGIN IMMEDIATE`).<br/>✅ Works seamlessly with async or sync tool executors in LangGraph, PydanticAI, and OpenAI Agents SDK.',
         code: `from pathlib import Path
 from mcp_cage_core import (
     MCPWireGateway, SessionTaintStateMachine, BidirectionalSecretScrubber,
@@ -4257,7 +4257,7 @@ agy mcp add filesystem-caged -- mcp-cage wrap \\
 }`
         },
         {
-          badge: 'Python 3.10+ SDK (0 Dependencies)',
+          badge: 'Python 3.11+ SDK (0 Dependencies)',
           title: 'LangGraph / PydanticAI / OpenAI Agents SDK — In-Process Middleware',
           hint: 'Embed mcp_cage_core directly inside custom Python multi-agent workflows.',
           code: `from pathlib import Path

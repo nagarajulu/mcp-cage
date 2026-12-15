@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.11", "3.12", "3.13"]
 
     steps:
       - name: Checkout repository
@@ -42,7 +42,10 @@ jobs:
       - name: Run v0.4.5 Cross-File Parity & MCP Differentiator Detectors Suite
         run: python3 tests/unit/test_v045_parity_and_mcp_detectors.py -v
 
-      - name: Run 25-Mechanism Empirical CWE Paired-Twin Matrix
+      - name: Run v0.4.6 Production-Hardening & End-to-End Reliability Suite
+        run: python3 tests/unit/test_v046_production_hardening.py -v
+
+      - name: Run 34-Mechanism Empirical CWE Paired-Twin Matrix
         run: python3 tests/cwe_catalog/test_cwe_paired_twin_matrix.py -v
 
       - name: Run Agentic AI Frameworks & Stdlib Purity Non-Regression Suite

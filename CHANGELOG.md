@@ -5,6 +5,36 @@ All notable changes to `mcp-cage` are documented in this file.
 
 ---
 
+## [0.4.6] — 2026-12-13
+
+### Production-Hardening & End-to-End Reliability Upgrade
+1. **Cross-Plane Correlation & Multi-Tab Session Isolation (`SessionTaintStateMachine`, Plane A ↔ Plane B):**
+   - Plane B native hooks (`session_id=<uuid>`) correlate bidirectionally with Plane A (`"default"`) via `workspace_active_session` in SQLite WAL (claiming ownership on both `UserPromptSubmit`/`SessionStart` and first `PostToolUse` taint write).
+   - Strict multi-tab isolation guarantees that a concurrent secondary tab (`S2`) submitting `UserPromptSubmit` or benign tool calls (`Bash("pytest tests/")`) neither wipes nor steals active `UNTRUSTED` taint or prompt-intent envelopes owned by `S1` on `"default"`, nor cross-contaminates `S1` ↔ `S2`.
+2. **Atomic Concurrent Audit Ledger, Hardened Pooled WAL Connections & POSIX `0o700`/`0o600` Perms:**
+   - Removed stale per-process RAM flags in favor of SQLite `audit_chain_head` + `BEGIN IMMEDIATE` atomic `audit.jsonl` writes (with expanding backward tail reads for `>4KB` entries and atomic `os.open(..., 0o600)`), keeping SHA-256 hash chains 100% valid under concurrent multi-thread and multi-process load.
+   - Hardened `_PooledSQLiteConn` with `(st_dev, st_ino)` inode refresh on DB delete/recreate, transaction-safe guarded `rollback()`/`close()` across all write paths, explicit `.close()`/`__del__` handle release (Windows `TemporaryDirectory` safety), and `0o600` enforcement across `.db`, `-wal`, `-shm`, `PersistentLineSpanProvenance`, and `CausalStateProgressGovernor`.
+3. **Wire Protocol, Reverse-Channel Routing, Single-Audit Integrity & Leaf-Level JSON Scrubbing (`MCPWireGateway`, `cli_runner.py`, `proxy.py`):**
+   - Unified `mcp_cage/cli_runner.py wrap` onto `MCPWireGateway` with re-entrant `RLock` (`stdin_lock`/`stdout_lock`) and deadlock-free `SIGTERM` cleanup (`killpg(SIGKILL)` + `proc.wait()`); server-initiated reverse-channel blocks (`sampling/createMessage` incl. `messages`, `roots/list`, `elicitation/create`) route JSON-RPC `-32001` errors strictly to upstream `proc.stdin` (never host `stdout`), audit to `audit.jsonl`, respect `EnforcementMode.SHADOW`, and drain in-flight responses cleanly on EOF.
+   - Added recursive leaf-JSON (and nested JSON-in-text) sanitization & scrubbing (`WirePayloadSanitizer.sanitize_and_scrub_json`) preserving valid JSON across `tools/call` `content`/`structuredContent`, `resources/read`, `prompts/get`, and `error.data`, plus case-insensitive `(?i)` Markdown image beacon stripping.
+   - Added `nextCursor` paginated `tools/list` pinning, cross-process `SchemaLockVerifier` file locking + unclosed-tag / marker-prepending 4-slot canonicalizer hardening, raw/metadata (`annotations`/`title`/`outputSchema`) rug-pull `-32001` errors (with `SHADOW`/audit parity in both `MCPWireGateway` and `MCPJsonRpcProxy`), deferred single-entry `ALLOW` audit logging (eliminating double-audit `learn-policy` pollution), and full `pol_cfg`/post-guard parity on meta-tool dispatch (`tool_execute`/`call_tool`).
+4. **Secret Vault, Role Classification, Policy & Governor Hardening (`BidirectionalSecretScrubber`, `ToxicFlowGraphAnalyzer`, `MCPCagePolicyConfig`, `CausalStateProgressGovernor`):**
+   - Blocked allowlisted secret rehydration whenever `session_integrity != TRUSTED` and blocked unscrubbed raw vaulted secret egress; restored `ToolRole.PRIVILEGED_MUTATOR` classification for `run_sql`, financial (`issue_refund`/`refund_payment`/`transfer_funds`), and destructive (`delete_*`/`drop_*`) tools; exempted `edit_file` `old_string`/`new_string` from shell command-substitution false positives.
+   - Made `read-only` fail closed on unannotated `NEUTRAL` tools, rejected `bool`/`NaN`/`Inf`/negative `financial_cap_usd` in `from_dict` & `make_financial_cap_guard`, fixed `max_calls: 0` in `evaluate_temporal_rules`, hardened numeric string coercion + nested container lookup, and hardened `CausalStateProgressGovernor` against `NaN` `state_delta` and arbitrary rotating nonce keys (`custom_nonce`, `poll_seq`, etc.).
+5. **Guards, Plane B Hooks, CodeShield, Kernel Sandbox, HTTP Firewall, Forensic Escaping & CLI Ergonomics:**
+   - Hardened `strict_exec=True` Python sandbox-escape AST folding (`chr(95)*2`, `codecs.decode(..., 'rot_13')`, `bytes.fromhex`, `b64decode`), pure-Python octal/hex/short-IPv4/CGNAT/NAT64/rebinding SSRF validation, POSIX rejection of Windows drive/UNC paths, entity-decoded SVG polyglot checks, and `conftest.py` + per-call `yaml.load()` + multiline `subprocess.run(..., shell=True)` + dynamic `os.system` CodeShield rules.
+   - Hardened Plane B `handle_cli_hook`: expanded Bash egress detection (`python3 -u -c`, `python3 <<EOF`, piped stdin interpreters), fail-closed on malformed `.mcp-cage/policy.json`, CLI `--profile` precedence over `policy.json`, SQLite-persisted Plane B `temporal_rules`, `SHADOW` scrubber continuation, and `SessionStart` static + line-span scanning of externally cloned instruction files (`CLAUDE.md`, `.cursorrules`, `AGENTS.md`, `MEMORY.md`).
+   - Hardened macOS SBPL (`"` escaping, `network-inbound`/`bind`, `.env` read+write, `.git/config` write) and Linux `bwrap` (`--cap-drop ALL --new-session --unshare-pid/ipc/uts`, `.env` null-bind), `MCPHttpTransportFirewall`, `ForensicAuditInspector` HTML/Mermaid XSS escaping, string-aware JSONC + Zed `command.env` + `0o600` `.mcp-cage.bak`/unique temp files in `protect`/`unwrap`, Windows-safe reader-thread timeout in `LiveMCPServerProber`, `audit-server --format sarif --auto-patch`, CI workflows, and `tests/unit/test_v046_production_hardening.py` (12-suite runner).
+
+---
+
+## [0.4.5] — 2026-12-08
+
+### Added — 2-Pass Language-Partitioned Cross-File Security Parity Engine & 6 MCP Differentiator Detectors
+- Added 21-vector `MCPServerSourceAuditor` with 2-pass language-partitioned cross-file parity auditing (`MCP_SIBLING_GUARD_GAP`, `MCP_TRANSPORT_SESSION_PARITY`) and 4 additional MCP-specific detectors (`MCP_READONLY_WRITE_FLAG_MISMATCH`, `MCP_OAUTH_DISCOVERY_SSRF`, `MCP_CREDENTIAL_URL_EXFIL`, `MCP_CONTEXT_SECRET_REFLECTION`), backed by `tests/unit/test_v045_parity_and_mcp_detectors.py`.
+
+---
+
 ## [0.4.4] — 2026-12-01
 
 ### Hardened — 6 Architectural Bypass & Parity Fixes

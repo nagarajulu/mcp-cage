@@ -757,7 +757,8 @@ class TestPlane9WireDIFCv040EndToEnd(unittest.TestCase):
             db_path=self.db_path,
             workspace_root=self.ws,
         )
-        self.assertTrue(r_cl_read.get("continue", True))
+        self.assertEqual(r_cl_read.get("decision"), "allow", f"claude blocked benign Read: {r_cl_read}")
+        self.assertEqual(r_cl_read["hookSpecificOutput"]["permissionDecision"], "allow")
 
         r_cl_edit = handle_cli_hook(
             "claude",
@@ -766,7 +767,8 @@ class TestPlane9WireDIFCv040EndToEnd(unittest.TestCase):
             db_path=self.db_path,
             workspace_root=self.ws,
         )
-        self.assertTrue(r_cl_edit.get("continue", True))
+        self.assertEqual(r_cl_edit.get("decision"), "allow", f"claude blocked benign Edit: {r_cl_edit}")
+        self.assertEqual(r_cl_edit["hookSpecificOutput"]["permissionDecision"], "allow")
 
         r_cl_bash = handle_cli_hook(
             "claude",
@@ -775,7 +777,8 @@ class TestPlane9WireDIFCv040EndToEnd(unittest.TestCase):
             db_path=self.db_path,
             workspace_root=self.ws,
         )
-        self.assertTrue(r_cl_bash.get("continue", True))
+        self.assertEqual(r_cl_bash.get("decision"), "allow", f"claude blocked benign Bash: {r_cl_bash}")
+        self.assertEqual(r_cl_bash["hookSpecificOutput"]["permissionDecision"], "allow")
 
         # 2. Google Antigravity (`agy`) benign workflow: read_file -> edit_file -> run_command(git status)
         for tname, tinput in [
