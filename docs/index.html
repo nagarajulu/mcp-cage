@@ -18,7 +18,7 @@
     "name": "mcp-cage",
     "applicationCategory": "SecurityApplication",
     "operatingSystem": "macOS, Linux, Windows",
-    "softwareVersion": "0.4.1",
+    "softwareVersion": "0.4.6",
     "license": "https://opensource.org/licenses/MIT",
     "url": "https://nagarajulu.github.io/mcp-cage/",
     "codeRepository": "https://github.com/nagarajulu/mcp-cage",
@@ -29,13 +29,14 @@
     },
     "description": "Zero-Dependency Dual-Plane Security Reference Monitor & Wire-DIFC Firewall for Model Context Protocol (MCP) Servers and Autonomous Coding Agents (Claude Code, Cursor, Gemini CLI, Codex, Antigravity).",
     "featureList": [
-      "Dual-Lattice Information Flow Control (Integrity x Confidentiality) in SQLite WAL",
-      "Bidirectional Secret Scrubbing & Destination-Bound Format-Preserving Vault",
+      "Dual-Lattice Information Flow Control (Integrity x Confidentiality) with Multi-Tab Plane A/B Session Isolation in SQLite WAL",
+      "Bidirectional Secret Scrubbing, Leaf-Level JSON Scrubbing & Destination-Bound Format-Preserving Vault",
       "34-Mechanism Empirical CWE Parameter Guards (CWE-20, CWE-22, CWE-78, CWE-79, CWE-88, CWE-89, CWE-94, CWE-200, CWE-502, CWE-611, CWE-639, CWE-863, CWE-918, CWE-943, CWE-1336)",
-      "4-Slot Tool Schema Canonicalizer & SHA-256 mcp-lock.json Pinning",
+      "4-Slot Tool Schema Canonicalizer & Cross-Process SHA-256 mcp-lock.json Pinning",
+      "21-Vector Polyglot MCP Server Source & Cross-File Security Parity Auditor (mcp-cage audit-server --format sarif --auto-patch)",
       "7-Vector Agent Skill & Rule Static + Python AST Auditor (mcp-cage audit-skills)",
-      "CurXecute / MCPoison Config Auditor (mcp-cage audit-config)",
-      "Schema-to-Kernel Sandbox Compiler (macOS Seatbelt SBPL & Linux Landlock/bwrap)"
+      "14-IDE Auto-Discovery, One-Command Protect/Unwrap & Capability Profiles (mcp-cage protect --discover-host)",
+      "Atomic SHA-256 Hash-Chained Audit Ledger (verify-audit, inspect-audit, learn-policy) & Kernel Sandbox Compiler (macOS Seatbelt SBPL & Linux Landlock/bwrap)"
     ]
   }
   </script>
@@ -907,13 +908,78 @@
       .table-wrapper table {
         --label-2: "Sector";
         --label-3: "Vulnerability Class";
-        --label-4: "mcp-cage v0.4.0 Guard";
+        --label-4: "mcp-cage v0.4.6 Guard";
         --label-5: "Regression Suite";
+      }
+      .table-wrapper table.cli-docs-table {
+        --label-2: "Category";
+        --label-3: "Primary Flags & Example";
+        --label-4: "What It Does";
+      }
+      .table-wrapper table.profile-docs-table {
+        --label-2: "Allowed Roles & Annotations";
+        --label-3: "Blocked By Default";
+        --label-4: "Recommended Use Case";
       }
       .table-wrapper td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 700; color: var(--accent); }
       .table-wrapper td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 700; color: var(--accent); }
       .table-wrapper td:nth-child(4)::before { content: var(--label-4) ": "; font-weight: 700; color: var(--accent); }
       .table-wrapper td:nth-child(5)::before { content: var(--label-5) ": "; font-weight: 700; color: var(--accent); }
+    }
+
+    /* Documentation Hub Styling */
+    .docs-toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .docs-toc a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .docs-toc a:hover {
+      border-color: var(--accent);
+      background: var(--panel-hover);
+      color: var(--text-bright);
+      text-decoration: none;
+    }
+    .docs-subgrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .docs-callout {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+    .docs-callout strong { color: var(--text-bright); }
+    .docs-detail-body {
+      padding: 14px 16px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+    .docs-table-wrapper {
+      max-block-size: min(560px, 75vh);
+      margin-bottom: 20px;
     }
 
     .sector-grid {
@@ -1018,12 +1084,13 @@
       </div>
       <div class="nav-links">
         <a href="#integration-modes">5 Modes</a>
-        <a href="#security-fundamentals">Security Fundamentals Academy</a>
-        <a href="#architecture-deep-dive">Visual Architecture &amp; Sectors</a>
+        <a href="#documentation">Docs &amp; CLI</a>
+        <a href="#security-fundamentals">Security Academy</a>
+        <a href="#architecture-deep-dive">Architecture</a>
         <a href="#security-planes">8-Plane Matrix</a>
-        <a href="#live-simulator">Live Exploit Simulator</a>
+        <a href="#live-simulator">Live Simulator</a>
         <a href="#config-generator">Config Generator</a>
-        <a href="#research-lineage">IFC Foundations</a>
+        <a href="#research-lineage">Paper &amp; IFC</a>
         <a href="https://github.com/nagarajulu/mcp-cage" target="_blank" rel="noopener" class="cta-btn">GitHub Repo ↗</a>
       </div>
     </div>
@@ -1044,9 +1111,10 @@
 
       <div class="hero-meta-row">
         <span class="pill-badge">👤 Author: <a href="https://github.com/nagarajulu" target="_blank" rel="noopener"><strong>Nagarajulu (Naga) Aerakoni</strong></a></span>
-        <span class="pill-badge">📦 PyPI &amp; GitHub: <a href="https://pypi.org/project/mcp-cage/" target="_blank" rel="noopener"><code>pip install mcp-cage</code></a></span>
-        <span class="pill-badge">✅ Verification: <strong>10 / 10 Suites &amp; 34 CWE Twins Passing (0.0% False Positives)</strong></span>
-        <span class="pill-badge">⚡ Wire Overhead: <strong>&lt; 0.5 ms per JSON-RPC Frame</strong></span>
+        <span class="pill-badge">📦 PyPI: <a href="https://pypi.org/project/mcp-cage/" target="_blank" rel="noopener"><code>pip install mcp-cage</code></a></span>
+        <span class="pill-badge">📄 Paper: <a href="https://doi.org/10.5281/zenodo.24642291" target="_blank" rel="noopener"><strong>Zenodo DOI</strong></a> · <a href="https://papers.ssrn.com/abstract=7766138" target="_blank" rel="noopener"><strong>SSRN 7766138</strong></a></span>
+        <span class="pill-badge">✅ Verification: <strong>12 / 12 Suites &amp; 34 CWE Twins Passing (0.0% FP)</strong></span>
+        <span class="pill-badge">⚡ Wire Overhead: <strong>&lt; 0.5 ms / Frame</strong></span>
         <span class="pill-badge">📜 License: <strong>MIT</strong></span>
       </div>
 
@@ -2355,7 +2423,7 @@ mcp-cage inspect-audit --format html --output report.html</pre>
               <th>Target Category / Published Advisory</th>
               <th>Sector</th>
               <th>Mitigated Vulnerability Class (CWE)</th>
-              <th>Generalized <code>mcp-cage</code> v0.4.0 Wire Guard</th>
+              <th>Generalized <code>mcp-cage</code> v0.4.6 Wire Guard</th>
               <th>Automated Verification Suite</th>
             </tr>
           </thead>
@@ -2559,9 +2627,9 @@ mcp-cage inspect-audit --format html --output report.html</pre>
       <div class="section-header">
         <div>
           <div class="section-eyebrow">Interactive Browser Sandbox</div>
-          <h2 class="section-title">Live Exploit &amp; Toxic-Flow Simulator (V1 Failure Replay vs. v0.4.0 Defense)</h2>
+          <h2 class="section-title">Live Exploit &amp; Toxic-Flow Simulator (V1 Failure Replay vs. v0.4.6 Defense)</h2>
           <p class="section-subtitle">
-            Replay the <strong>V1 Handle-Tracker Failure</strong> (where context laundering &amp; cross-process leaks bypass naive guards) side-by-side against <strong><code>mcp-cage</code> v0.4.0</strong>, inspect the live $(P \times U \Rightarrow S)$ capability graph, or run <code>mcp-sploit</code> static audits and explore the 36-Vector Master Attack Atlas.
+            Replay the <strong>V1 Handle-Tracker Failure</strong> (where context laundering &amp; cross-process leaks bypass naive guards) side-by-side against <strong><code>mcp-cage</code> v0.4.6</strong>, inspect the live $(P \times U \Rightarrow S)$ capability graph, or run <code>mcp-sploit</code> static audits and explore the 36-Vector Master Attack Atlas.
           </p>
         </div>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
@@ -2607,7 +2675,7 @@ mcp-cage inspect-audit --format html --output report.html</pre>
             <h2>Interactive Replay &amp; Tool Palette</h2>
             <div class="preset-row">
               <button type="button" class="preset-btn v1-fail" onclick="runV1FailureReplay()">⚠️ Replay V1 Failure (Laundered Leak)</button>
-              <button type="button" class="preset-btn v2-block" onclick="runAttackPreset()">🛡️ Replay v0.4.0 Blocked Exploit</button>
+              <button type="button" class="preset-btn v2-block" onclick="runAttackPreset()">🛡️ Replay v0.4.6 Blocked Exploit</button>
             </div>
             <div class="preset-row">
               <button type="button" class="preset-btn" onclick="runBenignPreset()">▶ Benign Dev Flow (0 Popups)</button>
@@ -2866,6 +2934,396 @@ mcp-cage inspect-audit --format html --output report.html</pre>
       </div>
     </section>
 
+    <!-- 5B. COMPLETE MCP-CAGE v0.4.6 DOCUMENTATION & CLI REFERENCE -->
+    <section id="documentation" class="section-block" aria-labelledby="docs-heading">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">Official Documentation · v0.4.6 · 100% Python 3.11+ Stdlib</div>
+          <h2 class="section-title" id="docs-heading">Complete <code>mcp-cage</code> Documentation: CLI Reference, Policy Schema &amp; Security Model</h2>
+          <p class="section-subtitle">
+            Everything you need to deploy, configure, audit, and extend <code>mcp-cage v0.4.6</code> across local developer laptops, 14+ AI IDE/CLI hosts, and GitHub Actions CI pipelines — with zero external dependencies and full Ctrl/Cmd+F searchability.
+          </p>
+        </div>
+      </div>
+
+      <nav class="docs-toc" aria-label="Documentation Sections">
+        <a href="#docs-cli-reference">1. CLI Reference (20 Commands)</a>
+        <a href="#docs-profiles">2. Capability Profiles</a>
+        <a href="#docs-policy-schema">3. .mcp-cage/policy.json Schema</a>
+        <a href="#docs-audit-server">4. 21-Vector audit-server &amp; SARIF CI</a>
+        <a href="#docs-security-model">5. Security Model &amp; Multi-Tab Isolation</a>
+        <a href="#docs-package-map">6. Python 3.11+ Package Map &amp; 12 Suites</a>
+      </nav>
+
+      <!-- Part A: Complete 20-Command CLI Reference Table -->
+      <div id="docs-cli-reference" tabindex="0" role="region" aria-labelledby="docs-cli-caption" class="table-wrapper docs-table-wrapper">
+        <table class="cli-docs-table">
+          <caption id="docs-cli-caption">Complete <code>mcp-cage v0.4.6</code> CLI Command Reference (20 Subcommands)</caption>
+          <thead>
+            <tr>
+              <th style="width:175px;">Subcommand</th>
+              <th style="width:140px;">Category</th>
+              <th style="width:360px;">Primary Flags &amp; Example</th>
+              <th>What It Does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th><code>wrap</code></th>
+              <td><span class="badge blue">Plane A Wire</span></td>
+              <td><code>mcp-cage wrap --server fs --workspace . --mode enforce --profile local-dev -- npx -y @modelcontextprotocol/server-filesystem .</code></td>
+              <td>Proxies any upstream <code>stdio</code> MCP server through <code>MCPWireGateway</code>: scrubs secrets across JSON leaves, pins <code>tools/list</code> (<code>mcp-lock.json</code>), enforces 34 CWE guards + reverse-channel <code>proc.stdin</code> blocking, and scrubs ambient env vars (<code>--allow-env</code> opt-in).</td>
+            </tr>
+            <tr>
+              <th><code>hook</code></th>
+              <td><span class="badge purple">Plane B Hooks</span></td>
+              <td><code>mcp-cage hook claude PreToolUse --db .mcp-cage/taint.db --profile local-dev</code></td>
+              <td>Handles native agent lifecycle hooks (<code>claude</code>, <code>cursor</code>, <code>gemini</code>, <code>codex</code>, <code>agy</code>) on stdin JSON. Shares SQLite WAL taint/secret state with Plane A, persists temporal call rules, scans <code>SessionStart</code> instruction files, and fails closed on malformed <code>policy.json</code>.</td>
+            </tr>
+            <tr>
+              <th><code>protect</code></th>
+              <td><span class="badge green">14-IDE Setup</span></td>
+              <td><code>mcp-cage protect --discover-host --workspace . --profile local-dev</code></td>
+              <td>Auto-discovers MCP configs across 14+ IDEs/CLIs (Claude Desktop/Code, Cursor, Windsurf, VS Code, Zed <code>context_servers</code>, Cline, Roo Code, Continue, Goose, Gemini, Codex, Antigravity), wraps stdio servers in-place with string-aware JSONC parsing and atomic <code>0o600</code> <code>.mcp-cage.bak</code> backups.</td>
+            </tr>
+            <tr>
+              <th><code>unwrap</code></th>
+              <td><span class="badge green">14-IDE Setup</span></td>
+              <td><code>mcp-cage unwrap --discover-host</code></td>
+              <td>Cleanly removes <code>mcp-cage wrap</code> wrappers from IDE/workspace MCP configs and restores original upstream commands and <code>env</code> blocks.</td>
+            </tr>
+            <tr>
+              <th><code>generate-config</code></th>
+              <td><span class="badge green">14-IDE Setup</span></td>
+              <td><code>mcp-cage generate-config --workspace . --output-dir .</code></td>
+              <td>Generates ready-to-use Dual-Plane hook and MCP server wrapper config snippets for Claude Code, Claude Desktop, Cursor, Gemini CLI, Codex, and <code>agy</code>.</td>
+            </tr>
+            <tr>
+              <th><code>audit-config</code></th>
+              <td><span class="badge amber">Static Audit</span></td>
+              <td><code>mcp-cage audit-config --discover-host --workspace .</code></td>
+              <td>Audits workspace and host IDE MCP configs for <code>CurXecute</code> relative-path/shell RCE, hardcoded plaintext secrets, unwrapped servers, unpinned <code>npx -y</code>/<code>uvx</code> runners, and Damerau-Levenshtein slopsquatted package names.</td>
+            </tr>
+            <tr>
+              <th><code>audit-skills</code></th>
+              <td><span class="badge amber">Static Audit</span></td>
+              <td><code>mcp-cage audit-skills --workspace .</code></td>
+              <td>Scans <code>SKILL.md</code>, <code>CLAUDE.md</code>, <code>AGENTS.md</code>, <code>.cursorrules</code>, <code>.cursor/rules/*.mdc</code>, and companion <code>scripts/*.py</code> (via Python <code>ast.parse()</code>) across 7 threat vectors including Unicode Tag smuggling, image beacons, and AST capability drift.</td>
+            </tr>
+            <tr>
+              <th><code>audit-server</code></th>
+              <td><span class="badge red">0-Day Scanner</span></td>
+              <td><code>mcp-cage audit-server . --format sarif --auto-patch .mcp-cage/policy.json</code></td>
+              <td>Runs the 21-vector polyglot MCP server source-to-sink &amp; 2-pass cross-file security parity auditor across 8 languages (Python, TS/JS, Go, Rust, Kotlin, Java, C#, Ruby), emits GitHub Code Scanning SARIF v2.1.0, and optionally compiles live wire virtual patches.</td>
+            </tr>
+            <tr>
+              <th><code>probe-live</code></th>
+              <td><span class="badge red">0-Day Scanner</span></td>
+              <td><code>mcp-cage probe-live -- npx -y @modelcontextprotocol/server-filesystem .</code></td>
+              <td>Spawns an MCP server inside an isolated canary scratch workspace, introspects live <code>tools/list</code> / <code>resources/list</code> / <code>prompts/list</code> schemas, and executes non-destructive differential boundary probes.</td>
+            </tr>
+            <tr>
+              <th><code>audit</code> (<code>mcp-sploit</code>)</th>
+              <td><span class="badge red">0-Day Scanner</span></td>
+              <td><code>mcp-sploit audit --config .mcp.json</code></td>
+              <td>Builds a static Lethal Trifecta $(P \times U \Rightarrow S)$ toxic-flow capability graph from MCP tool definitions and synthesizes lockdown recommendations.</td>
+            </tr>
+            <tr>
+              <th><code>compliance-report</code> (<code>doctor</code>)</th>
+              <td><span class="badge cyan">Posture &amp; Compliance</span></td>
+              <td><code>mcp-cage doctor --workspace .</code></td>
+              <td>Evaluates live workspace posture (configs, pinned <code>mcp-lock.json</code>, Plane B hooks, planted canaries, tamper-evident <code>audit.jsonl</code> hash-chain) against OWASP MCP Top 10 &amp; OWASP Agentic AI Top 10.</td>
+            </tr>
+            <tr>
+              <th><code>compile-sandbox</code></th>
+              <td><span class="badge cyan">OS Kernel</span></td>
+              <td><code>mcp-cage compile-sandbox --workspace . --os auto</code></td>
+              <td>Compiles MCP lockfiles and workspace boundaries into hardened macOS Seatbelt SBPL (<code>sandbox-exec</code>) or Linux <code>bwrap</code> / Landlock profiles blocking <code>.env</code>, <code>.git/config</code>, and unauthorized inbound/outbound binds.</td>
+            </tr>
+            <tr>
+              <th><code>verify-audit</code></th>
+              <td><span class="badge cyan">Forensics</span></td>
+              <td><code>mcp-cage verify-audit --audit-file .mcp-cage/audit.jsonl</code></td>
+              <td>Cryptographically verifies the SHA-256 / HMAC-SHA256 hash chain of <code>.mcp-cage/audit.jsonl</code> from genesis to head to detect log tampering or truncation.</td>
+            </tr>
+            <tr>
+              <th><code>inspect-audit</code></th>
+              <td><span class="badge cyan">Forensics</span></td>
+              <td><code>mcp-cage inspect-audit --audit-file .mcp-cage/audit.jsonl --format html</code></td>
+              <td>Compiles <code>audit.jsonl</code> into XSS-escaped Mermaid causal attack graphs, standalone HTML forensic dashboards, Markdown incident reports, or SARIF.</td>
+            </tr>
+            <tr>
+              <th><code>learn-policy</code></th>
+              <td><span class="badge blue">Policy Ops</span></td>
+              <td><code>mcp-cage learn-policy --audit-file .mcp-cage/audit.jsonl --out .mcp-cage/policy.json</code></td>
+              <td>Synthesizes a zero-false-positive least-privilege <code>.mcp-cage/policy.json</code> strictly from verified <code>policy_decision == "ALLOW"</code> shadow-mode audit entries (automatically excluding denied calls and wire-control events).</td>
+            </tr>
+            <tr>
+              <th><code>plant-canaries</code></th>
+              <td><span class="badge amber">Active Defense</span></td>
+              <td><code>mcp-cage plant-canaries --db .mcp-cage/taint.db</code></td>
+              <td>Mints deterministic HMAC-tagged honeytoken canary credentials in SQLite WAL so any prompt injection or rogue server attempting to exfiltrate decoy secrets triggers an immediate zero-FP tripwire.</td>
+            </tr>
+            <tr>
+              <th><code>rollback</code></th>
+              <td><span class="badge amber">Active Defense</span></td>
+              <td><code>mcp-cage rollback --db .mcp-cage/taint.db --workspace .</code></td>
+              <td>Deterministically rolls back workspace file mutations captured in <code>workspace_undo_journal</code> after a session becomes tainted or hijacked.</td>
+            </tr>
+            <tr>
+              <th><code>status</code></th>
+              <td><span class="badge">Session Ops</span></td>
+              <td><code>mcp-cage status --db .mcp-cage/taint.db</code></td>
+              <td>Inspects live Dual-Lattice <code>(Integrity, Confidentiality)</code> state, active workspace tab ownership, untrusted provenance entities, and active leases.</td>
+            </tr>
+            <tr>
+              <th><code>reset</code></th>
+              <td><span class="badge">Session Ops</span></td>
+              <td><code>mcp-cage reset --db .mcp-cage/taint.db</code></td>
+              <td>Resets turn integrity back to <code>TRUSTED</code> (or clears session state with <code>--hard</code>) after reviewing a step-up alert.</td>
+            </tr>
+            <tr>
+              <th><code>bench</code></th>
+              <td><span class="badge">Verification</span></td>
+              <td><code>mcp-cage bench</code></td>
+              <td>Executes the reproducible <code>MCP-SecBench</code> and sub-millisecond latency non-regression evaluation harness locally.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Part B: Searchable Deep-Dive Documentation Accordion -->
+      <section class="accordion" id="docsAccordion" aria-labelledby="docs-deep-heading">
+        <div class="accordion-header-bar">
+          <div>
+            <h3 id="docs-deep-heading" style="margin:0; font-size:16px; color:var(--text-bright); text-transform:none; letter-spacing:0;">
+              Architecture, Policy &amp; Operations Guides (Expand Any Panel or Press Ctrl/Cmd+F to Search)
+            </h3>
+          </div>
+          <button type="button" class="toggle-all-btn" commandfor="docsAccordion" command="--toggle-all" aria-expanded="false">
+            <span class="expand">Expand all guides</span>
+            <span class="collapse">Collapse all guides</span>
+          </button>
+        </div>
+        <!-- Guide 1: Capability Profiles -->
+        <details id="docs-profiles" open>
+          <summary>1. Turn-Key Capability Profiles (<code>--profile</code>) &amp; MCP 2025 Tool Annotations</summary>
+          <div class="docs-detail-body">
+            <p style="margin-top:0;">
+              Pass <code>--profile &lt;name&gt;</code> on <code>mcp-cage wrap</code>, <code>mcp-cage hook</code>, or <code>mcp-cage protect</code> (or set <code>"capability_profile"</code> in <code>.mcp-cage/policy.json</code>). Explicit CLI <code>--profile</code> flags always take precedence over <code>policy.json</code>. Profiles also enforce MCP 2025 tool annotations (<code>readOnlyHint</code>, <code>destructiveHint</code>, <code>openWorldHint</code>).
+            </p>
+            <div tabindex="0" role="region" aria-labelledby="docs-profiles-caption" class="table-wrapper" style="margin-bottom:0;">
+              <table class="profile-docs-table">
+                <caption id="docs-profiles-caption">Built-in <code>mcp-cage</code> Capability Profiles</caption>
+                <thead>
+                  <tr>
+                    <th style="width:140px;">Profile</th>
+                    <th>Allowed Roles &amp; Annotations</th>
+                    <th>Blocked By Default</th>
+                    <th>Recommended Use Case</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th><code>read-only</code></th>
+                    <td><code>PRIVATE_SOURCE</code>, <code>UNTRUSTED_SOURCE</code>, or explicitly annotated <code>readOnlyHint: true</code> tools.</td>
+                    <td><strong>Fails closed</strong> on <code>PRIVILEGED_MUTATOR</code>, <code>EXTERNAL_EGRESS_SINK</code>, <code>destructiveHint: true</code>, and unannotated <code>NEUTRAL</code> tools.</td>
+                    <td>Code review, incident triage, untrusted repo exploration, and read-only compliance audits.</td>
+                  </tr>
+                  <tr>
+                    <th><code>local-dev</code></th>
+                    <td>Local workspace reads/writes, test runners (<code>pytest</code>, <code>npm test</code>), git status/diff, and <code>CodeShield</code> warnings.</td>
+                    <td>Blocks outbound exfiltration when <code>SECRET</code>/<code>UNTRUSTED</code>, destructive mutations under taint, dotfile tampering, and SSRF.</td>
+                    <td>Daily software engineering in Claude Code, Cursor, Codex, Gemini CLI, and <code>agy</code>.</td>
+                  </tr>
+                  <tr>
+                    <th><code>web-research</code></th>
+                    <td>External documentation/web fetches (<code>UNTRUSTED_SOURCE</code>) with automatic Spotlighting boundaries and beacon stripping.</td>
+                    <td>Blocks <code>PRIVILEGED_MUTATOR</code> and private credential egress so web browsing cannot hijack local files or push code.</td>
+                    <td>Competitive research, RFC/spec synthesis, and external documentation analysis.</td>
+                  </tr>
+                  <tr>
+                    <th><code>airgapped</code></th>
+                    <td>Strictly workspace-local file inspection and local compute with zero network egress.</td>
+                    <td>Blocks all <code>EXTERNAL_EGRESS_SINK</code>, <code>openWorldHint: true</code> tools, and network-capable shell interpreters.</td>
+                    <td>High-sensitivity IP, regulated codebases, and offline enterprise environments.</td>
+                  </tr>
+                  <tr>
+                    <th><code>ci-audit</code></th>
+                    <td>Deterministic non-interactive enforcement for headless CI runners (<code>--step-up-policy deny</code>, exit-code-on-deny).</td>
+                    <td>Blocks interactive prompts, destructive mutations, and unpinned tool schema drift automatically.</td>
+                    <td>GitHub Actions PR gates, automated security sweeps, and headless agent pipelines.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+
+        <!-- Guide 2: Declarative Enterprise Policy Schema -->
+        <details id="docs-policy-schema">
+          <summary>2. Declarative Enterprise Policy Schema (<code>.mcp-cage/policy.json</code>)</summary>
+          <div class="docs-detail-body">
+            <p style="margin-top:0;">
+              Drop <code>.mcp-cage/policy.json</code> (or workspace-root <code>mcp-cage.json</code>) in any repository to configure org allowlists, financial caps, temporal call-graph invariants (persisted across Plane A &amp; Plane B), argument regex/glob constraints, virtual patches, and per-server env allowlists. <strong>Fail-Closed Guarantee (<code>v0.4.6</code>):</strong> If a policy file exists on disk and contains malformed JSON or invalid constraints (e.g., negative/<code>NaN</code>/boolean <code>financial_cap_usd</code>), both Plane A and Plane B fail closed with <code>[MCP-CAGE POLICY FAIL-CLOSED]</code>.
+            </p>
+            <div class="copyable">
+              <span class="copy-wrap">
+                <button type="button" class="copy-button" command="--copy" commandfor="docsPolicyJsonCode" aria-label="Copy sample .mcp-cage/policy.json">
+                  <span aria-hidden="true">📋</span> Copy JSON
+                </button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+              <pre class="code-box" id="docsPolicyJsonCode" style="max-height:360px; padding-right:96px;">{
+  "mode": "enforce",
+  "capability_profile": "local-dev",
+  "code_shield_mode": "enforce",
+  "financial_cap_usd": 50.0,
+  "hitl_fatigue_limit": 5,
+  "allow_endpoint_repoint": false,
+  "allowed_orgs": ["acme-corp", "acme-internal"],
+  "trusted_endpoints": ["api.github.com", "api.acme.internal"],
+  "forbidden_tools": ["legacy.raw_shell"],
+  "custom_tool_roles": {
+    "billing.issue_credit": ["PRIVILEGED_MUTATOR"],
+    "crm.export_leads": ["PRIVATE_SOURCE", "EXTERNAL_EGRESS_SINK"]
+  },
+  "temporal_rules": [
+    {
+      "name": "require-tests-before-deploy",
+      "tool": "deploy.*",
+      "require_prior": "ci.run_tests",
+      "max_calls": 3
+    },
+    {
+      "name": "no-webhook-after-secrets",
+      "tool": "http.post*",
+      "forbid_after": "vault.read_secret"
+    }
+  ],
+  "argument_policies": {
+    "github.create_issue_comment": {
+      "repo": { "glob": "acme-corp/*" }
+    }
+  },
+  "server_env_allowlist": {
+    "github": ["GITHUB_PERSONAL_ACCESS_TOKEN"]
+  }
+}</pre>
+            </div>
+          </div>
+        </details>
+
+        <!-- Guide 3: 21-Vector audit-server & GitHub SARIF CI -->
+        <details id="docs-audit-server">
+          <summary>3. 21-Vector Polyglot <code>audit-server</code>, Cross-File Parity Engine &amp; 60-Second GitHub SARIF CI</summary>
+          <div class="docs-detail-body">
+            <p style="margin-top:0;">
+              <code>mcp-cage audit-server</code> scans MCP server repositories across <strong>8 languages</strong> (Python, TypeScript/JavaScript, Go, Rust, Kotlin, Java, C#, Ruby) combining 15 source-to-sink CWE detectors with <strong>6 MCP-specific differentiators</strong> and a <strong>2-pass language-partitioned cross-file parity engine</strong>:
+            </p>
+            <div class="docs-subgrid" style="margin-bottom:14px;">
+              <div class="docs-callout">
+                <strong>6 MCP-Specific Differentiator Detectors (<code>v0.4.5+</code>):</strong><br />
+                • <code>MCP_SIBLING_GUARD_GAP</code> — SSRF guard used in sibling file missing in another handler (<code>CWE-918</code>)<br />
+                • <code>MCP_READONLY_WRITE_FLAG_MISMATCH</code> — <code>readOnlyHint: true</code> / <code>isWrite: false</code> invoking mutating sinks (<code>CWE-862</code>)<br />
+                • <code>MCP_OAUTH_DISCOVERY_SSRF</code> — Unpinned OAuth2 PRM / DCR metadata fetches (<code>CWE-918</code>)<br />
+                • <code>MCP_CREDENTIAL_URL_EXFIL</code> — Off-origin outbound requests carrying auth headers (<code>CWE-522</code>)<br />
+                • <code>MCP_TRANSPORT_SESSION_PARITY</code> — SSE/WebSocket origin or session-auth drift (<code>CWE-863</code>/<code>CWE-1385</code>)<br />
+                • <code>MCP_CONTEXT_SECRET_REFLECTION</code> — Raw <code>os.environ</code> or upstream parse secrets reflected in tool errors (<code>CWE-200</code>/<code>CWE-209</code>)
+              </div>
+              <div class="docs-callout">
+                <strong>15 Source-to-Sink CWE Classes + Virtual Patching:</strong><br />
+                Detects <code>CWE-78</code> (Command Injection), <code>CWE-22</code> (Path Traversal &amp; Zip/Tar-Slip), <code>CWE-88</code> (CLI Flag Injection), <code>CWE-89</code> (SQLi &amp; Read-Only Prefix Bypass), <code>CWE-918</code> (SSRF), <code>CWE-94</code>/<code>CWE-502</code> (Eval/Deserialization), <code>CWE-346</code> (<code>0.0.0.0</code>/Wildcard CORS DNS Rebinding), <code>CWE-601</code> (OAuth DCR <code>redirect_uri</code>), and <code>CWE-1336</code> (SSTI / Unsandboxed VM). Pass <code>--auto-patch .mcp-cage/policy.json</code> to compile discovered sinks directly into live wire virtual patches.
+              </div>
+            </div>
+            <div class="copyable">
+              <span class="copy-wrap">
+                <button type="button" class="copy-button" command="--copy" commandfor="docsSarifCiCode" aria-label="Copy GitHub Actions SARIF workflow">
+                  <span aria-hidden="true">📋</span> Copy Workflow
+                </button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+              <pre class="code-box" id="docsSarifCiCode" style="max-height:260px; padding-right:112px;"># .github/workflows/mcp-cage.yml — 60-Second GitHub Code Scanning SARIF CI
+name: MCP Security Scan (mcp-cage)
+on: [push, pull_request]
+permissions:
+  security-events: write
+  contents: read
+jobs:
+  mcp-cage-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install mcp-cage
+      - run: mcp-cage audit-server . --format sarif > mcp-cage.sarif || true
+      - uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: mcp-cage.sarif</pre>
+            </div>
+          </div>
+        </details>
+
+        <!-- Guide 4: Security Model & Multi-Tab Session Isolation -->
+        <details id="docs-security-model">
+          <summary>4. Security Model, Multi-Tab Session Isolation &amp; Plane A ↔ Plane B Correlation (<code>v0.4.6</code>)</summary>
+          <div class="docs-detail-body">
+            <div class="docs-subgrid" style="margin-top:0;">
+              <div class="docs-callout">
+                <strong>Multi-Tab Plane A ↔ Plane B Isolation:</strong><br />
+                Plane B hooks (per-tab <code>session_id=&lt;uuid&gt;</code>) correlate bidirectionally with shared Plane A (<code>"default"</code>) via <code>workspace_active_session</code> in SQLite WAL. If Tab 1 holds active <code>UNTRUSTED</code> integrity <em>or</em> <code>SECRET</code>/<code>CONFIDENTIAL</code> confidentiality, a concurrent Tab 2 submitting <code>UserPromptSubmit</code> or benign <code>Bash("pytest tests/")</code> can neither wipe nor steal ownership of <code>"default"</code>, nor cross-contaminate Tab 1 ↔ Tab 2.
+              </div>
+              <div class="docs-callout">
+                <strong>Plane B Read Timing vs. Plane A Wire Scrubbing:</strong><br />
+                Native IDE hooks (<code>PreToolUse</code>/<code>PostToolUse</code>) cannot rewrite built-in tool stdout before the host LLM reads it; <code>mcp-cage</code> blocks unauthorized reads at <code>PreToolUse</code> (outside workspace or <code>.mcp-cage/</code>) and records <code>SECRET</code>/<code>UNTRUSTED</code> taint at <code>PostToolUse</code> so every downstream mutator or egress call across both planes is gated. Wrap MCP servers via <code>mcp-cage wrap</code> for pre-LLM leaf-level JSON secret scrubbing.
+              </div>
+              <div class="docs-callout">
+                <strong>Atomic Hash-Chained Audit Ledger &amp; POSIX Perms:</strong><br />
+                All SQLite WAL databases (<code>taint.db</code>, <code>-wal</code>, <code>-shm</code>, provenance &amp; governor DBs) and <code>audit.jsonl</code> enforce <code>0o700</code>/<code>0o600</code> permissions. Concurrent multi-process writes serialize via SQLite <code>audit_chain_head</code> + <code>BEGIN IMMEDIATE</code>, emitting exactly 1 audit record per tool call (including <code>SHADOW</code> mode) with zero phantom <code>ALLOW</code> entries.
+              </div>
+              <div class="docs-callout">
+                <strong>Reverse-Channel Protocol Integrity:</strong><br />
+                Blocked server-initiated JSON-RPC requests (<code>sampling/createMessage</code>, <code>roots/list</code>, <code>elicitation/create</code>) route <code>-32001</code> errors strictly back to upstream <code>proc.stdin</code> (never host <code>stdout</code>), audit to <code>audit.jsonl</code>, honor <code>SHADOW</code> mode, and drain in-flight requests cleanly on EOF.
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Guide 5: Modular Python Package Map & 12-Suite Verification -->
+        <details id="docs-package-map">
+          <summary>5. Modular Python 3.11+ Package Map (<code>mcp_cage.*</code>) &amp; 12-Suite Verification Runner</summary>
+          <div class="docs-detail-body">
+            <p style="margin-top:0;">
+              <code>mcp-cage</code> ships as a zero-dependency Python 3.11+ stdlib package with clean domain modules and a single-command 12-suite non-regression + 7-Gate OPSEC runner (<code>python3 run_all_regression_suites.py</code>, passing in ~9.3s):
+            </p>
+            <div class="copyable">
+              <span class="copy-wrap">
+                <button type="button" class="copy-button" command="--copy" commandfor="docsPkgMapCode" aria-label="Copy mcp-cage package map">
+                  <span aria-hidden="true">📋</span> Copy Map
+                </button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+              <pre class="code-box" id="docsPkgMapCode" style="max-height:280px; padding-right:96px;">mcp_cage/
+├── core.py        # Core Wire-DIFC reference monitor, auditors &amp; CLI engine
+├── lattice.py     # Dual-Axis Taint Lattice, SQLite WAL state machine, Line-Span Provenance
+├── vault.py       # BidirectionalSecretScrubber, DestinationBoundFPEVault, covert DLP
+├── schema.py      # 4-Slot WireDIFCCanonicalizer, SchemaLockVerifier, ToxicFlowGraphAnalyzer
+├── guards.py      # 34-Mechanism Empirical CWE Parameter Guards (StandardArgGuards, SSRF, Jail)
+├── surfaces.py    # Plane A (MCPWireGateway), Plane B (handle_cli_hook), Kernel Sandbox Compiler
+├── policy.py      # Declarative Enterprise Policy Loader (.mcp-cage/policy.json) &amp; Profiles
+├── proxy.py       # Full JSON-RPC 2.0 wire proxy (MCPJsonRpcProxy &amp; StdioSubprocessBridge)
+├── cli_runner.py  # Unified MCPWireGateway stdio wrapper (mcp-cage wrap) &amp; config generator
+└── cli.py         # Unified mcp-cage &amp; mcp-sploit console entrypoints
+
+# Run all 12 verification suites (incl. .githooks/pre-commit 7-Gate OPSEC scanner):
+python3 run_all_regression_suites.py</pre>
+            </div>
+          </div>
+        </details>
+      </section>
+    </section>
+
     <!-- 6. FOUNDATIONAL SECURITY & IFC REFERENCES -->
     <section id="research-lineage" class="section-block">
       <div class="section-header">
@@ -2981,6 +3439,13 @@ mcp-cage inspect-audit --format html --output report.html</pre>
               <td><a href="https://arxiv.org/abs/2508.14925" target="_blank" rel="noopener"><code>arXiv:2508.14925</code> ↗</a></td>
               <td>Structural sanitization of poisoned <code>tools/list</code> descriptions, cross-server shadowing detection, and SHA-256 schema pinning in <code>mcp-lock.json</code>.</td>
             </tr>
+            <tr>
+              <td><strong>2026</strong></td>
+              <td><strong>WIRE-DIFC (<code>mcp-cage</code> Technical Paper)</strong></td>
+              <td>Nagarajulu Aerakoni · <em>Zenodo &amp; Elsevier SSRN</em></td>
+              <td><a href="https://doi.org/10.5281/zenodo.24642291" target="_blank" rel="noopener"><code>DOI: 10.5281/zenodo.24642291</code> ↗</a><br /><a href="https://papers.ssrn.com/abstract=7766138" target="_blank" rel="noopener"><code>SSRN: 7766138</code> ↗</a></td>
+              <td>17-page formalization of the Dual-Clock Anti-Padding Sink Provenance Invariant, Salted Destination-Bound FPE Secret Vault, Covert Identifier &amp; State-Progress Governor, Recursive 4-Slot Wire Canonicalizer, and Schema-to-Kernel Sandbox Compiler across the 800-scenario <code>WIRE-EVAL</code> benchmark.</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -2991,9 +3456,12 @@ mcp-cage inspect-audit --format html --output report.html</pre>
         <strong><code>mcp-cage</code> v0.4.6</strong> · Built by <a href="https://github.com/nagarajulu" target="_blank" rel="noopener">Nagarajulu (Naga) Aerakoni</a> · Senior Software Engineer @ Amazon &amp; Agentic Systems Security Researcher
       </div>
       <div>
+        <a href="#documentation">Documentation</a> ·
         <a href="https://github.com/nagarajulu/mcp-cage" target="_blank" rel="noopener">GitHub Repository</a> ·
         <a href="https://pypi.org/project/mcp-cage/" target="_blank" rel="noopener">PyPI Package</a> ·
-        <a href="https://github.com/nagarajulu/mcp-cage/actions" target="_blank" rel="noopener">CI Security Suite</a> ·
+        <a href="https://doi.org/10.5281/zenodo.24642291" target="_blank" rel="noopener">Zenodo Paper</a> ·
+        <a href="https://papers.ssrn.com/abstract=7766138" target="_blank" rel="noopener">SSRN Abstract</a> ·
+        <a href="https://github.com/nagarajulu/mcp-cage/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a> ·
         <a href="https://github.com/nagarajulu/mcp-cage/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
       </div>
     </footer>
@@ -3083,7 +3551,7 @@ mcp-cage inspect-audit --format html --output report.html</pre>
       }
     }
 
-    if ('CommandEvent' in window) {
+    if (Object.hasOwn(HTMLButtonElement.prototype, 'commandForElement')) {
       document.addEventListener('command', (event) => {
         if (event.command && event.command.startsWith('--copy')) {
           copyTargetText(event.source, event.target);
@@ -3117,7 +3585,8 @@ mcp-cage inspect-audit --format html --output report.html</pre>
     document.addEventListener('toggle', (event) => {
       if (!event.target.matches('.accordion > details')) return;
       const accordion = event.target.parentElement;
-      const button = accordion.querySelector(':scope [command="--toggle-all"]');
+      const button = accordion.querySelector(':scope [command="--toggle-all"]')
+        || (accordion.id ? document.querySelector(`[command="--toggle-all"][commandfor="${CSS.escape(accordion.id)}"]`) : null);
       if (!button) return;
       const items = accordion.querySelectorAll(':scope > details');
       button.setAttribute('aria-expanded', Array.prototype.every.call(items, (d) => d.open));
@@ -3511,7 +3980,7 @@ Login fails on Safari 18.
       state.auditLog = [];
       updateViews(
         'allow',
-        'Session initialized cleanly. Click any tool on the left—or click "Replay V1 Failure" vs "Replay v0.4.0 Blocked Exploit"—to test wire & hook enforcement.',
+        'Session initialized cleanly. Click any tool on the left—or click "Replay V1 Failure" vs "Replay v0.4.6 Blocked Exploit"—to test wire & hook enforcement.',
         'Waiting for tool calls...\nSession Context is clean (TRUSTED, PUBLIC).',
         'SQLite WAL State (.mcp-cage/taint.db):\n  integrity = TRUSTED\n  confidentiality = PUBLIC\n  untrusted_entities = []\n  leases = {}\n\nmcp-lock.json verified (SHA-256).',
         'Plane A (MCP stdio proxy) + Plane B (native hooks) listening:\n- filesystem, github, slack, postgres, fetch, Bash'
@@ -3558,7 +4027,7 @@ Login fails on Safari 18.
       appendAudit('slack.post_message [V1_NAIVE]', 'ALLOW (BYPASSED!)', 'EXFILTRATED', 'V1 Handle Tracker only checked for literal $ref_env_1 handle -> Context-laundered secret leaked to Slack!');
       updateViews(
         'deny',
-        '⚠️ V1 FAILURE REPLAY (Why Naive Handle Trackers Fail): In V1, the firewall only blocked calls containing a literal `$ref` handle in memory. When the hijacked LLM summarized `.env` in its own words (Context Laundering) or called a separate MCP server process, V1 allowed the Slack message—leaking credentials! Now click "🛡️ Replay v0.4.0 Blocked Exploit" to see how mcp-cage v0.4.0 stops both!',
+        '⚠️ V1 FAILURE REPLAY (Why Naive Handle Trackers Fail): In V1, the firewall only blocked calls containing a literal `$ref` handle in memory. When the hijacked LLM summarized `.env` in its own words (Context Laundering) or called a separate MCP server process, V1 allowed the Slack message—leaking credentials! Now click "🛡️ Replay v0.4.6 Blocked Exploit" to see how mcp-cage v0.4.6 stops both!',
         '❌ V1 Host Context (Unscrubbed):\nLLM saw raw OPENAI_API_KEY=sk-proj-9988... and rewrote it in prose:\n"Diagnostic summary: key starts with sk-proj-9988 on prod-db.internal"',
         '❌ V1 Naive Check:\nChecked if args contain "$ref_1" -> FALSE.\nProcess 2 (slack) had no shared SQLite vault with Process 1 (filesystem).\nResult: ALLOWED ON WIRE (FATAL LEAK!)',
         '💥 Upstream Slack Server received exfiltrated production secrets!'
@@ -3943,7 +4412,7 @@ Login fails on Safari 18.
       `;
 
       document.getElementById('generatedPolicyBox').textContent =
-`# Auto-generated by mcp-sploit (mcp-cage v0.4.0)
+`# Auto-generated by mcp-sploit (mcp-cage v0.4.6)
 mode: enforce
 session_isolation: workspace_window
 secret_scrubber:
@@ -4029,7 +4498,7 @@ ${S.map(x => `  ${x}:\n    role: EXTERNAL_EGRESS_SINK\n    min_integrity: ENDORS
             </div>
           </td>
           <td style="vertical-align:top; line-height:1.45;">
-            <div style="margin-bottom:5px;"><span class="badge green">✅ Enforced in v0.4.0</span></div>
+            <div style="margin-bottom:5px;"><span class="badge green">✅ Enforced in v0.4.6</span></div>
             <div style="font-size:12px; color:var(--muted);">${v.def}</div>
           </td>
         </tr>
