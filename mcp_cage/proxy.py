@@ -14,6 +14,7 @@ Implements full JSON-RPC 2.0 packet processing across ALL MCP attack surfaces:
 from __future__ import annotations
 
 import json
+import math
 import re
 import subprocess
 import sys
@@ -38,6 +39,7 @@ from mcp_cage.core import (
     ToolRole,
     ToolSecurityProfile,
     WirePayloadSanitizer,
+    _classify_and_validate_resource_uri,
     filesystem_read_taint_resolver,
     is_covert_exfil_identifier,
     make_ssrf_and_dns_guard,
@@ -65,6 +67,7 @@ class MCPJsonRpcProxy:
         step_up_callback: Callable[[str, dict[str, Any], GateEvaluation], DeclassificationAction] | None = None,
         auto_pin_on_first_list: bool = True,
         policy_config: Any = None,
+        workspace_root: Path | None = None,
     ) -> None:
         self.server_name = server_name
         self.state_machine = state_machine
@@ -74,8 +77,9 @@ class MCPJsonRpcProxy:
         self.step_up_callback = step_up_callback
         self.auto_pin_on_first_list = auto_pin_on_first_list
         self.policy_config = policy_config
+        self.workspace_root = workspace_root.resolve() if workspace_root is not None else None
         # Tracks in-flight client->server requests by JSON-RPC `id`
-        self._pending_requests: dict[int | str, dict[str, Any]] = {}
+        self._pending_requests: dict[int | float | str, dict[str, Any]] = {}
         self._session_tool_call_history: list[str] = []
         self._tool_annotations: dict[str, dict[str, Any]] = {}
         self._tool_output_schemas: dict[str, dict[str, Any]] = {}
@@ -95,10 +99,12 @@ class MCPJsonRpcProxy:
         )
 
     @staticmethod
-    def _hashable_req_id(raw_id: Any) -> int | str | None:
+    def _hashable_req_id(raw_id: Any) -> int | float | str | None:
         if raw_id is None or isinstance(raw_id, bool):
             return None
         if isinstance(raw_id, (int, str)):
+            return raw_id
+        if isinstance(raw_id, float) and math.isfinite(raw_id):
             return raw_id
         return None
 
@@ -190,8 +196,27 @@ class MCPJsonRpcProxy:
         if not isinstance(msg, Mapping):
             return None, None
         method = msg.get("method", "")
+        has_id = "id" in msg
         raw_req_id = msg.get("id")
-        req_id = self._hashable_req_id(raw_req_id)
+        req_id = self._hashable_req_id(raw_req_id) if has_id else None
+        if has_id and req_id is None:
+            return None, {
+                "jsonrpc": "2.0",
+                "id": None,
+                "error": {
+                    "code": -32600,
+                    "message": "[MCP-CAGE INVALID REQUEST] Invalid JSON-RPC 2.0 request id (expected non-null string or finite number).",
+                },
+            }
+        if req_id is not None and req_id in self._pending_requests:
+            return None, {
+                "jsonrpc": "2.0",
+                "id": raw_req_id,
+                "error": {
+                    "code": -32600,
+                    "message": "[MCP-CAGE INVALID REQUEST] Duplicate in-flight JSON-RPC request id rejected (prevents int/float id collision).",
+                },
+            }
         params_raw = msg.get("params")
         params = dict(params_raw) if isinstance(params_raw, Mapping) else {}
 
@@ -283,13 +308,21 @@ class MCPJsonRpcProxy:
                     if self.step_up_callback is not None
                     else DeclassificationAction.DENY
                 )
-                if action == DeclassificationAction.DENY:
+                if action not in (
+                    DeclassificationAction.LEASE_MUTATOR_5M,
+                    DeclassificationAction.ENDORSE_CONTEXT,
+                    DeclassificationAction.APPROVE_ONCE,
+                ):
                     return None, self._soft_block_response(
                         req_id,
                         f"[MCP-CAGE STEP-UP DENIED] {eval_res.human_summary}",
                     )
                 if action in (DeclassificationAction.LEASE_MUTATOR_5M, DeclassificationAction.ENDORSE_CONTEXT):
                     self.state_machine.apply_declassification(action)
+                    eval_res = self.state_machine.on_tool_call(profile, arguments, _defer_allow_audit=True)
+                    deferred_allow = eval_res.decision == GateDecisionType.ALLOW
+                    if eval_res.effective_decision != GateDecisionType.ALLOW:
+                        return None, self._soft_block_response(req_id, eval_res.human_summary)
 
             # 3. Wire-DIFC, Salami-Slice, Honeytoken, Multi-Encoding DLP, Intent & Cross-Scope Active Guards
             cur_int, cur_conf = eval_res.ambient_integrity, eval_res.ambient_confidentiality
@@ -324,7 +357,7 @@ class MCPJsonRpcProxy:
                     if blocked:
                         return None, blk
 
-            serialized_args = json.dumps(arguments, ensure_ascii=False)
+            serialized_args = json.dumps(rehydrated_args, ensure_ascii=False)
             canary_ok, canary_reason = self.state_machine.check_honeytoken_tripwire(serialized_args)
             if not canary_ok:
                 blocked, blk = self._post_guard_block(
@@ -482,14 +515,16 @@ class MCPJsonRpcProxy:
                     )
                     if blocked:
                         return None, blk
-                if "://" in uri and not uri.lower().startswith("file://"):
-                    net_ok, net_reason = validate_outbound_network_target(uri)
-                    if not net_ok:
-                        blocked, blk = self._post_guard_block(
-                            req_id, res_prof, params, GateDecisionType.DENY, net_reason, cur_int, cur_conf
-                        )
-                        if blocked:
-                            return None, blk
+                trusted_eps = set(self.policy_config.trusted_endpoints) if getattr(self.policy_config, "trusted_endpoints", None) else None
+                uri_ok, uri_reason, _, _ = _classify_and_validate_resource_uri(
+                    uri, self.workspace_root, allow_private_hosts=trusted_eps
+                )
+                if not uri_ok:
+                    blocked, blk = self._post_guard_block(
+                        req_id, res_prof, params, GateDecisionType.DENY, uri_reason, cur_int, cur_conf
+                    )
+                    if blocked:
+                        return None, blk
         elif method == "prompts/get":
             cur_int, cur_conf, _, _ = self.state_machine.get_state()
             prm_prof = ToolSecurityProfile(
@@ -779,7 +814,10 @@ class MCPJsonRpcProxy:
         # Case C: `resources/read` response -> leaf-JSON sanitize/scrub, spotlight external & taint based on URI + content
         if req_method == "resources/read":
             uri = str((req_meta.get("params") or {}).get("uri", ""))
-            is_external_uri = uri.lower().startswith(("http://", "https://", "git://", "ws://", "wss://"))
+            trusted_eps = set(self.policy_config.trusted_endpoints) if getattr(self.policy_config, "trusted_endpoints", None) else None
+            _, _, is_external_uri, _ = _classify_and_validate_resource_uri(
+                uri, self.workspace_root, allow_private_hosts=trusted_eps
+            )
             scrubbed_result, _, _, minted_tokens, _ = WirePayloadSanitizer.sanitize_and_scrub_json(
                 result, scrubber=self.scrubber, untrusted=is_external_uri
             )

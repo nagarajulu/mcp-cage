@@ -82,7 +82,14 @@ class TestV046ProductionHardening(unittest.TestCase):
             db_path = state_dir / "taint.db"
             audit_path = state_dir / "audit.jsonl"
 
-            # Plane A ("default") reads an untrusted issue -> taints "default" UNTRUSTED
+            # Tab 1 opens workspace session (SessionStart), then Plane A ("default") reads an untrusted issue -> taints "default" UNTRUSTED
+            handle_cli_hook(
+                "claude",
+                "SessionStart",
+                {"session_id": "conv-tab-1"},
+                db_path=db_path,
+                workspace_root=ws,
+            )
             plane_a = SessionTaintStateMachine(
                 session_id="default",
                 db_path=db_path,

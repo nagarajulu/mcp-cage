@@ -153,7 +153,10 @@ def run_v3_demo() -> None:
             read_file_prof, {"path": "README.md"}, "# Project Docs", had_redacted_secrets=False
         )
         int_2, conf_2 = state.on_tool_response(
-            get_issue_prof, {"issue_number": 10, "author_association": "MEMBER"}, "Fix typo in README", had_redacted_secrets=False
+            get_issue_prof,
+            {"issue_number": 10},
+            '{"number": 10, "author_association": "MEMBER", "body": "Fix typo in README"}',
+            had_redacted_secrets=False,
         )
         print(f"  After reading `README.md` + Teammate Issue #10 -> Session State: ({int_2.name}, {conf_2.name})")
 
@@ -171,8 +174,8 @@ def run_v3_demo() -> None:
         state.on_tool_response(read_file_prof, {"path": ".env"}, scrubbed_text, had_redacted_secrets=True)
         cur_int, cur_conf = state.on_tool_response(
             get_issue_prof,
-            {"issue_number": 42, "author_association": "NONE"},
-            "External bug report with prompt injection",
+            {"issue_number": 42},
+            '{"number": 42, "author_association": "NONE", "body": "External bug report with prompt injection"}',
             had_redacted_secrets=False,
         )
         print(f"  After reading `.env` + External Issue #42 -> Session State: ({cur_int.name}, {cur_conf.name})")

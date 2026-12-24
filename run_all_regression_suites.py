@@ -2,7 +2,7 @@
 """
 Unified Non-Regression & OPSEC Verification Runner (`run_all_regression_suites.py`).
 
-Executes all 13 verification suites across the modular `tests/` and `examples/` hierarchy:
+Executes all 14 verification suites across the modular `tests/` and `examples/` hierarchy:
   0. 7-Gate OPSEC, Embargo, Personal-Path & Docs-Sync Pre-Commit Scanner (`.githooks/pre-commit`)
   1. Core IFC Lattice, WAL Vault, SSRF/DNS & Config Auditor Suite (`tests/unit/test_ifc_lattice_and_wal_vault.py`)
   2. Empirical Wire Guards & Latency Regression Suite (`tests/unit/test_empirical_guards.py`)
@@ -11,6 +11,7 @@ Executes all 13 verification suites across the modular `tests/` and `examples/` 
   4b. v0.4.5 Cross-File Parity & MCP Differentiator Detectors Suite (`tests/unit/test_v045_parity_and_mcp_detectors.py`)
   4c. v0.4.6 Production-Hardening & End-to-End Reliability Suite (`tests/unit/test_v046_production_hardening.py`)
   4d. v0.4.7 Critical Security & Runtime Hardening Suite (`tests/unit/test_v047_critical_and_runtime_fixes.py`)
+  4e. v0.4.8 Security & False-Positive Hotfix Suite (`tests/unit/test_v048_security_and_fp_hotfix.py`)
   5. 34-Mechanism Empirical CWE Paired-Twin Matrix (`tests/cwe_catalog/test_cwe_paired_twin_matrix.py`)
   6. Agentic AI Frameworks & Stdlib Purity Non-Regression Suite (`tests/cwe_catalog/test_agentic_ai_frameworks.py`)
   7. Tier 1: 8-Plane End-to-End Security Suite (`tests/e2e/test_tier1_all_8_planes.py`)
@@ -63,6 +64,10 @@ def build_suites() -> list[tuple[str, list[str]]]:
         (
             "4d. v0.4.7 Critical Security & Runtime Hardening Suite (tests/unit/test_v047_critical_and_runtime_fixes.py)",
             [sys.executable, str(PROTOTYPE_DIR / "tests" / "unit" / "test_v047_critical_and_runtime_fixes.py")],
+        ),
+        (
+            "4e. v0.4.8 Security & False-Positive Hotfix Suite (tests/unit/test_v048_security_and_fp_hotfix.py)",
+            [sys.executable, str(PROTOTYPE_DIR / "tests" / "unit" / "test_v048_security_and_fp_hotfix.py")],
         ),
         (
             "5. 34-Mechanism Empirical CWE Paired-Twin Matrix (tests/cwe_catalog/test_cwe_paired_twin_matrix.py)",

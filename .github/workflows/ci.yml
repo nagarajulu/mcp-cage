@@ -48,6 +48,9 @@ jobs:
       - name: Run v0.4.7 Critical Security & Runtime Hardening Suite
         run: python3 tests/unit/test_v047_critical_and_runtime_fixes.py -v
 
+      - name: Run v0.4.8 Security & False-Positive Hotfix Suite
+        run: python3 tests/unit/test_v048_security_and_fp_hotfix.py -v
+
       - name: Run 34-Mechanism Empirical CWE Paired-Twin Matrix
         run: python3 tests/cwe_catalog/test_cwe_paired_twin_matrix.py -v
 

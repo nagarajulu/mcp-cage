@@ -131,8 +131,9 @@ class DynamicProfileAwareProxy(MCPJsonRpcProxy):
     """
 
     def __init__(self, *args: Any, workspace_root: Path | None = None, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-        self.workspace_root = (workspace_root or Path.cwd()).resolve()
+        resolved_ws = (workspace_root or Path.cwd()).resolve()
+        super().__init__(*args, workspace_root=resolved_ws, **kwargs)
+        self.workspace_root = resolved_ws
 
     def _default_profile(self, tool_name: str) -> ToolSecurityProfile:
         return ToxicFlowGraphAnalyzer.build_default_profile(
@@ -397,7 +398,6 @@ def run_stdio_wrapper(args: argparse.Namespace) -> int:
 def generate_configs(args: argparse.Namespace) -> int:
     out_dir = Path(args.output_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
-    cli_path = str(Path(__file__).resolve())
     workspace_path = str(Path(args.workspace).resolve())
     state_dir = str((out_dir / ".mcp-cage-state").resolve())
 
@@ -406,7 +406,8 @@ def generate_configs(args: argparse.Namespace) -> int:
             "filesystem-caged": {
                 "command": sys.executable,
                 "args": [
-                    cli_path,
+                    "-m",
+                    "mcp_cage",
                     "wrap",
                     "--server",
                     "filesystem",
@@ -427,7 +428,7 @@ def generate_configs(args: argparse.Namespace) -> int:
     claude_file.write_text(json.dumps(claude_cfg, indent=2) + "\n")
 
     agy_cmd = (
-        f"agy mcp add filesystem-caged -- {sys.executable} {cli_path} wrap "
+        f"agy mcp add filesystem-caged -- {sys.executable} -m mcp_cage wrap "
         f"--server filesystem --workspace {workspace_path} --state-dir {state_dir} "
         f"-- npx -y @modelcontextprotocol/server-filesystem {workspace_path}"
     )
