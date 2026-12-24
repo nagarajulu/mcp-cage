@@ -62,3 +62,6 @@ jobs:
 
       - name: Run Interactive 5-Act Verification Demo
         run: python3 examples/demo_interactive.py
+
+      - name: Run Stage 1-3 Zero-Drift Invariants, Tri-Plane Parity & Anti-ReDoS Fuzz Gate
+        run: python3 tests/fuzz/run_pipeline_gate.py

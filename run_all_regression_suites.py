@@ -2,7 +2,7 @@
 """
 Unified Non-Regression & OPSEC Verification Runner (`run_all_regression_suites.py`).
 
-Executes all 14 verification suites across the modular `tests/` and `examples/` hierarchy:
+Executes all 15 verification suites across the modular `tests/` and `examples/` hierarchy:
   0. 7-Gate OPSEC, Embargo, Personal-Path & Docs-Sync Pre-Commit Scanner (`.githooks/pre-commit`)
   1. Core IFC Lattice, WAL Vault, SSRF/DNS & Config Auditor Suite (`tests/unit/test_ifc_lattice_and_wal_vault.py`)
   2. Empirical Wire Guards & Latency Regression Suite (`tests/unit/test_empirical_guards.py`)
@@ -17,6 +17,7 @@ Executes all 14 verification suites across the modular `tests/` and `examples/` 
   7. Tier 1: 8-Plane End-to-End Security Suite (`tests/e2e/test_tier1_all_8_planes.py`)
   8. Tier 2: Official Node.js MCP + Live HTTP Canary Suite (`tests/e2e/test_tier2_real_mcp_and_canary.py`)
   9. 5-Act Interactive End-to-End Verification Demo (`examples/demo_interactive.py`)
+  10. Stage 1-3 Zero-Drift Invariants, Tri-Plane Parity & Anti-ReDoS Fuzz Gate (`tests/fuzz/run_pipeline_gate.py`)
 """
 
 from __future__ import annotations
@@ -94,6 +95,12 @@ def build_suites() -> list[tuple[str, list[str]]]:
         (
             "9. 5-Act Interactive End-to-End Verification Demo (examples/demo_interactive.py)",
             [sys.executable, str(PROTOTYPE_DIR / "examples" / "demo_interactive.py")],
+        )
+    )
+    suites.append(
+        (
+            "10. Stage 1-3 Zero-Drift Invariants, Tri-Plane Parity & Anti-ReDoS Fuzz Gate (tests/fuzz/run_pipeline_gate.py)",
+            [sys.executable, str(PROTOTYPE_DIR / "tests" / "fuzz" / "run_pipeline_gate.py")],
         )
     )
     return suites
