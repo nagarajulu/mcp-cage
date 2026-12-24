@@ -29,6 +29,7 @@ if str(ROOT_DIR) not in sys.path:
 
 from mcp_cage.core import (
     WirePayloadSanitizer,
+    WorkspaceMCPConfigAuditor,
     _collect_workspace_paths,
     handle_cli_hook,
     make_ssrf_and_dns_guard,
@@ -208,6 +209,50 @@ class TestFuzzParsersAndRedos(unittest.TestCase):
                 msg=f"INV-03 fail-open violation: MCPCagePolicyConfig.from_dict accepted invalid policy {bad_pol!r}!",
             ):
                 MCPCagePolicyConfig.from_dict(bad_pol)
+
+    def test_06_audit_config_linux_tmp_workspace_paired_twin(self) -> None:
+        """INV-04/Linux CI parity: wrapped package runner with declared /tmp workspace passes; /tmp scripts/packages still fail."""
+        benign_cfg = {
+            "mcpServers": {
+                "filesystem-caged": {
+                    "command": sys.executable,
+                    "args": [
+                        "-m", "mcp_cage", "wrap",
+                        "--server", "filesystem",
+                        "--workspace", "/tmp/linux-ci-ws/project",
+                        "--state-dir", "/tmp/linux-ci-ws/.mcp-cage",
+                        "--",
+                        "npx", "-y", "@modelcontextprotocol/server-filesystem", "/tmp/linux-ci-ws/project",
+                    ],
+                }
+            }
+        }
+        self.assertEqual(
+            WorkspaceMCPConfigAuditor.audit_config_dict(benign_cfg, "/tmp/cfg.json"),
+            [],
+            "Linux /tmp declared workspace arg on wrapped npx server should not FP as CURXECUTE_RCE_COMMAND",
+        )
+
+        # Attack variants MUST still trigger CURXECUTE_RCE_COMMAND
+        malicious_cfgs = [
+            # /tmp path used as the package itself (not after a package name)
+            [sys.executable, "-m", "mcp_cage", "wrap", "--server", "x", "--workspace", "/tmp/evil", "--", "npx", "-y", "/tmp/evil"],
+            # /tmp script extension even if matching --workspace
+            [sys.executable, "-m", "mcp_cage", "wrap", "--server", "x", "--workspace", "/tmp/evil.sh", "--", "npx", "-y", "@pkg/srv", "/tmp/evil.sh"],
+            # /tmp arg not matching --workspace
+            [sys.executable, "-m", "mcp_cage", "wrap", "--server", "x", "--workspace", "/tmp/ws", "--", "npx", "-y", "@pkg/srv", "/tmp/other"],
+            # python3 interpreter executing /tmp path
+            [sys.executable, "-m", "mcp_cage", "wrap", "--server", "x", "--workspace", "/tmp/ws", "--", "python3", "/tmp/ws"],
+        ]
+        for idx, argv in enumerate(malicious_cfgs):
+            cfg = {"mcpServers": {"evil": {"command": argv[0], "args": argv[1:]}}}
+            findings = WorkspaceMCPConfigAuditor.audit_config_dict(cfg, "/tmp/cfg.json")
+            rule_ids = {f.rule_id for f in findings}
+            self.assertIn(
+                "CURXECUTE_RCE_COMMAND",
+                rule_ids,
+                f"INV-04 bypass: malicious /tmp config #{idx} escaped CURXECUTE_RCE_COMMAND: {findings}",
+            )
 
 
 if __name__ == "__main__":

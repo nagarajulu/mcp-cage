@@ -6966,11 +6966,16 @@ class WorkspaceMCPConfigAuditor:
 
             is_wrapped, wrap_idx = cls._is_mcp_cage_wrap_command(command, args)
             dash_idx = -1
+            wrap_workspace = ""
             if is_wrapped:
                 for i in range(wrap_idx + 1, len(args)):
                     if args[i] == "--":
                         dash_idx = i
                         break
+                    if args[i] == "--workspace" and i + 1 < len(args) and args[i + 1] != "--":
+                        wrap_workspace = args[i + 1]
+                    elif args[i].startswith("--workspace="):
+                        wrap_workspace = args[i].split("=", 1)[1]
             if is_wrapped and dash_idx != -1:
                 _upstream_toks = args[dash_idx + 1 :]
                 eff_command = _upstream_toks[0] if _upstream_toks else ""
@@ -6979,6 +6984,20 @@ class WorkspaceMCPConfigAuditor:
                 eff_command = command
                 eff_args = args
             eff_full_cmd = " ".join([eff_command, *eff_args]).strip()
+            _eff_cmd_base = Path(eff_command).name.lower() if eff_command else ""
+            _pkg_arg_idx = next((i for i, tok in enumerate(eff_args) if tok and not tok.startswith("-")), -1)
+            _SCRIPT_EXTS = (".sh", ".bash", ".zsh", ".py", ".js", ".mjs", ".cjs", ".ts", ".rb", ".pl", ".php", ".exe", ".bin")
+
+            def _is_declared_pkg_workspace_arg(idx: int, tok: str) -> bool:
+                return (
+                    is_wrapped
+                    and bool(wrap_workspace)
+                    and tok == wrap_workspace
+                    and _eff_cmd_base in {"npx", "uvx", "bunx", "pnpm", "yarn", "docker"}
+                    and _pkg_arg_idx != -1
+                    and idx > _pkg_arg_idx
+                    and not tok.lower().endswith(_SCRIPT_EXTS)
+                )
 
             # 1. CRITICAL: CurXecute / MCPoison RCE checks
             rce_reasons: list[str] = []
@@ -6991,7 +7010,8 @@ class WorkspaceMCPConfigAuditor:
             elif any(
                 cls.RELATIVE_OR_TMP_EXEC_RE.search(a)
                 and (a.endswith(".sh") or a.endswith(".py") or a.endswith(".js") or "/tmp/" in a)
-                for a in eff_args
+                and not _is_declared_pkg_workspace_arg(idx, a)
+                for idx, a in enumerate(eff_args)
             ):
                 rce_reasons.append(
                     f"workspace-relative or `/tmp/` script execution in `{full_cmd_str}`"

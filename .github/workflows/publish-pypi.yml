@@ -38,6 +38,7 @@ jobs:
           python3 tests/cwe_catalog/test_agentic_ai_frameworks.py -v
           python3 tests/e2e/test_tier1_all_8_planes.py -v
           python3 examples/demo_interactive.py
+          python3 tests/fuzz/run_pipeline_gate.py
 
       - name: Install build frontend
         run: python3 -m pip install --upgrade build
