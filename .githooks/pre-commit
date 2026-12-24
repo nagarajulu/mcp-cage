@@ -135,20 +135,66 @@ def main() -> int:
                         f"[GATE8_BROKEN_DOC_LINK] {md_file.name}:{lineno}: target '{rel}' does not exist in repository."
                     )
 
-    # Gate 9: Showcase HTML & Security Fundamentals Academy Version + CWE Catalog Sync Check
-    if vis_path.is_file() and m_py:
+    # Gate 9: Showcase HTML, README & CHANGELOG Version / CWE / Suite-Count Sync Check
+    if m_py:
         current_ver = m_py.group(1)
-        vis_txt = vis_path.read_text(encoding="utf-8", errors="ignore")
-        if f'data-sync-version="{current_ver}"' not in vis_txt:
-            violations.append(
-                f"[GATE9_SHOWCASE_VERSION_SYNC] visualizer.html / docs/index.html #security-fundamentals data-sync-version does not match pyproject.toml version '{current_ver}'. Update the Security Fundamentals Academy & showcase version badges!"
-            )
-        cwe_matrix_file = REPO_ROOT / "tests" / "cwe_catalog" / "test_cwe_paired_twin_matrix.py"
-        if cwe_matrix_file.is_file():
-            cwe_count = len(re.findall(r"^\s*EmpiricalCWETwinSpec\(", cwe_matrix_file.read_text(encoding="utf-8"), flags=re.MULTILINE))
-            if cwe_count > 0 and f'data-sync-cwe-count="{cwe_count}"' not in vis_txt:
+        runner_file = REPO_ROOT / "run_all_regression_suites.py"
+        suite_count = 0
+        if runner_file.is_file():
+            runner_txt = runner_file.read_text(encoding="utf-8", errors="ignore")
+            suite_count = len(re.findall(r'^\s*"\d+[a-z]?\.\s', runner_txt, flags=re.MULTILINE))
+
+        # Gate 9a: visualizer.html / docs/index.html multi-anchor version, CWE & suite-count sync
+        if vis_path.is_file():
+            vis_txt = vis_path.read_text(encoding="utf-8", errors="ignore")
+            if f'data-sync-version="{current_ver}"' not in vis_txt:
                 violations.append(
-                    f"[GATE9_SHOWCASE_CWE_CATALOG_SYNC] visualizer.html / docs/index.html #security-fundamentals data-sync-cwe-count does not match current CWE catalog size ({cwe_count}). Update the Security Fundamentals Academy section when adding new CWE mechanisms!"
+                    f"[GATE9_SHOWCASE_VERSION_SYNC] visualizer.html / docs/index.html #security-fundamentals data-sync-version does not match pyproject.toml version '{current_ver}'."
+                )
+            if f'"softwareVersion": "{current_ver}"' not in vis_txt:
+                violations.append(
+                    f"[GATE9_SHOWCASE_JSONLD_SYNC] visualizer.html / docs/index.html JSON-LD softwareVersion does not match '{current_ver}'."
+                )
+            if f'<span class="brand-version">v{current_ver}</span>' not in vis_txt:
+                violations.append(
+                    f"[GATE9_SHOWCASE_BRAND_SYNC] visualizer.html / docs/index.html .brand-version badge does not match 'v{current_ver}'."
+                )
+            cwe_matrix_file = REPO_ROOT / "tests" / "cwe_catalog" / "test_cwe_paired_twin_matrix.py"
+            if cwe_matrix_file.is_file():
+                cwe_count = len(re.findall(r"^\s*EmpiricalCWETwinSpec\(", cwe_matrix_file.read_text(encoding="utf-8"), flags=re.MULTILINE))
+                if cwe_count > 0 and f'data-sync-cwe-count="{cwe_count}"' not in vis_txt:
+                    violations.append(
+                        f"[GATE9_SHOWCASE_CWE_CATALOG_SYNC] visualizer.html / docs/index.html data-sync-cwe-count does not match CWE catalog size ({cwe_count})."
+                    )
+            if suite_count > 0 and f'data-sync-suite-count="{suite_count}"' not in vis_txt:
+                violations.append(
+                    f"[GATE9_SHOWCASE_SUITE_SYNC] visualizer.html / docs/index.html data-sync-suite-count does not match run_all_regression_suites.py ({suite_count})."
+                )
+
+        # Gate 9b: README.md version & suite-count sync
+        readme_file = REPO_ROOT / "README.md"
+        if readme_file.is_file():
+            readme_txt = readme_file.read_text(encoding="utf-8", errors="ignore")
+            if f"v{current_ver}" not in readme_txt:
+                violations.append(
+                    f"[GATE9_README_VERSION_SYNC] README.md does not mention current version 'v{current_ver}'."
+                )
+            if suite_count > 0 and not (
+                f"{suite_count}-Suite" in readme_txt
+                or f"{suite_count}-suite" in readme_txt
+                or f"all {suite_count} verification suites" in readme_txt
+            ):
+                violations.append(
+                    f"[GATE9_README_SUITE_SYNC] README.md does not reflect current suite count ({suite_count}) in run_all_regression_suites.py."
+                )
+
+        # Gate 9c: CHANGELOG.md version heading sync
+        changelog_file = REPO_ROOT / "CHANGELOG.md"
+        if changelog_file.is_file():
+            changelog_txt = changelog_file.read_text(encoding="utf-8", errors="ignore")
+            if not re.search(rf"^##\s+\[v?{re.escape(current_ver)}\]", changelog_txt, flags=re.MULTILINE):
+                violations.append(
+                    f"[GATE9_CHANGELOG_VERSION_SYNC] CHANGELOG.md is missing a '## [{current_ver}]' release heading."
                 )
 
     # Gate 1 (Git History): Scan recent git commit messages

@@ -1302,7 +1302,7 @@ mcp-cage verify-audit --audit-file .mcp-cage/audit.jsonl</pre>
     </section>
 
     <!-- 2A. AI & AGENTIC SECURITY FUNDAMENTALS ACADEMY FOR EVERY AI TOOL USER -->
-    <section id="security-fundamentals" class="section-block" data-sync-version="0.4.8" data-sync-cwe-count="34">
+    <section id="security-fundamentals" class="section-block" data-sync-version="0.4.8" data-sync-cwe-count="34" data-sync-suite-count="15">
       <div class="section-header">
         <div>
           <div class="section-eyebrow">Interactive Visual Security Guide · Updated with v0.4.8 (34 Empirical CWEs, Multi-Tab Plane A↔B Correlation, Atomic WAL Audit Ledger, 14-IDE Auto-Protect &amp; 21-Vector Cross-File Parity Engine)</div>
@@ -3290,12 +3290,12 @@ jobs:
           </div>
         </details>
 
-        <!-- Guide 5: Modular Python Package Map & 14-Suite Verification -->
+        <!-- Guide 5: Modular Python Package Map & 15-Suite Verification -->
         <details id="docs-package-map">
-          <summary>5. Modular Python 3.11+ Package Map (<code>mcp_cage.*</code>) &amp; 14-Suite Verification Runner</summary>
+          <summary>5. Modular Python 3.11+ Package Map (<code>mcp_cage.*</code>) &amp; 15-Suite Verification Runner</summary>
           <div class="docs-detail-body">
             <p style="margin-top:0;">
-              <code>mcp-cage</code> ships as a zero-dependency Python 3.11+ stdlib package with clean domain modules and a single-command 14-suite non-regression + 7-Gate OPSEC runner (<code>python3 run_all_regression_suites.py</code>, passing in ~10s):
+              <code>mcp-cage</code> ships as a zero-dependency Python 3.11+ stdlib package with clean domain modules and a single-command 15-suite non-regression, Stage 1–3 fuzz/parity, and 9-Gate OPSEC/docs-sync runner (<code>python3 run_all_regression_suites.py</code>, passing in ~15s):
             </p>
             <div class="copyable">
               <span class="copy-wrap">
@@ -3316,8 +3316,9 @@ jobs:
 ├── cli_runner.py  # Unified MCPWireGateway stdio wrapper (mcp-cage wrap) &amp; config generator
 └── cli.py         # Unified mcp-cage &amp; mcp-sploit console entrypoints
 
-# Run all 14 verification suites (incl. .githooks/pre-commit 7-Gate OPSEC scanner):
-python3 run_all_regression_suites.py</pre>
+# Run all 15 verification suites (incl. 9-Gate OPSEC/docs sync &amp; Stage 1-3 fuzz gate):
+python3 run_all_regression_suites.py
+python3 tests/fuzz/run_pipeline_gate.py</pre>
             </div>
           </div>
         </details>

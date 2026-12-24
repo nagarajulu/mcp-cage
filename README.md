@@ -121,8 +121,11 @@ git clone https://github.com/nagarajulu/mcp-cage.git
 cd mcp-cage
 pip install -e .
 
-# 1. Run the Unified 14-Suite Non-Regression, 34-Mechanism CWE Matrix & 7-Gate OPSEC Runner
+# 1. Run the Unified 15-Suite Non-Regression, 34-Mechanism CWE Matrix, Fuzz Gate & OPSEC Runner
 python3 run_all_regression_suites.py
+
+# 1b. Run the Standalone Stage 1-3 Invariants, Tri-Plane Parity & Anti-ReDoS Fuzz Gate
+python3 tests/fuzz/run_pipeline_gate.py
 
 # 2. Compile an OS Kernel Seatbelt SBPL (macOS) or Landlock/bwrap (Linux) Sandbox Profile
 mcp-cage compile-sandbox --workspace . --os auto
@@ -348,14 +351,21 @@ mcp-cage/
 │   ├── e2e/
 │   │   ├── test_tier1_all_8_planes.py                          # Tier 1: 8-Plane E2E adversarial verification harness
 │   │   └── test_tier2_real_mcp_and_canary.py                   # Tier 2: Official Node.js MCP server + live HTTP canary listener
+│   ├── fuzz/
+│   │   ├── run_pipeline_gate.py                                # Stage 1-3 Zero-Drift Invariants, Tri-Plane Parity & Anti-ReDoS gate
+│   │   ├── test_fuzz_session_ownership.py                      # Stateful multi-tab & cross-plane ownership model checker
+│   │   ├── test_fuzz_plane_parity.py                           # Gateway vs. Proxy vs. Plane B Hook differential equivalence suite
+│   │   └── test_fuzz_parsers_and_redos.py                      # URL/SSRF, split-path, Bash, HTML, strict policy & 64 KB ReDoS fuzzer
 │   └── fixtures/
 │       └── mock_mcp_server.py                                  # Deterministic mock stdio MCP server for offline E2E tests
 │
 ├── examples/
 │   └── demo_interactive.py                                     # 5-Act interactive terminal walkthrough demonstrating every defense
 ├── docs/index.html & visualizer.html                           # Interactive browser simulator & GitHub Pages showcase
-├── .githooks/pre-commit                                        # Automated 7-Gate OPSEC, Embargo, Personal-Path & Docs-Sync scanner
-├── run_all_regression_suites.py                                # Unified 1-command runner executing all 14 verification suites
+├── .githooks/pre-commit                                        # Automated 9-Gate OPSEC, Embargo, Version, README & Showcase-Sync scanner
+├── run_all_regression_suites.py                                # Unified 1-command runner executing all 15 verification suites
+├── INVARIANTS.md                                               # 10 executable security invariants (INV-01..10) & 4-stage pipeline contract
+├── AGENTS.md                                                   # Repo-root agent engineering & verification rules
 ├── CONTRIBUTING.md                                             # Architecture guide & Paired-Twin CWE Promotion Contract
 ├── CHANGELOG.md                                                # Release changelog (v0.1.0 -> v0.2.2 -> v0.3.0 -> v0.4.0 -> v0.4.8)
 └── SECURITY.md                                                 # Coordinated vulnerability disclosure policy
@@ -379,7 +389,9 @@ mcp-cage/
 | [`tests/unit/test_v048_security_and_fp_hotfix.py`](tests/unit/test_v048_security_and_fp_hotfix.py) | v0.4.8 16-fix security & false-positive hotfix suite: JSON-RPC float/invalid `id`, `resources/read` `file://` jail & `ui://` sanitization, RFC 3986 userinfo/multi-`@` SSRF, Plane A/B write & Bash self-defense, multi-tab ownership invariants, rehydrated honeytokens & step-up ceilings, `allowed_tools` aliases, `github_issue_taint_resolver`, float/SemVer vs. IMDS, `Notebook`/`Glob`/`Grep` zero-FP, read-only `probe-live`, strict `from_dict`, `rollback --workspace`, `generate-config`, and PEP 508 extras. |
 | [`tests/e2e/test_tier1_all_8_planes.py`](tests/e2e/test_tier1_all_8_planes.py) | Tier 1 End-to-End security test suite across cognitive, protocol, trifecta, parameter, memory, and subprocess planes. |
 | [`tests/e2e/test_tier2_real_mcp_and_canary.py`](tests/e2e/test_tier2_real_mcp_and_canary.py) | Tier 2 multi-process `stdio` integration suite against the official Node.js `@modelcontextprotocol/server-filesystem` and a live local HTTP Canary Listener. |
-| [`run_all_regression_suites.py`](run_all_regression_suites.py) | Unified single-command non-regression verification runner executing all 14 verification suites (including `.githooks/pre-commit`). |
+| [`tests/fuzz/run_pipeline_gate.py`](tests/fuzz/run_pipeline_gate.py) | Stage 1–3 Zero-Drift Pipeline Gate: recursive `rglob` stdlib-purity audit, stateful multi-tab ownership model checker, tri-plane differential equivalence, and grammar/policy/64 KB anti-ReDoS fuzzing. |
+| [`run_all_regression_suites.py`](run_all_regression_suites.py) | Unified single-command non-regression verification runner executing all 15 verification suites (including `.githooks/pre-commit` and `tests/fuzz/run_pipeline_gate.py`). |
+| [`INVARIANTS.md`](INVARIANTS.md) / [`AGENTS.md`](AGENTS.md) | 10 executable invariants (`INV-01`–`INV-10`), `WIRE-DIFC` P1–P5 anchors, and repo-root engineering/verification rules. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Contributor architecture guide and the mandatory Paired-Twin CWE Promotion Contract (`EmpiricalCWETwinSpec`). |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release changelog (`v0.1.0` → `v0.2.2` → `v0.3.0` → `v0.4.0` → `v0.4.8`). |
 | [`docs/index.html`](docs/index.html) / [`visualizer.html`](visualizer.html) | Interactive browser-based showcase: 5 Integration Modes, 8-Plane Security Matrix, Live Exploit Simulator, Config Generator & IFC References ([live on GitHub Pages](https://nagarajulu.github.io/mcp-cage/)). |
