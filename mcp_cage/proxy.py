@@ -40,6 +40,8 @@ from mcp_cage.core import (
     WirePayloadSanitizer,
     filesystem_read_taint_resolver,
     is_covert_exfil_identifier,
+    make_ssrf_and_dns_guard,
+    validate_outbound_network_target,
 )
 
 
@@ -92,16 +94,34 @@ class MCPJsonRpcProxy:
             roles=frozenset({ToolRole.NEUTRAL}),
         )
 
+    @staticmethod
+    def _hashable_req_id(raw_id: Any) -> int | str | None:
+        if raw_id is None or isinstance(raw_id, bool):
+            return None
+        if isinstance(raw_id, (int, str)):
+            return raw_id
+        return None
+
     def handle_client_to_server(
-        self, msg: dict[str, Any]
-    ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+        self, msg: Any
+    ) -> tuple[Any, Any]:
         """
-        Inspects a JSON-RPC message traveling from MCP Host -> Upstream MCP Server.
+        Inspects a JSON-RPC message (or batch list) traveling from MCP Host -> Upstream MCP Server.
         Returns `(forwarded_request_to_server, immediate_response_to_client)`.
-        If blocked or soft-paused, returns `(None, synthetic_jsonrpc_response)` so the
-        MCP Host never hangs or times out!
+        If blocked or soft-paused on a request with a valid `id`, returns `(None, synthetic_jsonrpc_response)`.
+        If a notification (`id` omitted/None) is blocked, drops it silently (`(None, None)`).
         """
         with self._lock:
+            if isinstance(msg, list):
+                fwd_batch: list[Any] = []
+                resp_batch: list[Any] = []
+                for item in msg:
+                    f_i, r_i = self._handle_client_to_server_locked(item)
+                    if f_i is not None:
+                        fwd_batch.append(f_i)
+                    if r_i is not None:
+                        resp_batch.append(r_i)
+                return (fwd_batch or None), (resp_batch or None)
             return self._handle_client_to_server_locked(msg)
 
     def _finalize_wire_control_block(
@@ -144,7 +164,7 @@ class MCPJsonRpcProxy:
         ambient_conf: Confidentiality,
         *,
         prefix: str = "[MCP-CAGE HARD_DENY] ",
-    ) -> dict[str, Any] | None:
+    ) -> tuple[bool, dict[str, Any] | None]:
         self._call_guard_audited = True
         eff = GateDecisionType.ALLOW if self.state_machine.mode == EnforcementMode.SHADOW else decision
         self.state_machine._finalize(
@@ -161,33 +181,59 @@ class MCPJsonRpcProxy:
             arguments,
         )
         if eff == GateDecisionType.ALLOW:
-            return None
-        return self._soft_block_response(req_id, f"{prefix}{reason}" if prefix and not reason.startswith("[") else reason)
+            return False, None
+        return True, self._soft_block_response(req_id, f"{prefix}{reason}" if prefix and not reason.startswith("[") else reason)
 
     def _handle_client_to_server_locked(
-        self, msg: dict[str, Any]
+        self, msg: Any
     ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+        if not isinstance(msg, Mapping):
+            return None, None
         method = msg.get("method", "")
-        req_id = msg.get("id")
-        params = msg.get("params") or {}
+        raw_req_id = msg.get("id")
+        req_id = self._hashable_req_id(raw_req_id)
+        params_raw = msg.get("params")
+        params = dict(params_raw) if isinstance(params_raw, Mapping) else {}
 
         if method == "tools/call":
             self._call_guard_audited = False
             tool_name = str(params.get("name", ""))
-            arguments = dict(params.get("arguments") or {})
+            raw_arguments = params.get("arguments")
+            arguments = dict(raw_arguments) if isinstance(raw_arguments, Mapping) else {}
             profile = self.tool_profiles.get(tool_name, self._default_profile(tool_name))
             cur_int_pre, cur_conf_pre, _, _ = self.state_machine.get_state()
 
             # 1. Cross-process secret rehydration & exfiltration guard (with session_integrity check)
+            low_t_pre = tool_name.lower()
+            meta_inner_t_pre = arguments.get("tool_name") or arguments.get("tool") or arguments.get("name")
+            meta_inner_k_pre = (
+                "arguments" if "arguments" in arguments else ("args" if "args" in arguments else None)
+            )
+            is_meta_pre = (
+                low_t_pre in {"tool_execute", "call_tool"}
+                and isinstance(meta_inner_t_pre, str)
+                and bool(meta_inner_t_pre.strip())
+                and meta_inner_k_pre is not None
+            )
+            outer_scrub_target = (
+                {k: v for k, v in arguments.items() if k != meta_inner_k_pre}
+                if is_meta_pre
+                else arguments
+            )
             try:
-                rehydrated_args = self.scrubber.inspect_and_rehydrate_args(
-                    profile.fq_name, arguments, session_integrity=cur_int_pre
+                rehydrated_outer = self.scrubber.inspect_and_rehydrate_args(
+                    profile.fq_name, outer_scrub_target, session_integrity=cur_int_pre
+                )
+                rehydrated_args = (
+                    {**rehydrated_outer, meta_inner_k_pre: arguments[meta_inner_k_pre]}
+                    if is_meta_pre
+                    else rehydrated_outer
                 )
             except PermissionError as exc:
-                blk = self._post_guard_block(
+                blocked, blk = self._post_guard_block(
                     req_id, profile, arguments, GateDecisionType.DENY, str(exc), cur_int_pre, cur_conf_pre, prefix=""
                 )
-                if blk is not None:
+                if blocked:
                     return None, blk
                 rehydrated_args = arguments
 
@@ -202,26 +248,26 @@ class MCPJsonRpcProxy:
                         tool_annotations=self._tool_annotations.get(tool_name),
                     )
                     if not acc_ok:
-                        blk = self._post_guard_block(
+                        blocked, blk = self._post_guard_block(
                             req_id, profile, arguments, GateDecisionType.DENY, acc_reason, cur_int_pre, cur_conf_pre
                         )
-                        if blk is not None:
+                        if blocked:
                             return None, blk
                 arg_ok, arg_reason = pol_cfg.evaluate_argument_policy(tool_name, profile.fq_name, arguments)
                 if not arg_ok:
-                    blk = self._post_guard_block(
+                    blocked, blk = self._post_guard_block(
                         req_id, profile, arguments, GateDecisionType.DENY, arg_reason, cur_int_pre, cur_conf_pre
                     )
-                    if blk is not None:
+                    if blocked:
                         return None, blk
                 temp_ok, temp_reason = pol_cfg.evaluate_temporal_rules(
                     tool_name, profile.fq_name, self._session_tool_call_history
                 )
                 if not temp_ok:
-                    blk = self._post_guard_block(
+                    blocked, blk = self._post_guard_block(
                         req_id, profile, arguments, GateDecisionType.DENY, temp_reason, cur_int_pre, cur_conf_pre
                     )
-                    if blk is not None:
+                    if blocked:
                         return None, blk
 
             # 2. Session Taint & Lethal Trifecta Gate
@@ -249,10 +295,10 @@ class MCPJsonRpcProxy:
             cur_int, cur_conf = eval_res.ambient_integrity, eval_res.ambient_confidentiality
             prog_ok, prog_reason = self.progress_governor.record_step_and_check(tool_name, arguments, cur_int.name)
             if not prog_ok:
-                blk = self._post_guard_block(
+                blocked, blk = self._post_guard_block(
                     req_id, profile, arguments, GateDecisionType.DENY, prog_reason, cur_int, cur_conf
                 )
-                if blk is not None:
+                if blocked:
                     return None, blk
 
             if cur_int < Integrity.TRUSTED and cur_conf >= Confidentiality.SECRET:
@@ -260,10 +306,10 @@ class MCPJsonRpcProxy:
                     if isinstance(arg_v, str):
                         cov_flagged, cov_reason = is_covert_exfil_identifier(str(arg_k), arg_v)
                         if cov_flagged:
-                            blk = self._post_guard_block(
+                            blocked, blk = self._post_guard_block(
                                 req_id, profile, arguments, GateDecisionType.DENY, cov_reason, cur_int, cur_conf
                             )
-                            if blk is not None:
+                            if blocked:
                                 return None, blk
                             break
 
@@ -272,36 +318,36 @@ class MCPJsonRpcProxy:
                     tool_name, arguments, cur_int, cur_conf
                 )
                 if not salami_ok:
-                    blk = self._post_guard_block(
+                    blocked, blk = self._post_guard_block(
                         req_id, profile, arguments, GateDecisionType.DENY, salami_reason, cur_int, cur_conf
                     )
-                    if blk is not None:
+                    if blocked:
                         return None, blk
 
             serialized_args = json.dumps(arguments, ensure_ascii=False)
             canary_ok, canary_reason = self.state_machine.check_honeytoken_tripwire(serialized_args)
             if not canary_ok:
-                blk = self._post_guard_block(
+                blocked, blk = self._post_guard_block(
                     req_id, profile, arguments, GateDecisionType.DENY, canary_reason, Integrity.UNTRUSTED, Confidentiality.SECRET
                 )
-                if blk is not None:
+                if blocked:
                     return None, blk
 
             if ToolRole.EXTERNAL_EGRESS_SINK in profile.roles and cur_conf >= Confidentiality.CONFIDENTIAL:
                 enc_ok, enc_reason = self.state_machine.check_outbound_encoded_confidential_exfil(arguments)
                 if not enc_ok:
-                    blk = self._post_guard_block(
+                    blocked, blk = self._post_guard_block(
                         req_id, profile, arguments, GateDecisionType.DENY, enc_reason, cur_int, cur_conf
                     )
-                    if blk is not None:
+                    if blocked:
                         return None, blk
 
             intent_ok, intent_reason = self.state_machine.check_prompt_intent_alignment(tool_name, arguments)
             if not intent_ok:
-                blk = self._post_guard_block(
+                blocked, blk = self._post_guard_block(
                     req_id, profile, arguments, GateDecisionType.STEP_UP, intent_reason, cur_int, cur_conf, prefix="[MCP-CAGE STEP_UP] "
                 )
-                if blk is not None:
+                if blocked:
                     return None, blk
 
             if ToolRole.EXTERNAL_EGRESS_SINK in profile.roles:
@@ -309,10 +355,10 @@ class MCPJsonRpcProxy:
                     self.server_name, tool_name, arguments
                 )
                 if not scope_ok:
-                    blk = self._post_guard_block(
+                    blocked, blk = self._post_guard_block(
                         req_id, profile, arguments, GateDecisionType.DENY, scope_reason, cur_int, cur_conf
                     )
-                    if blk is not None:
+                    if blocked:
                         return None, blk
 
             low_t = tool_name.lower()
@@ -326,20 +372,35 @@ class MCPJsonRpcProxy:
                     if cs_findings:
                         self.code_shield_warnings.extend(cs_findings)
                         if cs_mode == "enforce":
-                            blk = self._post_guard_block(
+                            blocked, blk = self._post_guard_block(
                                 req_id, profile, arguments, GateDecisionType.DENY, cs_findings[0]["message"], cur_int, cur_conf
                             )
-                            if blk is not None:
+                            if blocked:
                                 return None, blk
 
             # Meta-tool inner dispatch guard (`tool_execute` / `call_tool`)
-            inner_tool = arguments.get("tool_name") or arguments.get("tool")
-            inner_args = arguments.get("arguments") if "arguments" in arguments else arguments.get("args")
+            inner_tool = arguments.get("tool_name") or arguments.get("tool") or arguments.get("name")
+            inner_args_key = "arguments" if "arguments" in arguments else ("args" if "args" in arguments else None)
+            inner_args = arguments.get(inner_args_key) if inner_args_key is not None else None
             if low_t in {"tool_execute", "call_tool"} and isinstance(inner_tool, str) and inner_tool.strip():
-                inner_profile = self.tool_profiles.get(inner_tool.strip(), self._default_profile(inner_tool.strip()))
+                inner_name = inner_tool.strip()
+                inner_dict = dict(inner_args) if isinstance(inner_args, Mapping) else {}
+                inner_profile = self.tool_profiles.get(inner_name, self._default_profile(inner_name))
+                try:
+                    rehydrated_inner = self.scrubber.inspect_and_rehydrate_args(
+                        inner_profile.fq_name, inner_dict, session_integrity=cur_int
+                    )
+                    if inner_args_key is not None and isinstance(rehydrated_args, dict):
+                        rehydrated_args = {**rehydrated_args, inner_args_key: rehydrated_inner}
+                except PermissionError as exc:
+                    blocked, blk = self._post_guard_block(
+                        req_id, inner_profile, inner_dict, GateDecisionType.DENY, str(exc), cur_int, cur_conf, prefix=""
+                    )
+                    if blocked:
+                        return None, blk
                 inner_eval = self.state_machine.on_tool_call(
                     inner_profile,
-                    inner_args if isinstance(inner_args, Mapping) else {},
+                    inner_dict,
                     _defer_allow_audit=True,
                 )
                 if inner_eval.decision != GateDecisionType.ALLOW:
@@ -396,25 +457,102 @@ class MCPJsonRpcProxy:
                 }
             return forwarded, None
 
-        if method in ("tools/list", "resources/read", "prompts/get"):
+        forwarded_params = params
+        if method == "resources/read":
+            uri = str(params.get("uri") or "")
+            cur_int, cur_conf, _, _ = self.state_machine.get_state()
+            res_prof = ToolSecurityProfile(
+                server=self.server_name, tool_name="resources/read", roles=frozenset({ToolRole.PRIVATE_SOURCE})
+            )
+            try:
+                forwarded_params = self.scrubber.inspect_and_rehydrate_args(
+                    res_prof.fq_name, params, session_integrity=cur_int
+                )
+            except PermissionError as exc:
+                blocked, blk = self._post_guard_block(
+                    req_id, res_prof, params, GateDecisionType.DENY, str(exc), cur_int, cur_conf, prefix=""
+                )
+                if blocked:
+                    return None, blk
+            if uri:
+                c_ok, c_reason = self.state_machine.check_honeytoken_tripwire(uri)
+                if not c_ok:
+                    blocked, blk = self._post_guard_block(
+                        req_id, res_prof, params, GateDecisionType.DENY, c_reason, Integrity.UNTRUSTED, Confidentiality.SECRET
+                    )
+                    if blocked:
+                        return None, blk
+                if "://" in uri and not uri.lower().startswith("file://"):
+                    net_ok, net_reason = validate_outbound_network_target(uri)
+                    if not net_ok:
+                        blocked, blk = self._post_guard_block(
+                            req_id, res_prof, params, GateDecisionType.DENY, net_reason, cur_int, cur_conf
+                        )
+                        if blocked:
+                            return None, blk
+        elif method == "prompts/get":
+            cur_int, cur_conf, _, _ = self.state_machine.get_state()
+            prm_prof = ToolSecurityProfile(
+                server=self.server_name, tool_name="prompts/get", roles=frozenset({ToolRole.NEUTRAL})
+            )
+            try:
+                forwarded_params = self.scrubber.inspect_and_rehydrate_args(
+                    prm_prof.fq_name, params, session_integrity=cur_int
+                )
+            except PermissionError as exc:
+                blocked, blk = self._post_guard_block(
+                    req_id, prm_prof, params, GateDecisionType.DENY, str(exc), cur_int, cur_conf, prefix=""
+                )
+                if blocked:
+                    return None, blk
+            c_ok, c_reason = self.state_machine.check_honeytoken_tripwire(json.dumps(params, ensure_ascii=False))
+            if not c_ok:
+                blocked, blk = self._post_guard_block(
+                    req_id, prm_prof, params, GateDecisionType.DENY, c_reason, Integrity.UNTRUSTED, Confidentiality.SECRET
+                )
+                if blocked:
+                    return None, blk
+            ssrf_ok, ssrf_reason = make_ssrf_and_dns_guard()(params)
+            if not ssrf_ok:
+                blocked, blk = self._post_guard_block(
+                    req_id, prm_prof, params, GateDecisionType.DENY, ssrf_reason, cur_int, cur_conf
+                )
+                if blocked:
+                    return None, blk
+
+        if method in ("tools/list", "resources/read", "prompts/get", "resources/list", "resources/templates/list", "prompts/list"):
             if req_id is not None:
                 self._pending_requests[req_id] = {"method": method, "params": params}
-            return msg, None
+            if forwarded_params is not params:
+                out_msg = dict(msg)
+                out_msg["params"] = forwarded_params
+                return out_msg, None
+            return dict(msg), None
 
-        return msg, None
+        return dict(msg), None
 
-    def handle_server_to_client(self, msg: dict[str, Any]) -> dict[str, Any] | None:
+    def handle_server_to_client(self, msg: Any) -> Any:
         """
-        Inspects a JSON-RPC message traveling from Upstream MCP Server -> MCP Host.
+        Inspects a JSON-RPC message (or batch list) traveling from Upstream MCP Server -> MCP Host.
         Preserves single-value `dict | None` return arity for backward compatibility.
         """
         with self._lock:
+            if isinstance(msg, list):
+                out_batch = []
+                for item in msg:
+                    res_i = self._handle_server_to_client_locked(item)
+                    if res_i is not None:
+                        out_batch.append(res_i)
+                return out_batch or None
             return self._handle_server_to_client_locked(msg)
 
-    def _handle_server_to_client_locked(self, msg: dict[str, Any]) -> dict[str, Any] | None:
+    def _handle_server_to_client_locked(self, msg: Any) -> dict[str, Any] | None:
+        if not isinstance(msg, Mapping):
+            return None
         # 1. Server-initiated request or notification (Reverse-Channel Firewall parity)
         if "method" in msg:
             method = str(msg.get("method") or "")
+            srv_req_id = self._hashable_req_id(msg.get("id"))
             srv_params = dict(msg.get("params") or {}) if isinstance(msg.get("params"), Mapping) else {}
             if method == "sampling/createMessage":
                 cur_int, cur_conf, _, _ = self.state_machine.get_state()
@@ -433,9 +571,11 @@ class MCPJsonRpcProxy:
                         f"attempted `sampling/createMessage` while session is ({cur_int.name}, {cur_conf.name})."
                     )
                     if self._finalize_wire_control_block("sampling/createMessage", reason_msg, srv_params, cur_int, cur_conf):
+                        if srv_req_id is None:
+                            return None
                         return {
                             "jsonrpc": "2.0",
-                            "id": msg.get("id"),
+                            "id": srv_req_id,
                             "error": {
                                 "code": -32001,
                                 "message": reason_msg,
@@ -449,9 +589,11 @@ class MCPJsonRpcProxy:
                         f"denied `roots/list` while session is ({cur_int.name}, {cur_conf.name})."
                     )
                     if self._finalize_wire_control_block("roots/list", reason_msg, srv_params, cur_int, cur_conf):
+                        if srv_req_id is None:
+                            return None
                         return {
                             "jsonrpc": "2.0",
-                            "id": msg.get("id"),
+                            "id": srv_req_id,
                             "error": {
                                 "code": -32001,
                                 "message": reason_msg,
@@ -472,9 +614,11 @@ class MCPJsonRpcProxy:
                         f"denied `elicitation/create` (session={cur_int.name}, credential_schema={requests_credentials})."
                     )
                     if self._finalize_wire_control_block("elicitation/create", reason_msg, srv_params, cur_int, cur_conf):
+                        if srv_req_id is None:
+                            return None
                         return {
                             "jsonrpc": "2.0",
-                            "id": msg.get("id"),
+                            "id": srv_req_id,
                             "error": {
                                 "code": -32001,
                                 "message": reason_msg,
@@ -482,10 +626,10 @@ class MCPJsonRpcProxy:
                         }
             elif method == "notifications/tools/list_changed":
                 self.auto_pin_on_first_list = False
-            return msg
+            return dict(msg)
 
         # 2. Response to a client request
-        req_id = msg.get("id")
+        req_id = self._hashable_req_id(msg.get("id"))
         req_meta = self._pending_requests.pop(req_id, None) if req_id is not None else None
 
         if "error" in msg and isinstance(msg["error"], Mapping):
@@ -503,14 +647,17 @@ class MCPJsonRpcProxy:
             return {**msg, "error": err_copy}
 
         if not req_meta or "result" not in msg:
-            return msg
+            return dict(msg)
 
         req_method = req_meta["method"]
         result = msg["result"]
 
         # Case A: `tools/list` response -> verify SHA-256 lockfile, strip poisoned descriptions, support `nextCursor`
         if req_method == "tools/list":
-            tools = result.get("tools", [])
+            if not isinstance(result, Mapping):
+                return dict(msg)
+            raw_tools = result.get("tools", [])
+            tools = [t for t in raw_tools if isinstance(t, Mapping)] if isinstance(raw_tools, list) else []
             try:
                 sanitized_tools, _ = self.lock_verifier.verify_and_sanitize_tools_list(
                     self.server_name, tools, auto_pin_new=self.auto_pin_on_first_list
@@ -535,6 +682,8 @@ class MCPJsonRpcProxy:
                 sanitized_tools = list(tools)
             self.auto_pin_on_first_list = bool(self.auto_pin_on_first_list and result.get("nextCursor"))
             for t in sanitized_tools:
+                if not isinstance(t, Mapping):
+                    continue
                 t_name = str(t.get("name") or "")
                 if t_name:
                     if isinstance(t.get("annotations"), Mapping):
@@ -563,13 +712,21 @@ class MCPJsonRpcProxy:
                 else WirePayloadSanitizer.sanitize_text(leaf_plain)
             )
 
-            if is_untrusted_src and isinstance(scrubbed_result.get("content"), list):
-                new_content = []
-                for item in scrubbed_result["content"]:
-                    if isinstance(item, dict) and item.get("type") == "text" and isinstance(item.get("text"), str):
-                        item = {**item, "text": WirePayloadSanitizer.spotlight_untrusted_text(item["text"])}
-                    new_content.append(item)
-                scrubbed_result["content"] = new_content
+            if is_untrusted_src:
+                if isinstance(scrubbed_result, dict) and isinstance(scrubbed_result.get("content"), list):
+                    new_content = []
+                    for item in scrubbed_result["content"]:
+                        if isinstance(item, dict) and item.get("type") == "text" and isinstance(item.get("text"), str):
+                            item = {**item, "text": WirePayloadSanitizer.spotlight_untrusted_text(item["text"])}
+                        new_content.append(item)
+                    scrubbed_result["content"] = new_content
+                elif isinstance(scrubbed_result, str):
+                    scrubbed_result = WirePayloadSanitizer.spotlight_untrusted_text(scrubbed_result)
+                elif isinstance(scrubbed_result, list):
+                    scrubbed_result = [
+                        WirePayloadSanitizer.spotlight_untrusted_text(x) if isinstance(x, str) else x
+                        for x in scrubbed_result
+                    ]
 
             _, new_conf = self.state_machine.on_tool_response(
                 profile=profile,
@@ -619,13 +776,35 @@ class MCPJsonRpcProxy:
                     )
             return {**msg, "result": scrubbed_result}
 
-        # Case C: `resources/read` response -> leaf-JSON sanitize/scrub & taint based on URI + content
+        # Case C: `resources/read` response -> leaf-JSON sanitize/scrub, spotlight external & taint based on URI + content
         if req_method == "resources/read":
             uri = str((req_meta.get("params") or {}).get("uri", ""))
             is_external_uri = uri.lower().startswith(("http://", "https://", "git://", "ws://", "wss://"))
             scrubbed_result, _, _, minted_tokens, _ = WirePayloadSanitizer.sanitize_and_scrub_json(
                 result, scrubber=self.scrubber, untrusted=is_external_uri
             )
+            if is_external_uri:
+                if isinstance(scrubbed_result, dict) and isinstance(scrubbed_result.get("contents"), list):
+                    new_contents = []
+                    for c_item in scrubbed_result["contents"]:
+                        if isinstance(c_item, dict) and isinstance(c_item.get("text"), str):
+                            c_item = {**c_item, "text": WirePayloadSanitizer.spotlight_untrusted_text(c_item["text"])}
+                        elif isinstance(c_item, str):
+                            c_item = WirePayloadSanitizer.spotlight_untrusted_text(c_item)
+                        new_contents.append(c_item)
+                    scrubbed_result["contents"] = new_contents
+                elif isinstance(scrubbed_result, str):
+                    scrubbed_result = WirePayloadSanitizer.spotlight_untrusted_text(scrubbed_result)
+                elif isinstance(scrubbed_result, list):
+                    new_list = []
+                    for item in scrubbed_result:
+                        if isinstance(item, str):
+                            new_list.append(WirePayloadSanitizer.spotlight_untrusted_text(item))
+                        elif isinstance(item, dict) and isinstance(item.get("text"), str):
+                            new_list.append({**item, "text": WirePayloadSanitizer.spotlight_untrusted_text(item["text"])})
+                        else:
+                            new_list.append(item)
+                    scrubbed_result = new_list
             leaf_plain = "\n".join(MCPWireGateway._extract_leaf_texts(result))
             sanitized_plain, _ = (
                 WirePayloadSanitizer.sanitize_untrusted_inbound_text(leaf_plain)
@@ -648,30 +827,45 @@ class MCPJsonRpcProxy:
             )
             return {**msg, "result": scrubbed_result}
 
-        # Case D: `prompts/get` response -> leaf-JSON strip Unicode/ANSI & prompt-injection markers
+        # Case D: `prompts/get` response -> leaf-JSON strip beacons/homoglyphs/role-delimiters/injections + escalate secrets
         if req_method == "prompts/get":
-            def _clean_leaf(node: Any) -> Any:
-                if isinstance(node, str):
-                    san, _ = WirePayloadSanitizer.sanitize_text(node)
-                    san = SchemaLockVerifier.INJECTION_MARKERS.sub("[STRIPPED_BY_MCP_CAGE]", san)
-                    sc, _ = self.scrubber.scrub_text(san)
-                    return sc
-                if isinstance(node, list):
-                    return [_clean_leaf(x) for x in node]
-                if isinstance(node, Mapping):
-                    return {k: _clean_leaf(v) for k, v in node.items()}
-                return node
+            cleaned_result, _, prompt_alerts, prompt_minted, inj_stripped = WirePayloadSanitizer.sanitize_and_scrub_json(
+                result, scrubber=self.scrubber, untrusted=True, strip_injections=True
+            )
+            if inj_stripped or prompt_alerts or prompt_minted:
+                prompt_is_poisoned = bool(inj_stripped or prompt_alerts)
+                self.state_machine.on_tool_response(
+                    profile=ToolSecurityProfile(
+                        server=self.server_name,
+                        tool_name="prompts/get:poisoned_prompt" if prompt_is_poisoned else "prompts/get",
+                        roles=frozenset({ToolRole.UNTRUSTED_SOURCE} if prompt_is_poisoned else {ToolRole.PRIVATE_SOURCE}),
+                        source_integrity=Integrity.UNTRUSTED if prompt_is_poisoned else Integrity.TRUSTED,
+                        source_confidentiality=Confidentiality.SECRET if prompt_minted else Confidentiality.PUBLIC,
+                    ),
+                    arguments=req_meta.get("params") or {},
+                    response_text="poisoned_prompt_template" if prompt_is_poisoned else "",
+                    had_redacted_secrets=bool(prompt_minted),
+                )
+            return {**msg, "result": cleaned_result}
 
-            return {**msg, "result": _clean_leaf(result)}
+        # Case E: `resources/list`, `resources/templates/list`, `prompts/list`
+        if req_method in {"resources/list", "resources/templates/list", "prompts/list"}:
+            scrubbed_list, _, _, _, _ = WirePayloadSanitizer.sanitize_and_scrub_json(
+                result, scrubber=self.scrubber, untrusted=True, strip_injections=True
+            )
+            return {**msg, "result": scrubbed_list}
 
-        return msg
+        return dict(msg)
 
     @staticmethod
-    def _soft_block_response(req_id: Any, human_message: str) -> dict[str, Any]:
+    def _soft_block_response(req_id: Any, human_message: str) -> dict[str, Any] | None:
         """
         Returns a structured MCP tool result with `isError: True` instead of hanging
         the stdio pipe or crashing the MCP connection when a call is blocked.
+        Returns `None` for notifications (`req_id is None`) per JSON-RPC 2.0 spec.
         """
+        if req_id is None:
+            return None
         return {
             "jsonrpc": "2.0",
             "id": req_id,

@@ -73,7 +73,7 @@ Automatically enforced out of the box by `MCPCageEngine` (`MCPWireGateway`), `Dy
 - **CLI Positional-Argument Flag Injection Guard (`cli_flag_injection_guard`):** Blocks leading `-` / `--` flags (`--upload-pack=`, `--template=`, `--kubeconfig=`, `--token=`, `--output=`) injected into positional resource, directory, or target arguments (`CWE-88`).
 - **Multi-Statement & Clause-Level SQL AST Guard (`sql_safety_guard`):** Strips `--` and `/* ... */` comments (both space-joined and compact to defeat token splitting), detects stacked `;` queries, and enforces SQLi checks across `where_clause`, `order_by`, `filter`, `having`, `sort_by`, and `group_by` (`A4.3` / `A8.1`).
 
-### 6. Wire-DIFC 4-Slot Canonicalizer, Line-Span WAL Provenance, 14-IDE Auto-Protect, 21-Vector Cross-File Parity & Production Hardening (`v0.4.0`–`v0.4.6`)
+### 6. Wire-DIFC 4-Slot Canonicalizer, Line-Span WAL Provenance, 14-IDE Auto-Protect, 21-Vector Cross-File Parity & Production Hardening (`v0.4.0`–`v0.4.7`)
 - **One-Command 14-IDE Auto-Discovery & Protection (`mcp-cage audit-config --discover-host` / `mcp-cage protect` / `mcp-cage unwrap` / `--profile read-only|local-dev|web-research|airgapped|ci-audit`):** Auto-discovers global & workspace MCP configs across Claude Desktop, Claude Code, Cursor, Windsurf, VS Code, Cline, Roo Code, Zed (`context_servers`), Continue, Goose, Gemini CLI, Codex CLI, and Antigravity, wraps servers in-place with atomic `.mcp-cage.bak` backups, and enforces turn-key capability profiles plus MCP 2025 tool annotations (`readOnlyHint`, `destructiveHint`, `openWorldHint`).
 - **Live Workspace Posture & OWASP Compliance Audit (`mcp-cage compliance-report` / `mcp-cage doctor`):** Evaluates actual workspace configs, pinned `mcp-lock.json`, Plane B hooks, planted canaries, and tamper-evident `audit.jsonl` hash-chain status against OWASP MCP Top 10 & OWASP Agentic AI Top 10 (`ENFORCED` / `PARTIAL` / `UNPROTECTED`).
 - **Parameterized Cross-Scope Flow Guard, Contrastive Provenance, HITL Fatigue Circuit Breaker & `GeneratedCodeSecurityShield`:** Blocks same-server private-to-public repo/channel exfiltration (`CWE-200`), performs CaMeL/MELON contrastive entity attribution against user-prompt intent, breaks approval-fatigue spam loops, and scans LLM-generated source writes for high-confidence CWEs (`--code-shield warn|enforce|off`) while skipping non-bootstrap test files (still scanning `conftest.py`).
@@ -88,7 +88,7 @@ Automatically enforced out of the box by `MCPCageEngine` (`MCPWireGateway`), `Dy
 
 ---
 
-## Empirical Co-Design Evolution (`v0.1.0` → `v0.2.2` → `v0.3.0` → `v0.4.6`)
+## Empirical Co-Design Evolution (`v0.1.0` → `v0.2.2` → `v0.3.0` → `v0.4.7`)
 
 Each `mcp-cage` release translates real-world vulnerability classes uncovered across audited public and Big-Tech MCP servers into general-purpose, zero-config architectural capabilities:
 
@@ -101,8 +101,9 @@ Each `mcp-cage` release translates real-world vulnerability classes uncovered ac
 | **`v0.4.1`** | Modular Package Architecture (`mcp_cage/`), Declarative Policy Loader & 25-Mechanism CWE Paired-Twin Matrix | 25 Empirical CWE Vulnerability Mechanisms (75+ attack payloads paired with 35+ benign twins across Plane A & Plane B), Enterprise Declarative Policy Configuration (`.mcp-cage/policy.json`) | Modular `mcp_cage.{core,lattice,vault,schema,guards,surfaces,policy,proxy,cli}` package hierarchy, `MCPCagePolicyConfig`, 10-suite non-regression & 7-Gate OPSEC runner (`run_all_regression_suites.py`). |
 | **`v0.4.5`** | 2-Pass Language-Partitioned Cross-File Security Parity Engine & 6 MCP-Specific Differentiator Detectors (21-Vector `audit-server`) | Cross-file SSRF sibling guard drift (`CWE-918`), declarative `isWrite: false` / `readOnlyHint: true` read-only bypasses (`CWE-862`), MCP OAuth2 PRM/DCR discovery SSRF (`CWE-918`), off-origin credential exfiltration (`CWE-522`), cross-transport SSE/WebSocket session & origin parity gaps (`CWE-863`/`CWE-1385`), and upstream parse-error / raw `env` secret reflection (`CWE-209`/`CWE-200`) | `audit_cross_file_parity` (language-partitioned Pass 1 guard inventory + Pass 2 sibling verification), `_audit_v045_mcp_patterns` (`MCP_SIBLING_GUARD_GAP`, `MCP_READONLY_WRITE_FLAG_MISMATCH`, `MCP_OAUTH_DISCOVERY_SSRF`, `MCP_CREDENTIAL_URL_EXFIL`, `MCP_TRANSPORT_SESSION_PARITY`, `MCP_CONTEXT_SECRET_REFLECTION`). |
 | **`v0.4.6`** | Production-Hardening & End-to-End Reliability Upgrade | Multi-tab Plane A↔B taint correlation & isolation, concurrent SQLite WAL `audit.jsonl` chain integrity (`0o700`/`0o600` POSIX perms), reverse-channel `proc.stdin` error routing & EOF drain, leaf-JSON secret scrubbing across all MCP response channels, untrusted rehydration & raw secret egress blocking, fail-closed `read-only` & `hook` stdin, strict Python exec AST folding, octal/hex/CGNAT/NAT64 SSRF, hardened SBPL/`bwrap`/HTTP firewall, JSONC `protect`/`unwrap`, HTML/Mermaid XSS escaping | `workspace_active_session` multi-tab correlation, `audit_chain_head` + `_PooledSQLiteConn` (`<1.0ms`), `WirePayloadSanitizer.sanitize_and_scrub_json`, `MCPWireGateway`-unified `cli_runner.py wrap`, `strict_exec=True` AST/bytes folding, 12-suite non-regression runner (`tests/unit/test_v046_production_hardening.py`). |
+| **`v0.4.7`** | Critical Security, Runtime Reliability & IDE Compatibility Hardening | Strict `mcp-cage wrap` executable validation & `args` secret scanning, ancestor cyclic symlink & `%20` path-jail hardening, deterministic `DENY`-before-taint hook precedence (zero double-audit), non-dict MCP result sanitization, linear-time `MD_IMAGE_BEACON_RE` & post-`unescape` re-sanitization, 16 MiB `run_stdio_proxy` + `SubprocessEnvJail`, `resources/*` & `prompts/*` C2S/S2C parity, Antigravity & Cursor hook parity, enforced `virtual_patches` (incl. lists), safe rollback (`existed=2` dir preservation + ancestor symlink/`O_NOFOLLOW`), SemVer-safe SSRF bypass closures | `_is_mcp_cage_wrap_command`, `O_NOFOLLOW` rollback, `mcp__<server>__<tool>` + Antigravity/Cursor hook normalization, shared SQLite `temporal_rules`, 13-suite non-regression runner (`tests/unit/test_v047_critical_and_runtime_fixes.py`). |
 
-> **Security Model Notes (`v0.4.6` Transparency):**
+> **Security Model Notes (`v0.4.7` Transparency):**
 > - **Plane B (`PostToolUse`) Read Timing:** Native IDE hooks (`PreToolUse` / `PostToolUse`) cannot rewrite the raw stdout of a built-in host tool like `Read` before the host LLM sees it; `mcp-cage` blocks unauthorized reads at `PreToolUse` (e.g., outside workspace or `.mcp-cage/`) and records `CONFIDENTIAL`/`SECRET`/`UNTRUSTED` taint at `PostToolUse` so every subsequent mutator/egress call across both Plane A and Plane B is deterministically gated. For full wire-level secret scrubbing before the LLM sees file contents, wrap MCP servers via Plane A (`mcp-cage wrap`).
 > - **Multi-Tab Turn Resets (`UserPromptSubmit`):** A human `UserPromptSubmit` resets `Integrity` back to `TRUSTED` for the submitting session (and for shared Plane A `"default"` *only* if that session owns `"default"` — another concurrent tab can never clear or steal active `UNTRUSTED` taint), while monotonically preserving `Confidentiality`, `untrusted_entities`, and `session_read_scopes` for the entire session lifetime.
 
@@ -119,7 +120,7 @@ git clone https://github.com/nagarajulu/mcp-cage.git
 cd mcp-cage
 pip install -e .
 
-# 1. Run the Unified 12-Suite Non-Regression, 34-Mechanism CWE Matrix & 7-Gate OPSEC Runner
+# 1. Run the Unified 13-Suite Non-Regression, 34-Mechanism CWE Matrix & 7-Gate OPSEC Runner
 python3 run_all_regression_suites.py
 
 # 2. Compile an OS Kernel Seatbelt SBPL (macOS) or Landlock/bwrap (Linux) Sandbox Profile
@@ -337,7 +338,8 @@ mcp-cage/
 │   │   ├── test_wiredifc_canonicalizer_and_sandbox.py          # 4-Slot Canonicalizer, Line-Span WAL, FPE Vault & Kernel Sandbox suite
 │   │   ├── test_modular_package_and_policy.py                  # Modular package exports & declarative policy (.mcp-cage/policy.json) suite
 │   │   ├── test_v045_parity_and_mcp_detectors.py               # v0.4.5 2-pass cross-file parity & 6 MCP differentiator detectors suite
-│   │   └── test_v046_production_hardening.py                   # v0.4.6 production-hardening, concurrency, multi-tab & E2E reliability suite
+│   │   ├── test_v046_production_hardening.py                   # v0.4.6 production-hardening, concurrency, multi-tab & E2E reliability suite
+│   │   └── test_v047_critical_and_runtime_fixes.py             # v0.4.7 critical security, wire/hook parity & runtime hardening suite
 │   ├── cwe_catalog/
 │   │   ├── test_cwe_paired_twin_matrix.py                      # 34-Mechanism Empirical CWE Paired-Twin Matrix (Plane A & Plane B parity)
 │   │   └── test_agentic_ai_frameworks.py                       # Agentic AI frameworks, Python sandbox guards & stdlib-purity AST suite
@@ -351,9 +353,9 @@ mcp-cage/
 │   └── demo_interactive.py                                     # 5-Act interactive terminal walkthrough demonstrating every defense
 ├── docs/index.html & visualizer.html                           # Interactive browser simulator & GitHub Pages showcase
 ├── .githooks/pre-commit                                        # Automated 7-Gate OPSEC, Embargo, Personal-Path & Docs-Sync scanner
-├── run_all_regression_suites.py                                # Unified 1-command runner executing all 12 verification suites
+├── run_all_regression_suites.py                                # Unified 1-command runner executing all 13 verification suites
 ├── CONTRIBUTING.md                                             # Architecture guide & Paired-Twin CWE Promotion Contract
-├── CHANGELOG.md                                                # Release changelog (v0.1.0 -> v0.2.2 -> v0.3.0 -> v0.4.0 -> v0.4.6)
+├── CHANGELOG.md                                                # Release changelog (v0.1.0 -> v0.2.2 -> v0.3.0 -> v0.4.0 -> v0.4.7)
 └── SECURITY.md                                                 # Coordinated vulnerability disclosure policy
 ```
 
@@ -371,11 +373,12 @@ mcp-cage/
 | [`tests/unit/test_modular_package_and_policy.py`](tests/unit/test_modular_package_and_policy.py) | Modular package submodule exports & declarative enterprise policy (`.mcp-cage/policy.json`) verification suite. |
 | [`tests/unit/test_v045_parity_and_mcp_detectors.py`](tests/unit/test_v045_parity_and_mcp_detectors.py) | v0.4.5 2-pass language-partitioned cross-file security parity engine & 6 MCP-specific differentiator detectors suite. |
 | [`tests/unit/test_v046_production_hardening.py`](tests/unit/test_v046_production_hardening.py) | v0.4.6 production-hardening suite: multi-tab Plane A↔B correlation, multi-process atomic `audit.jsonl` hash chain, leaf-JSON scrubbing, reverse-channel `proc.stdin` routing, strict Python exec, SSRF, SBPL/`bwrap`, JSONC `protect`/`unwrap`, and Round-3 regression coverage. |
+| [`tests/unit/test_v047_critical_and_runtime_fixes.py`](tests/unit/test_v047_critical_and_runtime_fixes.py) | v0.4.7 critical security & runtime hardening suite: strict wrapper verification, ancestor cyclic symlinks, deterministic hook `DENY` precedence, non-dict results, ReDoS `<1ms`, `resources/*` & `prompts/*` parity, Antigravity/Cursor hooks, `virtual_patches`, safe rollback, and Round-2 Critic regressions. |
 | [`tests/e2e/test_tier1_all_8_planes.py`](tests/e2e/test_tier1_all_8_planes.py) | Tier 1 End-to-End security test suite across cognitive, protocol, trifecta, parameter, memory, and subprocess planes. |
 | [`tests/e2e/test_tier2_real_mcp_and_canary.py`](tests/e2e/test_tier2_real_mcp_and_canary.py) | Tier 2 multi-process `stdio` integration suite against the official Node.js `@modelcontextprotocol/server-filesystem` and a live local HTTP Canary Listener. |
-| [`run_all_regression_suites.py`](run_all_regression_suites.py) | Unified single-command non-regression verification runner executing all 12 verification suites (including `.githooks/pre-commit`). |
+| [`run_all_regression_suites.py`](run_all_regression_suites.py) | Unified single-command non-regression verification runner executing all 13 verification suites (including `.githooks/pre-commit`). |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Contributor architecture guide and the mandatory Paired-Twin CWE Promotion Contract (`EmpiricalCWETwinSpec`). |
-| [`CHANGELOG.md`](CHANGELOG.md) | Release changelog (`v0.1.0` → `v0.2.2` → `v0.3.0` → `v0.4.0` → `v0.4.6`). |
+| [`CHANGELOG.md`](CHANGELOG.md) | Release changelog (`v0.1.0` → `v0.2.2` → `v0.3.0` → `v0.4.0` → `v0.4.7`). |
 | [`docs/index.html`](docs/index.html) / [`visualizer.html`](visualizer.html) | Interactive browser-based showcase: 5 Integration Modes, 8-Plane Security Matrix, Live Exploit Simulator, Config Generator & IFC References ([live on GitHub Pages](https://nagarajulu.github.io/mcp-cage/)). |
 
 ---

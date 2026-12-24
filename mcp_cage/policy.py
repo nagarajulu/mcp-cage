@@ -136,10 +136,13 @@ class MCPCagePolicyConfig:
 
         raw_profile = str(data.get("capability_profile") or "").strip().lower() or None
         if raw_profile and raw_profile not in NAMED_CAPABILITY_PROFILES:
-            raw_profile = None
+            valid = ", ".join(sorted(NAMED_CAPABILITY_PROFILES))
+            raise ValueError(f"Unknown capability_profile '{raw_profile}'. Valid profiles: {valid}")
 
         raw_cs_mode = str(data.get("code_shield_mode", "warn")).strip().lower()
-        code_shield_mode = raw_cs_mode if raw_cs_mode in {"off", "warn", "enforce"} else "warn"
+        if raw_cs_mode not in {"off", "warn", "enforce"}:
+            raise ValueError(f"Invalid code_shield_mode '{raw_cs_mode}'. Expected one of: off, warn, enforce")
+        code_shield_mode = raw_cs_mode
 
         raw_fatigue = data.get("hitl_fatigue_limit", 5)
         if isinstance(raw_fatigue, bool) or not isinstance(raw_fatigue, int):
@@ -273,16 +276,46 @@ class MCPCagePolicyConfig:
 
     def evaluate_argument_policy(self, tool_name: str, fq_name: str, args: Mapping[str, Any]) -> tuple[bool, str]:
         """
-        Evaluates declarative per-tool `argument_policies` (including compiled 0-day `virtual_patches`):
-        `required`, `regex`, `not_regex`, `allowed_values`, `max_length`, `min_value`, `max_value`.
-        Coerces numeric strings fail-closed (rejecting bool/NaN/Inf/non-numeric) and inspects nested containers.
+        Evaluates declarative per-tool `argument_policies` AND standalone `virtual_patches`:
+        `required`, `regex`, `not_regex` (str or list[str]), `allowed_values`, `max_length`,
+        `min_value`, `max_value`. Merges `fq_name` + `tool_name` + `*` rules without shadowing.
         """
-        pol = self.argument_policies.get(fq_name) or self.argument_policies.get(tool_name)
-        if not pol:
-            return True, "OK"
-        for param_name, rules in pol.items():
-            if not isinstance(rules, Mapping):
+        merged_rules: list[tuple[str, Mapping[str, Any]]] = []
+        seen_keys: set[str] = set()
+        for key in (fq_name, tool_name, "*"):
+            if key in seen_keys:
                 continue
+            seen_keys.add(key)
+            pol = self.argument_policies.get(key)
+            if isinstance(pol, Mapping):
+                for param_name, rules in pol.items():
+                    if isinstance(rules, Mapping):
+                        merged_rules.append((param_name, rules))
+
+        for vp in self.virtual_patches:
+            if not isinstance(vp, Mapping):
+                continue
+            vp_tool = str(vp.get("tool_name") or "").strip()
+            vp_param = str(vp.get("parameter") or "").strip()
+            vp_rx = vp.get("enforced_not_regex") or vp.get("not_regex")
+            if not vp_param or not vp_rx:
+                continue
+            if vp_tool in {fq_name, tool_name, "*"} or (vp_tool.startswith("<") and vp_tool.endswith(">")):
+                merged_rules.append(
+                    (
+                        vp_param,
+                        {
+                            "not_regex": vp_rx,
+                            "virtual_patch_cwe": vp.get("cwe_id") or vp.get("virtual_patch_cwe") or "VIRTUAL_PATCH",
+                            "virtual_patch_rule": vp.get("rule_id") or "",
+                        },
+                    )
+                )
+
+        if not merged_rules:
+            return True, "OK"
+
+        for param_name, rules in merged_rules:
             found, val = self._lookup_arg_value(args, param_name)
             if not found or val is None or (isinstance(val, str) and not val.strip()):
                 if rules.get("required"):
@@ -292,17 +325,36 @@ class MCPCagePolicyConfig:
                     )
                 continue
             val_str = str(val)
+            # W1-P1-1 (D2): Inspect every list/tuple element individually so `["--upload-pack=id"]`
+            # cannot evade anchored `not_regex` virtual patches like `^\s*-`.
+            val_candidates = (
+                [str(item) for item in val] + [val_str]
+                if isinstance(val, (list, tuple))
+                else [val_str]
+            )
             cwe_tag = str(rules.get("virtual_patch_cwe") or "POLICY")
-            if "not_regex" in rules and re.search(str(rules["not_regex"]), val_str):
-                return (
-                    False,
-                    f"[DECLARATIVE POLICY / VIRTUAL PATCH BLOCKED ({cwe_tag})] Tool `{tool_name}` argument `{param_name}` matched forbidden pattern `{rules['not_regex']}`.",
-                )
-            if "regex" in rules and not re.search(str(rules["regex"]), val_str):
-                return (
-                    False,
-                    f"[DECLARATIVE ARGUMENT POLICY BLOCKED] Tool `{tool_name}` argument `{param_name}` failed required pattern `{rules['regex']}`.",
-                )
+            if "not_regex" in rules:
+                raw_not_rx = rules["not_regex"]
+                not_rx_list = raw_not_rx if isinstance(raw_not_rx, (list, tuple)) else [raw_not_rx]
+                for rx_item in not_rx_list:
+                    if rx_item and any(re.search(str(rx_item), cand) for cand in val_candidates):
+                        return (
+                            False,
+                            f"[DECLARATIVE POLICY / VIRTUAL PATCH BLOCKED ({cwe_tag})] Tool `{tool_name}` argument `{param_name}` matched forbidden pattern `{rx_item}`.",
+                        )
+            if "regex" in rules:
+                req_rx = str(rules["regex"])
+                if isinstance(val, (list, tuple)):
+                    if not val or not all(re.search(req_rx, str(item)) for item in val):
+                        return (
+                            False,
+                            f"[DECLARATIVE ARGUMENT POLICY BLOCKED] Tool `{tool_name}` argument `{param_name}` failed required pattern `{rules['regex']}`.",
+                        )
+                elif not re.search(req_rx, val_str):
+                    return (
+                        False,
+                        f"[DECLARATIVE ARGUMENT POLICY BLOCKED] Tool `{tool_name}` argument `{param_name}` failed required pattern `{rules['regex']}`.",
+                    )
             if "allowed_values" in rules:
                 allowed_list = list(rules["allowed_values"])
                 if val not in allowed_list:
@@ -400,13 +452,21 @@ class MCPCagePolicyConfig:
         return cls.from_dict(data)
 
     @classmethod
-    def discover(cls, workspace_root: Path) -> MCPCagePolicyConfig:
+    def discover(cls, workspace_root: Path, *, state_dir: Path | None = None) -> MCPCagePolicyConfig:
         """
-        Discovers `.mcp-cage/policy.json` or `mcp-cage.json` in `workspace_root`,
-        falling back to fail-closed zero-config defaults if absent.
+        Discovers `<state_dir>/policy.json`, `.mcp-cage/policy.json`, or `mcp-cage.json`
+        in `workspace_root`, falling back to fail-closed zero-config defaults if absent.
         """
-        for rel in (Path(".mcp-cage") / "policy.json", Path("mcp-cage.json")):
-            candidate = Path(workspace_root) / rel
+        candidates: list[Path] = []
+        if state_dir is not None:
+            candidates.append(Path(state_dir) / "policy.json")
+        candidates.extend([Path(workspace_root) / ".mcp-cage" / "policy.json", Path(workspace_root) / "mcp-cage.json"])
+        seen: set[Path] = set()
+        for candidate in candidates:
+            resolved = candidate.resolve()
+            if resolved in seen:
+                continue
+            seen.add(resolved)
             if candidate.is_file():
                 return cls.load_file(candidate)
         return cls()

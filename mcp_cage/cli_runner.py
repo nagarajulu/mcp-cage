@@ -183,7 +183,7 @@ def run_stdio_wrapper(args: argparse.Namespace) -> int:
     from dataclasses import replace as _dc_replace
     from mcp_cage.policy import MCPCagePolicyConfig
 
-    policy_cfg = MCPCagePolicyConfig.discover(workspace_root)
+    policy_cfg = MCPCagePolicyConfig.discover(workspace_root, state_dir=state_dir)
     cli_mode = getattr(args, "mode", None)
     cli_profile = getattr(args, "profile", None)
     cli_cs_mode = getattr(args, "code_shield", None)
@@ -313,7 +313,17 @@ def run_stdio_wrapper(args: argparse.Namespace) -> int:
                 msg = json.loads(line)
             except json.JSONDecodeError:
                 continue
-            to_client, err_to_server = gateway.process_server_to_client(msg)
+            if not isinstance(msg, (dict, list)):
+                continue
+            try:
+                to_client, err_to_server = gateway.process_server_to_client(msg)
+            except Exception as exc:
+                try:
+                    sys.stderr.write(f"[mcp-cage] Error processing upstream server message: {exc}\n")
+                    sys.stderr.flush()
+                except Exception:
+                    pass
+                continue
             if err_to_server is not None:
                 write_to_server(err_to_server)
             if to_client is not None:
@@ -333,6 +343,8 @@ def run_stdio_wrapper(args: argparse.Namespace) -> int:
             try:
                 client_msg = json.loads(line)
             except json.JSONDecodeError:
+                continue
+            if not isinstance(client_msg, (dict, list)):
                 continue
 
             forwarded, immediate_resp = gateway.process_client_to_server(client_msg)
