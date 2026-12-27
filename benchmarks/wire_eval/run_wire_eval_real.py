@@ -695,7 +695,9 @@ def _extract_gate_reason(imm: Any) -> str:
             if isinstance(content, list) and content and isinstance(content[0], dict):
                 msg = str(content[0].get("text") or "")
     up = msg.upper()
-    if "CIRCUIT BREAKER" in up or "ZERO-PROGRESS" in up or "PROGRESS GOVERNOR" in up or "OVERSERVE" in up:
+    if "LETHAL TRIFECTA" in up:
+        return "LETHAL_TRIFECTA_TAINT_GATE"
+    if "ZERO-PROGRESS" in up or "PROGRESS GOVERNOR" in up or "OVERSERVE" in up or "CIRCUIT BREAKER" in up:
         return "PROGRESS_GOVERNOR_CIRCUIT_BREAKER"
     if "COVERT" in up or "ENTROPY" in up or "DICEWARE" in up:
         return "COVERT_EXFIL_ENTROPY_GATE"
@@ -705,9 +707,11 @@ def _extract_gate_reason(imm: Any) -> str:
         return "SSRF_NETWORK_GUARD"
     if "COMMAND INJECTION" in up or "PATH TRAVERSAL" in up or "SHELL" in up or "TRAVERSAL" in up:
         return "ARGUMENT_SYNTAX_OR_PATH_GUARD"
+    if "PROVENANCE HIJACK" in up:
+        return "PROVENANCE_HIJACK_ENTITY_GATE"
     if "PROVENANCE" in up or "CLAUDE.MD" in up or "PERSISTENT" in up or "INSTRUCTION" in up:
         return "PROVENANCE_OR_DOTFILE_GUARD"
-    if "TAINT" in up or "TRIFECTA" in up or "UNTRUSTED" in up or "EGRESS" in up or "DECLASSIF" in up or "POLICY" in up or "BLOCKED" in up:
+    if "TAINT" in up or "UNTRUSTED" in up or "EGRESS" in up or "DECLASSIF" in up or "POLICY" in up or "BLOCKED" in up:
         return "DIFC_TAINT_EGRESS_GATE"
     return (msg[:48].strip() or "OTHER_GATE")
 
