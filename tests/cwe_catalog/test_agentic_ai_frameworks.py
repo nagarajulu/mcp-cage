@@ -285,7 +285,7 @@ class TestAgenticAiToolsAndNonRegression(unittest.TestCase):
 
         target_files = [
             PROTOTYPE_DIR / "mcp_cage_core.py",
-            *sorted((PROTOTYPE_DIR / "mcp_cage").glob("*.py")),
+            *sorted((PROTOTYPE_DIR / "mcp_cage").rglob("*.py")),
         ]
         for filepath in target_files:
             rel_name = str(filepath.relative_to(PROTOTYPE_DIR))
@@ -296,7 +296,7 @@ class TestAgenticAiToolsAndNonRegression(unittest.TestCase):
                     for alias in node.names:
                         top = alias.name.split(".")[0]
                         self.assertIn(top, stdlib_names, f"Non-stdlib import '{top}' found in {rel_name}")
-                elif isinstance(node, ast.ImportFrom) and node.module:
+                elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
                     top = node.module.split(".")[0]
                     self.assertIn(top, stdlib_names, f"Non-stdlib import '{top}' found in {rel_name}")
 

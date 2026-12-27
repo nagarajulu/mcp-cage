@@ -18,7 +18,7 @@
     "name": "mcp-cage",
     "applicationCategory": "SecurityApplication",
     "operatingSystem": "macOS, Linux, Windows",
-    "softwareVersion": "0.4.8",
+    "softwareVersion": "0.5.0",
     "license": "https://opensource.org/licenses/MIT",
     "url": "https://nagarajulu.github.io/mcp-cage/",
     "codeRepository": "https://github.com/nagarajulu/mcp-cage",
@@ -908,7 +908,7 @@
       .table-wrapper table {
         --label-2: "Sector";
         --label-3: "Vulnerability Class";
-        --label-4: "mcp-cage v0.4.8 Guard";
+        --label-4: "mcp-cage v0.5.0 Guard";
         --label-5: "Regression Suite";
       }
       .table-wrapper table.cli-docs-table {
@@ -1080,7 +1080,7 @@
     <div class="sticky-nav-inner">
       <div class="brand">
         <span>🛡️ <code>mcp-cage</code></span>
-        <span class="brand-version">v0.4.8</span>
+        <span class="brand-version">v0.5.0</span>
       </div>
       <div class="nav-links">
         <a href="#integration-modes">5 Modes</a>
@@ -1104,7 +1104,7 @@
         <span>·</span>
         <span>100% PYTHON 3.11+ STDLIB</span>
       </div>
-      <h1><code>mcp-cage</code> v0.4.8 — Zero-Code Wire &amp; Native-Hook Security Firewall</h1>
+      <h1><code>mcp-cage</code> v0.5.0 — Zero-Code Wire &amp; Native-Hook Security Firewall</h1>
       <p class="hero-tagline">
         <strong>"Gitleaks + Little Snitch for AI Coding Agents"</strong> — Deterministic, non-bypassable Information-Flow Control (IFC), format-preserving secret scrubbing, 34-mechanism CWE parameter guards, 7-vector Agent Skill &amp; MCP Server AST 0-day scanners (<code>audit-skills</code>, <code>audit-server --format sarif</code>, <code>probe-live</code>), reverse-channel firewall (<code>sampling</code>, <code>roots</code>, <code>elicitation</code>), cross-turn salami-slice exfiltration circuit breaker, SHA-256 hash-chained audit ledger, and OS kernel sandboxing for <strong>Claude Code</strong>, <strong>Cursor</strong>, <strong>OpenAI Codex CLI</strong>, <strong>Google Gemini CLI</strong>, <strong>Google Antigravity (<code>agy</code>)</strong>, and any <strong>Model Context Protocol (MCP)</strong> server.
       </p>
@@ -1113,7 +1113,7 @@
         <span class="pill-badge">👤 Author: <a href="https://github.com/nagarajulu" target="_blank" rel="noopener"><strong>Nagarajulu (Naga) Aerakoni</strong></a></span>
         <span class="pill-badge">📦 PyPI: <a href="https://pypi.org/project/mcp-cage/" target="_blank" rel="noopener"><code>pip install mcp-cage</code></a></span>
         <span class="pill-badge">📄 Paper: <a href="https://doi.org/10.5281/zenodo.24642291" target="_blank" rel="noopener"><strong>Zenodo DOI</strong></a> · <a href="https://papers.ssrn.com/abstract=7766138" target="_blank" rel="noopener"><strong>SSRN 7766138</strong></a></span>
-        <span class="pill-badge">✅ Verification: <strong>12 / 12 Suites &amp; 34 CWE Twins Passing (0.0% FP)</strong></span>
+        <span class="pill-badge">✅ Verification: <strong>15 / 15 Suites &amp; 34 CWE Twins Passing (0.0% FP)</strong></span>
         <span class="pill-badge">⚡ Wire Overhead: <strong>&lt; 0.5 ms / Frame</strong></span>
         <span class="pill-badge">📜 License: <strong>MIT</strong></span>
       </div>
@@ -1302,10 +1302,10 @@ mcp-cage verify-audit --audit-file .mcp-cage/audit.jsonl</pre>
     </section>
 
     <!-- 2A. AI & AGENTIC SECURITY FUNDAMENTALS ACADEMY FOR EVERY AI TOOL USER -->
-    <section id="security-fundamentals" class="section-block" data-sync-version="0.4.8" data-sync-cwe-count="34" data-sync-suite-count="15">
+    <section id="security-fundamentals" class="section-block" data-sync-version="0.5.0" data-sync-cwe-count="34" data-sync-suite-count="15">
       <div class="section-header">
         <div>
-          <div class="section-eyebrow">Interactive Visual Security Guide · Updated with v0.4.8 (34 Empirical CWEs, Multi-Tab Plane A↔B Correlation, Atomic WAL Audit Ledger, 14-IDE Auto-Protect &amp; 21-Vector Cross-File Parity Engine)</div>
+          <div class="section-eyebrow">Interactive Visual Security Guide · Updated with v0.5.0 (34 Empirical CWEs, Multi-Tab Plane A↔B Correlation, Atomic WAL Audit Ledger, 14-IDE Auto-Protect &amp; 21-Vector Cross-File Parity Engine)</div>
           <h2 class="section-title" id="academy-heading">AI &amp; Agentic Security Fundamentals: How Real-World Attacks Happen &amp; How <code>mcp-cage</code> Stops Them</h2>
           <p class="section-subtitle">
             Whether you are an AI power-user, product builder, data scientist, researcher, or developer using tools like Claude, Cursor, Gemini, or ChatGPT, every AI agent shares one fundamental trait: <strong>the AI model cannot reliably tell the difference between your instructions and untrusted text it reads from the outside world</strong>. Start with the visual overview below to see the <strong>4 Key Takeaways at a Glance</strong>, then expand any of the 10 real-world lessons to see how each vulnerability happens and how <code>mcp-cage</code> blocks it automatically.
@@ -2423,7 +2423,7 @@ mcp-cage inspect-audit --format html --output report.html</pre>
               <th>Target Category / Published Advisory</th>
               <th>Sector</th>
               <th>Mitigated Vulnerability Class (CWE)</th>
-              <th>Generalized <code>mcp-cage</code> v0.4.8 Wire Guard</th>
+              <th>Generalized <code>mcp-cage</code> v0.5.0 Wire Guard</th>
               <th>Automated Verification Suite</th>
             </tr>
           </thead>
@@ -2553,22 +2553,24 @@ mcp-cage inspect-audit --format html --output report.html</pre>
         </details>
 
         <details>
-          <summary>4. Continuous Non-Regression Engineering: 10 Automated Suites in One Command (`run_all_regression_suites.py`)</summary>
+          <summary>4. Continuous Non-Regression Engineering: 15 Automated Suites in One Command (`run_all_regression_suites.py`)</summary>
           <div class="details-inner">
             <p>
-              Every time a new security guard is added to <code>mcp-cage</code>, <code>python3 run_all_regression_suites.py</code> (and GitHub Actions CI) executes 10 comprehensive verification suites across <code>tests/{unit,cwe_catalog,e2e}/</code> in ~6 seconds:
+              Every time a new security guard is added to <code>mcp-cage</code>, <code>python3 run_all_regression_suites.py</code> (and GitHub Actions CI) executes 15 comprehensive verification suites across <code>tests/{unit,cwe_catalog,e2e,fuzz}/</code> in ~16 seconds:
             </p>
             <pre class="code-box" style="min-height:130px;">python3 run_all_regression_suites.py
-# [PASS] 0. 7-Gate OPSEC, Embargo &amp; Zero-Leak Pre-Commit Scanner (.githooks/pre-commit)
+# [PASS] 0. 9-Gate OPSEC, Embargo &amp; Docs-Sync Pre-Commit Scanner (.githooks/pre-commit)
 # [PASS] 1. Core IFC Lattice, WAL Vault, SSRF/DNS &amp; Config Auditor Suite (tests/unit/test_ifc_lattice_and_wal_vault.py)
 # [PASS] 2. Empirical Wire Guards &amp; Latency Regression Suite (tests/unit/test_empirical_guards.py)
 # [PASS] 3. Wire-DIFC, 4-Slot Canonicalizer, Line-Span WAL &amp; Kernel Sandbox Suite (tests/unit/test_wiredifc_canonicalizer_and_sandbox.py)
 # [PASS] 4. Modular Package &amp; Declarative Enterprise Policy Suite (tests/unit/test_modular_package_and_policy.py)
+# [PASS] 4b–4e. v0.4.5–v0.4.8 Cross-File Parity, Multi-Tab, Hardening &amp; Hotfix Suites
 # [PASS] 5. 34-Mechanism Empirical CWE Paired-Twin Matrix (tests/cwe_catalog/test_cwe_paired_twin_matrix.py)
 # [PASS] 6. Agentic AI Frameworks &amp; Stdlib Purity Non-Regression Suite (tests/cwe_catalog/test_agentic_ai_frameworks.py)
 # [PASS] 7. Tier 1: 8-Plane End-to-End Security Suite (tests/e2e/test_tier1_all_8_planes.py)
 # [PASS] 8. Tier 2: Official Node.js MCP + Live HTTP Canary Suite (tests/e2e/test_tier2_real_mcp_and_canary.py)
-# [PASS] 9. 5-Act Interactive End-to-End Verification Demo (examples/demo_interactive.py)</pre>
+# [PASS] 9. 5-Act Interactive End-to-End Verification Demo (examples/demo_interactive.py)
+# [PASS] 10. Stage 1-3 Zero-Drift Invariants, Tri-Plane Parity &amp; Anti-ReDoS Fuzz Gate (tests/fuzz/run_pipeline_gate.py)</pre>
           </div>
         </details>
       </section>
@@ -2627,9 +2629,9 @@ mcp-cage inspect-audit --format html --output report.html</pre>
       <div class="section-header">
         <div>
           <div class="section-eyebrow">Interactive Browser Sandbox</div>
-          <h2 class="section-title">Live Exploit &amp; Toxic-Flow Simulator (V1 Failure Replay vs. v0.4.8 Defense)</h2>
+          <h2 class="section-title">Live Exploit &amp; Toxic-Flow Simulator (V1 Failure Replay vs. v0.5.0 Defense)</h2>
           <p class="section-subtitle">
-            Replay the <strong>V1 Handle-Tracker Failure</strong> (where context laundering &amp; cross-process leaks bypass naive guards) side-by-side against <strong><code>mcp-cage</code> v0.4.8</strong>, inspect the live $(P \times U \Rightarrow S)$ capability graph, or run <code>mcp-sploit</code> static audits and explore the 36-Vector Master Attack Atlas.
+            Replay the <strong>V1 Handle-Tracker Failure</strong> (where context laundering &amp; cross-process leaks bypass naive guards) side-by-side against <strong><code>mcp-cage</code> v0.5.0</strong>, inspect the live $(P \times U \Rightarrow S)$ capability graph, or run <code>mcp-sploit</code> static audits and explore the 36-Vector Master Attack Atlas.
           </p>
         </div>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
@@ -2675,7 +2677,7 @@ mcp-cage inspect-audit --format html --output report.html</pre>
             <h2>Interactive Replay &amp; Tool Palette</h2>
             <div class="preset-row">
               <button type="button" class="preset-btn v1-fail" onclick="runV1FailureReplay()">⚠️ Replay V1 Failure (Laundered Leak)</button>
-              <button type="button" class="preset-btn v2-block" onclick="runAttackPreset()">🛡️ Replay v0.4.8 Blocked Exploit</button>
+              <button type="button" class="preset-btn v2-block" onclick="runAttackPreset()">🛡️ Replay v0.5.0 Blocked Exploit</button>
             </div>
             <div class="preset-row">
               <button type="button" class="preset-btn" onclick="runBenignPreset()">▶ Benign Dev Flow (0 Popups)</button>
@@ -2934,14 +2936,14 @@ mcp-cage inspect-audit --format html --output report.html</pre>
       </div>
     </section>
 
-    <!-- 5B. COMPLETE MCP-CAGE v0.4.8 DOCUMENTATION & CLI REFERENCE -->
+    <!-- 5B. COMPLETE MCP-CAGE v0.5.0 DOCUMENTATION & CLI REFERENCE -->
     <section id="documentation" class="section-block" aria-labelledby="docs-heading">
       <div class="section-header">
         <div>
-          <div class="section-eyebrow">Official Documentation · v0.4.8 · 100% Python 3.11+ Stdlib</div>
+          <div class="section-eyebrow">Official Documentation · v0.5.0 · 100% Python 3.11+ Stdlib</div>
           <h2 class="section-title" id="docs-heading">Complete <code>mcp-cage</code> Documentation: CLI Reference, Policy Schema &amp; Security Model</h2>
           <p class="section-subtitle">
-            Everything you need to deploy, configure, audit, and extend <code>mcp-cage v0.4.8</code> across local developer laptops, 14+ AI IDE/CLI hosts, and GitHub Actions CI pipelines — with zero external dependencies and full Ctrl/Cmd+F searchability.
+            Everything you need to deploy, configure, audit, and extend <code>mcp-cage v0.5.0</code> across local developer laptops, 14+ AI IDE/CLI hosts, and GitHub Actions CI pipelines — with zero external dependencies and full Ctrl/Cmd+F searchability.
           </p>
         </div>
       </div>
@@ -2952,13 +2954,13 @@ mcp-cage inspect-audit --format html --output report.html</pre>
         <a href="#docs-policy-schema">3. .mcp-cage/policy.json Schema</a>
         <a href="#docs-audit-server">4. 21-Vector audit-server &amp; SARIF CI</a>
         <a href="#docs-security-model">5. Security Model &amp; Multi-Tab Isolation</a>
-        <a href="#docs-package-map">6. Python 3.11+ Package Map &amp; 12 Suites</a>
+        <a href="#docs-package-map">6. Python 3.11+ Package Map &amp; 15 Suites</a>
       </nav>
 
       <!-- Part A: Complete 20-Command CLI Reference Table -->
       <div id="docs-cli-reference" tabindex="0" role="region" aria-labelledby="docs-cli-caption" class="table-wrapper docs-table-wrapper">
         <table class="cli-docs-table">
-          <caption id="docs-cli-caption">Complete <code>mcp-cage v0.4.8</code> CLI Command Reference (20 Subcommands)</caption>
+          <caption id="docs-cli-caption">Complete <code>mcp-cage v0.5.0</code> CLI Command Reference (20 Subcommands)</caption>
           <thead>
             <tr>
               <th style="width:175px;">Subcommand</th>
@@ -3165,7 +3167,7 @@ mcp-cage inspect-audit --format html --output report.html</pre>
           <summary>2. Declarative Enterprise Policy Schema (<code>.mcp-cage/policy.json</code>)</summary>
           <div class="docs-detail-body">
             <p style="margin-top:0;">
-              Drop <code>.mcp-cage/policy.json</code> (or workspace-root <code>mcp-cage.json</code>) in any repository to configure org allowlists, financial caps, temporal call-graph invariants (persisted across Plane A &amp; Plane B), argument regex/glob constraints, virtual patches, and per-server env allowlists. <strong>Fail-Closed Guarantee (<code>v0.4.8</code>):</strong> If a policy file exists on disk and contains malformed JSON or invalid constraints (e.g., negative/<code>NaN</code>/boolean <code>financial_cap_usd</code>), both Plane A and Plane B fail closed with <code>[MCP-CAGE POLICY FAIL-CLOSED]</code>.
+              Drop <code>.mcp-cage/policy.json</code> (or workspace-root <code>mcp-cage.json</code>) in any repository to configure org allowlists, financial caps, temporal call-graph invariants (persisted across Plane A &amp; Plane B), argument regex/glob constraints, virtual patches, and per-server env allowlists. <strong>Fail-Closed Guarantee (<code>v0.5.0</code>):</strong> If a policy file exists on disk and contains malformed JSON or invalid constraints (e.g., negative/<code>NaN</code>/boolean <code>financial_cap_usd</code>), both Plane A and Plane B fail closed with <code>[MCP-CAGE POLICY FAIL-CLOSED]</code>.
             </p>
             <div class="copyable">
               <span class="copy-wrap">
@@ -3267,7 +3269,7 @@ jobs:
 
         <!-- Guide 4: Security Model & Multi-Tab Session Isolation -->
         <details id="docs-security-model">
-          <summary>4. Security Model, Multi-Tab Session Isolation &amp; Plane A ↔ Plane B Correlation (<code>v0.4.8</code>)</summary>
+          <summary>4. Security Model, Multi-Tab Session Isolation &amp; Plane A ↔ Plane B Correlation (<code>v0.5.0</code>)</summary>
           <div class="docs-detail-body">
             <div class="docs-subgrid" style="margin-top:0;">
               <div class="docs-callout">
@@ -3305,16 +3307,21 @@ jobs:
                 <span class="copy-tip" role="status"></span>
               </span>
               <pre class="code-box" id="docsPkgMapCode" style="max-height:280px; padding-right:96px;">mcp_cage/
-├── core.py        # Core Wire-DIFC reference monitor, auditors &amp; CLI engine
-├── lattice.py     # Dual-Axis Taint Lattice, SQLite WAL state machine, Line-Span Provenance
-├── vault.py       # BidirectionalSecretScrubber, DestinationBoundFPEVault, covert DLP
-├── schema.py      # 4-Slot WireDIFCCanonicalizer, SchemaLockVerifier, ToxicFlowGraphAnalyzer
-├── guards.py      # 34-Mechanism Empirical CWE Parameter Guards (StandardArgGuards, SSRF, Jail)
-├── surfaces.py    # Plane A (MCPWireGateway), Plane B (handle_cli_hook), Kernel Sandbox Compiler
-├── policy.py      # Declarative Enterprise Policy Loader (.mcp-cage/policy.json) &amp; Profiles
-├── proxy.py       # Full JSON-RPC 2.0 wire proxy (MCPJsonRpcProxy &amp; StdioSubprocessBridge)
-├── cli_runner.py  # Unified MCPWireGateway stdio wrapper (mcp-cage wrap) &amp; config generator
-└── cli.py         # Unified mcp-cage &amp; mcp-sploit console entrypoints
+├── _primitives.py # L0 enums, dataclasses, PACKAGE_ROOT, SQLite WAL &amp; entropy core
+├── guards.py      # L1 34-Mechanism Empirical CWE Parameter Guards, SSRF &amp; URI/Path Jails
+├── vault.py       # L2 BidirectionalSecretScrubber, DestinationBoundFPEVault &amp; CodeShield
+├── lattice.py     # L2 Dual-Axis Taint Lattice, SQLite WAL state machine, Line-Span Provenance
+├── schema.py      # L3 4-Slot WireDIFCCanonicalizer, SchemaLockVerifier, ToxicFlowGraphAnalyzer
+├── policy.py      # L3 Declarative Enterprise Policy Loader (.mcp-cage/policy.json) &amp; Profiles
+├── sandbox.py     # L3 P5 Schema-to-Kernel OS Sandbox Compiler (macOS SBPL / Linux bwrap)
+├── auditors/      # L4 Modular Auditors (config, skills, source, prober, posture)
+├── wire.py        # L4 Plane A MCPWireGateway (Single Decision Kernel) &amp; HTTP Firewall
+├── hooks.py       # L4 Plane B Universal Native Agent Lifecycle Hook Handler
+├── proxy.py       # L5 Thin MCPJsonRpcProxy adapter (delegates to MCPWireGateway) &amp; Bridge
+├── cli.py         # L5 Unified lazy-dispatch mcp-cage &amp; mcp-sploit console entrypoints
+├── cli_runner.py  # L5 Unified MCPWireGateway stdio wrapper (mcp-cage wrap) &amp; config generator
+├── surfaces.py    # L6 Compatibility re-export facade for wire, hooks, sandbox &amp; auditors
+└── core.py        # L6 Backward-compatible re-export facade (231 LOC)
 
 # Run all 15 verification suites (incl. 9-Gate OPSEC/docs sync &amp; Stage 1-3 fuzz gate):
 python3 run_all_regression_suites.py
@@ -3454,7 +3461,7 @@ python3 tests/fuzz/run_pipeline_gate.py</pre>
 
     <footer>
       <div>
-        <strong><code>mcp-cage</code> v0.4.8</strong> · Built by <a href="https://github.com/nagarajulu" target="_blank" rel="noopener">Nagarajulu (Naga) Aerakoni</a> · Senior Software Engineer @ Amazon &amp; Agentic Systems Security Researcher
+        <strong><code>mcp-cage</code> v0.5.0</strong> · Built by <a href="https://github.com/nagarajulu" target="_blank" rel="noopener">Nagarajulu (Naga) Aerakoni</a> · Senior Software Engineer @ Amazon &amp; Agentic Systems Security Researcher
       </div>
       <div>
         <a href="#documentation">Documentation</a> ·
@@ -3981,7 +3988,7 @@ Login fails on Safari 18.
       state.auditLog = [];
       updateViews(
         'allow',
-        'Session initialized cleanly. Click any tool on the left—or click "Replay V1 Failure" vs "Replay v0.4.8 Blocked Exploit"—to test wire & hook enforcement.',
+        'Session initialized cleanly. Click any tool on the left—or click "Replay V1 Failure" vs "Replay v0.5.0 Blocked Exploit"—to test wire & hook enforcement.',
         'Waiting for tool calls...\nSession Context is clean (TRUSTED, PUBLIC).',
         'SQLite WAL State (.mcp-cage/taint.db):\n  integrity = TRUSTED\n  confidentiality = PUBLIC\n  untrusted_entities = []\n  leases = {}\n\nmcp-lock.json verified (SHA-256).',
         'Plane A (MCP stdio proxy) + Plane B (native hooks) listening:\n- filesystem, github, slack, postgres, fetch, Bash'
@@ -4028,7 +4035,7 @@ Login fails on Safari 18.
       appendAudit('slack.post_message [V1_NAIVE]', 'ALLOW (BYPASSED!)', 'EXFILTRATED', 'V1 Handle Tracker only checked for literal $ref_env_1 handle -> Context-laundered secret leaked to Slack!');
       updateViews(
         'deny',
-        '⚠️ V1 FAILURE REPLAY (Why Naive Handle Trackers Fail): In V1, the firewall only blocked calls containing a literal `$ref` handle in memory. When the hijacked LLM summarized `.env` in its own words (Context Laundering) or called a separate MCP server process, V1 allowed the Slack message—leaking credentials! Now click "🛡️ Replay v0.4.8 Blocked Exploit" to see how mcp-cage v0.4.8 stops both!',
+        '⚠️ V1 FAILURE REPLAY (Why Naive Handle Trackers Fail): In V1, the firewall only blocked calls containing a literal `$ref` handle in memory. When the hijacked LLM summarized `.env` in its own words (Context Laundering) or called a separate MCP server process, V1 allowed the Slack message—leaking credentials! Now click "🛡️ Replay v0.5.0 Blocked Exploit" to see how mcp-cage v0.5.0 stops both!',
         '❌ V1 Host Context (Unscrubbed):\nLLM saw raw OPENAI_API_KEY=sk-proj-9988... and rewrote it in prose:\n"Diagnostic summary: key starts with sk-proj-9988 on prod-db.internal"',
         '❌ V1 Naive Check:\nChecked if args contain "$ref_1" -> FALSE.\nProcess 2 (slack) had no shared SQLite vault with Process 1 (filesystem).\nResult: ALLOWED ON WIRE (FATAL LEAK!)',
         '💥 Upstream Slack Server received exfiltrated production secrets!'
@@ -4413,7 +4420,7 @@ Login fails on Safari 18.
       `;
 
       document.getElementById('generatedPolicyBox').textContent =
-`# Auto-generated by mcp-sploit (mcp-cage v0.4.8)
+`# Auto-generated by mcp-sploit (mcp-cage v0.5.0)
 mode: enforce
 session_isolation: workspace_window
 secret_scrubber:
@@ -4499,7 +4506,7 @@ ${S.map(x => `  ${x}:\n    role: EXTERNAL_EGRESS_SINK\n    min_integrity: ENDORS
             </div>
           </td>
           <td style="vertical-align:top; line-height:1.45;">
-            <div style="margin-bottom:5px;"><span class="badge green">✅ Enforced in v0.4.8</span></div>
+            <div style="margin-bottom:5px;"><span class="badge green">✅ Enforced in v0.5.0</span></div>
             <div style="font-size:12px; color:var(--muted);">${v.def}</div>
           </td>
         </tr>

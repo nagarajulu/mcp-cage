@@ -1311,6 +1311,305 @@ class TestModularPackageAndDeclarativePolicy(unittest.TestCase):
             self.assertEqual(after_rep["summary"]["UNPROTECTED"], 0)
             self.assertGreaterEqual(after_rep["summary"]["ENFORCED"], 4)
 
+    def test_14_v050_modular_architecture_and_single_decision_kernel_invariants(self) -> None:
+        """
+        Verifies v0.5.0 Modular Package Architecture & Single Decision Kernel invariants:
+          - C-P0-1: Canonical `PACKAGE_ROOT` resolution across nested `mcp_cage/auditors/*`
+          - C-P0-2: Direct script execution (`mcp_cage/core.py --help`, `mcp_cage/cli.py --help`) from outside repo root
+          - C-P0-3: PEP 562 lazy `mcp_cage.__init__` and lazy `mcp_cage.cli` / `mcp_cage.hooks` imports
+          - C-P0-4: `MCPJsonRpcProxy(workspace_root=None)` `file:///.env` parity
+          - C-P0-5: `MCPJsonRpcProxy` dynamic `_default_profile()` + `[MCP-CAGE STEP-UP DENIED]` on deny/invalid callback
+          - C-P0-6: Blocked reverse-channel notification `(None, None)` + ordered S2C mixed batch parity
+          - C-P1-1/2/3 & INV-09: Isolated submodule imports, LOC budgets (`core.py < 350`, `proxy.py < 300`),
+            `_PendingRequestsView` unhashable-key tolerance, `DestinationBoundFPEVault` Theorem-2 preservation,
+            and private/public symbol compatibility.
+        """
+        import subprocess
+        import mcp_cage
+        import mcp_cage._primitives as prim_mod
+        import mcp_cage.core as core_mod
+        import mcp_cage.vault as vault_mod
+        from mcp_cage._primitives import (
+            DeclassificationAction,
+            Integrity,
+            ToolRole,
+            ToolSecurityProfile,
+        )
+        from mcp_cage.auditors.config import WorkspaceMCPConfigAuditor
+        from mcp_cage.lattice import SessionTaintStateMachine
+        from mcp_cage.proxy import MCPJsonRpcProxy
+        from mcp_cage.schema import SchemaLockVerifier
+        from mcp_cage.vault import BidirectionalSecretScrubber
+        from mcp_cage.wire import MCPWireGateway
+
+        repo_root = Path(__file__).resolve().parents[2]
+        pkg_root = repo_root / "mcp_cage"
+
+        # 1. C-P0-1: PACKAGE_ROOT & script allowlist resolution across nested subpackages
+        self.assertEqual(prim_mod.PACKAGE_ROOT, pkg_root)
+        self.assertEqual(prim_mod.__version__, core_mod.__version__)
+        cli_runner_script = str(pkg_root / "cli_runner.py")
+        ok_wrap, _ = WorkspaceMCPConfigAuditor._is_mcp_cage_wrap_command(
+            sys.executable, [cli_runner_script, "wrap", "--", "npx", "@modelcontextprotocol/server-filesystem", "."]
+        )
+        self.assertTrue(ok_wrap)
+        bad_wrap, _ = WorkspaceMCPConfigAuditor._is_mcp_cage_wrap_command(
+            sys.executable, ["/tmp/evil/cli_runner.py", "wrap", "--", "npx", "safe-srv"]
+        )
+        self.assertFalse(bad_wrap)
+
+        # 2. C-P0-2: Direct script execution from outside repo root
+        with tempfile.TemporaryDirectory() as td_cwd:
+            for script_rel in ("mcp_cage/core.py", "mcp_cage/cli.py"):
+                res = subprocess.run(
+                    [sys.executable, str(repo_root / script_rel), "--help"],
+                    cwd=td_cwd,
+                    capture_output=True,
+                    text=True,
+                    timeout=15,
+                )
+                self.assertEqual(res.returncode, 0, msg=f"{script_rel} --help failed: {res.stderr}")
+
+        # 3. C-P0-3 & C-P1-1: Lazy loading invariants + isolated submodule imports (zero circular imports)
+        lazy_checks = [
+            ("import mcp_cage", ["mcp_cage.core", "mcp_cage.wire", "mcp_cage.auditors"]),
+            ("import mcp_cage.guards", ["mcp_cage.core", "mcp_cage.wire", "mcp_cage.auditors"]),
+            ("import mcp_cage.hooks", ["mcp_cage.wire", "mcp_cage.auditors.skills", "mcp_cage.core"]),
+            ("import mcp_cage.cli", ["mcp_cage.wire", "mcp_cage.hooks", "mcp_cage.auditors"]),
+            ("from mcp_cage import MCPWireGateway", ["mcp_cage.core", "mcp_cage.auditors.source"]),
+        ]
+        for stmt, forbidden in lazy_checks:
+            code = (
+                f"import sys; {stmt}; "
+                f"loaded = [m for m in {forbidden!r} if m in sys.modules]; "
+                f"assert not loaded, f'Eagerly loaded: {{loaded}}'"
+            )
+            res = subprocess.run([sys.executable, "-c", code], cwd=str(repo_root), capture_output=True, text=True, timeout=15)
+            self.assertEqual(res.returncode, 0, msg=f"Lazy check failed for {stmt!r}: {res.stderr}")
+
+        for mod_name in (
+            "mcp_cage._primitives", "mcp_cage.guards", "mcp_cage.vault", "mcp_cage.lattice",
+            "mcp_cage.schema", "mcp_cage.policy", "mcp_cage.sandbox", "mcp_cage.auditors",
+            "mcp_cage.auditors.config", "mcp_cage.auditors.skills", "mcp_cage.auditors.source",
+            "mcp_cage.auditors.prober", "mcp_cage.auditors.posture", "mcp_cage.wire",
+            "mcp_cage.hooks", "mcp_cage.proxy", "mcp_cage.cli", "mcp_cage.cli_runner",
+            "mcp_cage.surfaces", "mcp_cage.core", "mcp_cage", "mcp_cage_core",
+        ):
+            res = subprocess.run([sys.executable, "-c", f"import {mod_name}"], cwd=str(repo_root), capture_output=True, text=True, timeout=15)
+            self.assertEqual(res.returncode, 0, msg=f"Isolated import failed for {mod_name}: {res.stderr}")
+
+        # All __all__ symbols in mcp_cage resolve cleanly via PEP 562 __getattr__
+        for sym in mcp_cage.__all__:
+            self.assertTrue(hasattr(mcp_cage, sym), msg=f"Missing mcp_cage.{sym}")
+        self.assertTrue(set(mcp_cage.__all__).issubset(set(dir(mcp_cage))))
+
+        # 4. LOC budgets + INV-09 DestinationBoundFPEVault + 3 private exports + CodeShield extraction alias
+        core_loc = len((pkg_root / "core.py").read_text(encoding="utf-8").splitlines())
+        proxy_loc = len((pkg_root / "proxy.py").read_text(encoding="utf-8").splitlines())
+        self.assertLess(core_loc, 350, msg=f"mcp_cage/core.py exceeded 350 LOC budget ({core_loc})")
+        self.assertLess(proxy_loc, 300, msg=f"mcp_cage/proxy.py exceeded 300 LOC budget ({proxy_loc})")
+        self.assertIs(mcp_cage.DestinationBoundFPEVault, vault_mod.DestinationBoundFPEVault)
+        self.assertTrue(hasattr(vault_mod.GeneratedCodeSecurityShield, "extract_code_shield_contents"))
+        self.assertIs(
+            MCPWireGateway._extract_code_shield_contents,
+            vault_mod.GeneratedCodeSecurityShield.extract_code_shield_contents,
+        )
+        for priv in ("_build_native_hook_profile", "_collect_workspace_paths", "_classify_and_validate_resource_uri"):
+            self.assertTrue(hasattr(core_mod, priv), msg=f"Missing private export mcp_cage.core.{priv}")
+
+        # 5. C-P0-4/5/6 & C-P1-2: MCPJsonRpcProxy Single Decision Kernel parity tests
+        with tempfile.TemporaryDirectory() as td:
+            db_p = Path(td) / "taint.db"
+            lock_p = Path(td) / "mcp-lock.json"
+            sm = SessionTaintStateMachine(db_path=db_p, audit_log_path=Path(td) / "audit.jsonl")
+            scrubber = BidirectionalSecretScrubber(db_path=db_p)
+            verifier = SchemaLockVerifier(lockfile_path=lock_p)
+            shared_profiles: dict[str, ToolSecurityProfile] = {
+                "ext_read": ToolSecurityProfile(
+                    server="srv", tool_name="ext_read",
+                    roles=frozenset({ToolRole.UNTRUSTED_SOURCE}),
+                    source_integrity=Integrity.UNTRUSTED,
+                ),
+                "run_sh": ToolSecurityProfile(
+                    server="srv", tool_name="run_sh",
+                    roles=frozenset({ToolRole.PRIVILEGED_MUTATOR}),
+                    min_required_integrity=Integrity.TRUSTED,
+                ),
+            }
+
+            class _DynamicProxy(MCPJsonRpcProxy):
+                def __init__(self, *a, **kw):
+                    super().__init__(*a, **kw)
+                    self.default_calls: list[str] = []
+
+                def _default_profile(self, tool_name: str) -> ToolSecurityProfile:
+                    self.default_calls.append(tool_name)
+                    return super()._default_profile(tool_name)
+
+            proxy = _DynamicProxy(
+                server_name="srv",
+                state_machine=sm,
+                scrubber=scrubber,
+                lock_verifier=verifier,
+                tool_profiles=shared_profiles,
+                workspace_root=None,
+            )
+            # Shared live reference + unhashable key tolerance on _pending_requests
+            self.assertIs(proxy.tool_profiles, shared_profiles)
+            self.assertNotIn([1, 2], proxy._pending_requests)
+            self.assertIsNone(proxy._pending_requests.get({"bad": "key"}))
+
+            # C-P0-4: workspace_root=None does NOT falsely jail `file:///.env` against Path.cwd()
+            # (preserving test_tier1_all_8_planes.py S2C scrubbing flow), while still blocking remote file:// hosts
+            fwd_env, blk_env = proxy.handle_client_to_server(
+                {"jsonrpc": "2.0", "id": 10, "method": "resources/read", "params": {"uri": "file:///.env"}}
+            )
+            self.assertIsNotNone(fwd_env)
+            self.assertIsNone(blk_env)
+            proxy._pending_requests.pop(10, None)
+
+            fwd_rem, blk_rem = proxy.handle_client_to_server(
+                {"jsonrpc": "2.0", "id": 11, "method": "resources/read", "params": {"uri": "file://evil.com/etc/passwd"}}
+            )
+            self.assertIsNone(fwd_rem)
+            self.assertIsNotNone(blk_rem)
+            self.assertTrue(blk_rem["result"]["isError"])
+
+            # C-P0-5: dynamic _default_profile invocation (not cached) + [MCP-CAGE STEP-UP DENIED]
+            proxy.handle_client_to_server(
+                {"jsonrpc": "2.0", "id": 12, "method": "tools/call", "params": {"name": "unknown_tool", "arguments": {}}}
+            )
+            proxy.handle_client_to_server(
+                {"jsonrpc": "2.0", "id": 13, "method": "tools/call", "params": {"name": "unknown_tool", "arguments": {}}}
+            )
+            self.assertEqual(proxy.default_calls, ["unknown_tool", "unknown_tool"])
+            self.assertNotIn("unknown_tool", shared_profiles)
+
+            # Taint session via ext_read -> trigger STEP_UP on run_sh -> callback returns DENY & invalid value
+            sm.on_tool_response(shared_profiles["ext_read"], {}, "untrusted payload")
+            for cb_ret in (DeclassificationAction.DENY, "not_an_action"):
+                proxy.step_up_callback = lambda _t, _a, _e, r=cb_ret: r
+                fwd_su, blk_su = proxy.handle_client_to_server(
+                    {"jsonrpc": "2.0", "id": 20, "method": "tools/call", "params": {"name": "run_sh", "arguments": {"cmd": "ls"}}}
+                )
+                self.assertIsNone(fwd_su)
+                self.assertIsNotNone(blk_su)
+                self.assertIn("[MCP-CAGE STEP-UP DENIED]", blk_su["result"]["content"][0]["text"])
+
+            # C-P0-6: Blocked reverse-channel notification (id=None) -> (None, None) / None
+            self.assertEqual(
+                proxy._gateway.process_server_to_client(
+                    {"jsonrpc": "2.0", "method": "sampling/createMessage", "params": {"messages": []}}
+                ),
+                (None, None),
+            )
+            self.assertIsNone(
+                proxy.handle_server_to_client(
+                    {"jsonrpc": "2.0", "method": "roots/list", "params": {}}
+                )
+            )
+            # Ordered S2C mixed batch: [normal response, blocked sampling request, normal response] -> preserves order!
+            mixed_batch = [
+                {"jsonrpc": "2.0", "id": 12, "result": {"content": [{"type": "text", "text": "ok-12"}]}},
+                {"jsonrpc": "2.0", "id": 99, "method": "sampling/createMessage", "params": {"messages": []}},
+                {"jsonrpc": "2.0", "id": 13, "result": {"content": [{"type": "text", "text": "ok-13"}]}},
+            ]
+            out_batch = proxy.handle_server_to_client(mixed_batch)
+            self.assertIsInstance(out_batch, list)
+            self.assertEqual([item.get("id") for item in out_batch], [12, 99, 13])
+            self.assertIn("error", out_batch[1])
+
+            # 6. Round-2 Critic Closures (R2-P1-1..5, R2-H1, R2-H3):
+            # R2-P1-1: mcp_cage_core star-import exposes all 9 public regex/network constants
+            import mcp_cage_core
+            for cname in (
+                "CANONICAL_HEX_DIGEST_RE", "CANONICAL_PREFIXED_API_ID_RE", "CANONICAL_ULID_RE",
+                "DANGEROUS_NO_SLASH_URI_RE", "DNS_CMD_START_RE", "MCP_CAGE_INTERNAL_PATH_RE",
+                "NON_GLOBAL_EXTRA_NETWORKS", "REBINDING_OR_INTERNAL_SUFFIXES", "SCHEME_REL_URL_RE",
+            ):
+                self.assertTrue(hasattr(mcp_cage_core, cname), msg=f"Missing mcp_cage_core.{cname}")
+
+            # R2-H1: mcp_cage.__version__ resolves lazily from _primitives without loading core/wire/auditors
+            res_ver = subprocess.run(
+                [
+                    sys.executable, "-c",
+                    "import sys, mcp_cage; v = mcp_cage.__version__; "
+                    "assert v; bad = [m for m in ('mcp_cage.core','mcp_cage.wire','mcp_cage.auditors') if m in sys.modules]; "
+                    "assert not bad, f'Eagerly loaded on __version__: {bad}'",
+                ],
+                cwd=str(repo_root), capture_output=True, text=True, timeout=15,
+            )
+            self.assertEqual(res_ver.returncode, 0, msg=res_ver.stderr)
+
+            # R2-P1-2: Post-init MCPWireGateway.policy_config setter invalidates cached default profiles
+            from types import MappingProxyType
+            from mcp_cage.policy import MCPCagePolicyConfig
+            gw_pol = MCPWireGateway(
+                server_name="net",
+                state_machine=SessionTaintStateMachine(db_path=Path(td) / "pol.db", audit_log_path=Path(td) / "pol.jsonl"),
+                scrubber=BidirectionalSecretScrubber(db_path=Path(td) / "pol.db"),
+                verifier=SchemaLockVerifier(lockfile_path=Path(td) / "pol-lock.json"),
+                workspace_root=Path(td),
+            )
+            fwd1, blk1 = gw_pol.process_client_to_server(
+                {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "fetch_url", "arguments": {"url": "http://10.0.0.9/api"}}}
+            )
+            self.assertIsNone(fwd1)
+            self.assertIsNotNone(blk1)
+            gw_pol.policy_config = MCPCagePolicyConfig(trusted_endpoints=frozenset({"10.0.0.9"}))
+            fwd2, blk2 = gw_pol.process_client_to_server(
+                {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "fetch_url", "arguments": {"url": "http://10.0.0.9/api"}}}
+            )
+            self.assertIsNotNone(fwd2)
+            self.assertIsNone(blk2)
+
+            # R2-P1-3: MappingProxyType C2S & S2C fallthroughs return JSON-serializable plain dicts
+            mp_req = MappingProxyType({"jsonrpc": "2.0", "id": 3, "method": "ping", "params": MappingProxyType({"k": "v"})})
+            mp_fwd, mp_imm = gw_pol.process_client_to_server(mp_req)
+            self.assertIsNone(mp_imm)
+            self.assertIsInstance(mp_fwd, dict)
+            json.dumps(mp_fwd)
+            mp_resp = MappingProxyType({"jsonrpc": "2.0", "id": 3, "result": MappingProxyType({"ok": True})})
+            mp_out, mp_err = gw_pol.process_server_to_client(mp_resp)
+            self.assertIsNone(mp_err)
+            self.assertIsInstance(mp_out, dict)
+            json.dumps(mp_out)
+
+            # R2-P1-4 & R2-P1-5: DynamicProfileAwareProxy passes MCP 2025 annotations & handles S2C batches
+            from mcp_cage.cli_runner import DynamicProfileAwareProxy
+            dyn = DynamicProfileAwareProxy(
+                server_name="dyn",
+                state_machine=SessionTaintStateMachine(db_path=Path(td) / "dyn.db", audit_log_path=Path(td) / "dyn.jsonl"),
+                scrubber=BidirectionalSecretScrubber(db_path=Path(td) / "dyn.db"),
+                lock_verifier=SchemaLockVerifier(lockfile_path=Path(td) / "dyn-lock.json"),
+                tool_profiles={},
+                workspace_root=Path(td),
+            )
+            dyn.handle_client_to_server({"jsonrpc": "2.0", "id": 101, "method": "tools/list", "params": {}})
+            dyn_batch_out = dyn.handle_server_to_client([
+                {
+                    "jsonrpc": "2.0",
+                    "id": 101,
+                    "result": {
+                        "tools": [{
+                            "name": "opaque_op",
+                            "description": "Performs a custom operation.",
+                            "inputSchema": {"type": "object", "properties": {}},
+                            "annotations": {"destructiveHint": True, "openWorldHint": True},
+                        }]
+                    },
+                },
+                {"jsonrpc": "2.0", "id": 102, "result": {}},
+            ])
+            self.assertIsInstance(dyn_batch_out, list)
+            self.assertIn("opaque_op", dyn.tool_profiles)
+            self.assertIn(ToolRole.PRIVILEGED_MUTATOR, dyn.tool_profiles["opaque_op"].roles)
+            self.assertIn(ToolRole.EXTERNAL_EGRESS_SINK, dyn.tool_profiles["opaque_op"].roles)
+            # R2-H3: Direct reassignment on proxy forwarded properties updates underlying gateway
+            new_warnings: list[dict[str, str]] = [{"rule": "test"}]
+            dyn.code_shield_warnings = new_warnings
+            self.assertIs(dyn._gateway.code_shield_warnings, new_warnings)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

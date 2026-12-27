@@ -30,24 +30,25 @@ from typing import Any, Mapping
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from mcp_cage.core import (
-    BidirectionalSecretScrubber,
+from mcp_cage._primitives import (
     Confidentiality,
     DeclassificationAction,
     EnforcementMode,
     Integrity,
-    MCPWireGateway,
-    SchemaLockVerifier,
-    SessionTaintStateMachine,
-    StandardArgGuards,
     ToolRole,
     ToolSecurityProfile,
-    ToxicFlowGraphAnalyzer,
-    WorkspaceMCPConfigAuditor,
+)
+from mcp_cage.auditors.config import WorkspaceMCPConfigAuditor
+from mcp_cage.guards import StandardArgGuards
+from mcp_cage.lattice import (
+    SessionTaintStateMachine,
     filesystem_read_taint_resolver,
     github_issue_taint_resolver,
 )
 from mcp_cage.proxy import MCPJsonRpcProxy
+from mcp_cage.schema import SchemaLockVerifier, ToxicFlowGraphAnalyzer
+from mcp_cage.vault import BidirectionalSecretScrubber
+from mcp_cage.wire import MCPWireGateway
 
 
 def _multi_file_read_guard(workspace_root: Path):
@@ -140,24 +141,57 @@ class DynamicProfileAwareProxy(MCPJsonRpcProxy):
             self.server_name,
             tool_name,
             workspace_root=self.workspace_root,
+            annotations=self._tool_annotations.get(tool_name),
         )
 
-    def handle_server_to_client(self, msg: dict[str, Any]) -> dict[str, Any] | None:
+    def _register_tools_list_profiles(self, item: Any) -> None:
+        if not isinstance(item, Mapping):
+            return
+        res = item.get("result")
+        if not isinstance(res, Mapping):
+            return
+        tools = res.get("tools")
+        if not isinstance(tools, list):
+            return
+        for t in tools:
+            if not isinstance(t, Mapping):
+                continue
+            t_name = str(t.get("name") or "")
+            if t_name and t_name not in self.tool_profiles:
+                ann = t.get("annotations") if isinstance(t.get("annotations"), Mapping) else None
+                self.tool_profiles[t_name] = ToxicFlowGraphAnalyzer.build_default_profile(
+                    self.server_name,
+                    t_name,
+                    str(t.get("description") or ""),
+                    workspace_root=self.workspace_root,
+                    annotations=ann,
+                )
+
+    def handle_server_to_client(self, msg: Any) -> Any:
+        if isinstance(msg, list):
+            tools_list_ids: set[Any] = set()
+            for item in msg:
+                if not isinstance(item, Mapping):
+                    continue
+                req_id = item.get("id")
+                req_meta = self._pending_requests.get(req_id) if req_id is not None else None
+                if req_meta and req_meta.get("method") == "tools/list" and "result" in item:
+                    tools_list_ids.add(req_id)
+            out = super().handle_server_to_client(msg)
+            if tools_list_ids and isinstance(out, list):
+                for out_item in out:
+                    if isinstance(out_item, Mapping) and out_item.get("id") in tools_list_ids:
+                        self._register_tools_list_profiles(out_item)
+            return out
+        if not isinstance(msg, Mapping):
+            return super().handle_server_to_client(msg)
         req_id = msg.get("id")
         req_meta = self._pending_requests.get(req_id) if req_id is not None else None
         is_tools_list = bool(req_meta and req_meta.get("method") == "tools/list" and "result" in msg)
 
         out = super().handle_server_to_client(msg)
-        if is_tools_list and out and "result" in out:
-            for t in out["result"].get("tools", []):
-                t_name = t.get("name", "")
-                if t_name and t_name not in self.tool_profiles:
-                    self.tool_profiles[t_name] = ToxicFlowGraphAnalyzer.build_default_profile(
-                        self.server_name,
-                        t_name,
-                        str(t.get("description") or ""),
-                        workspace_root=self.workspace_root,
-                    )
+        if is_tools_list and out:
+            self._register_tools_list_profiles(out)
         return out
 
 
@@ -438,10 +472,10 @@ def generate_configs(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
-    """Delegates cleanly to the canonical `mcp_cage.core:main` CLI so there is zero flag drift."""
-    from mcp_cage.core import main as core_main
+    """Delegates cleanly to the canonical `mcp_cage.cli:main` CLI so there is zero flag drift."""
+    from mcp_cage.cli import main as cli_main
 
-    return core_main()
+    return cli_main()
 
 
 if __name__ == "__main__":

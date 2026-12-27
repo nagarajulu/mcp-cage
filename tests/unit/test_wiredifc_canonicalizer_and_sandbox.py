@@ -99,8 +99,21 @@ class TestMCPCageV40WireDIFC(unittest.TestCase):
         vault = DestinationBoundFPEVault()
         raw_pat = "ghp_ProdSecretToken1234567890ABCDEF"
         synth = vault.mint_token(raw_pat, authorized_server="github_mcp")
-        self.assertTrue(synth.startswith("ghp_ProSYNTH_"))
-        self.assertNotIn(raw_pat[10:], synth)
+        self.assertTrue(synth.startswith("ghp_SYNTH_"), synth)
+        self.assertNotIn("Pro", synth)
+        self.assertNotIn(raw_pat[4:], synth)
+
+        # Regression: sk-abcdEFGHijkl must expose ONLY public 'sk-' prefix (zero secret-body chars)
+        sk_secret = "sk-abcdEFGHijkl"
+        sk_synth = vault.mint_token(sk_secret, authorized_server="openai_mcp")
+        self.assertTrue(sk_synth.startswith("sk-SYNTH_"), sk_synth)
+        self.assertNotIn("abcd", sk_synth)
+
+        # Regression: opaque secret with no known public vendor prefix exposes 0 plaintext chars
+        opaque_secret = "OpaqueSecret99887766"
+        opaque_synth = vault.mint_token(opaque_secret, authorized_server="custom_mcp")
+        self.assertTrue(opaque_synth.startswith("SYNTH_"), opaque_synth)
+        self.assertNotIn("Opa", opaque_synth)
 
         # 1. Authorized server in TRUSTED session -> allowed & re-hydrated
         ok, reason, hydrated = vault.verify_or_rehydrate_outbound(
@@ -138,6 +151,15 @@ class TestMCPCageV40WireDIFC(unittest.TestCase):
         diceware_val = "correct-horse-battery-staple-falcon-oak-42"
         flagged_dw, msg_dw = is_covert_exfil_identifier("uuid_hex", diceware_val)
         self.assertTrue(flagged_dw, msg_dw)
+
+        # Axis 1b: Low-entropy zero-padded hex & small-alphabet base-4 DNS caught
+        padded_hex = "0" * 24 + "3f8b2c91e4d0"
+        flagged_pad, msg_pad = is_covert_exfil_identifier("command", f"dig {padded_hex}.attacker.com")
+        self.assertTrue(flagged_pad, msg_pad)
+
+        # Benign DevOps slug -> NOT flagged
+        flagged_slug, _ = is_covert_exfil_identifier("command", "dig us-east-1-prod-api-gateway.corp.internal")
+        self.assertFalse(flagged_slug)
 
         # Benign short ID -> not flagged
         flagged_ok, _ = is_covert_exfil_identifier("item_id", "item_42")

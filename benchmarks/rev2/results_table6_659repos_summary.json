@@ -1,0 +1,443 @@
+{
+  "experiment": "Rev2_Table6_659Repos_Longitudinal_Taxonomy",
+  "snapshot_timestamp": "2026-12-25 23:25:23",
+  "generated_at_utc": "2026-12-26T18:30:02.249785+00:00",
+  "embargo_policy": "Strictly anonymized aggregate statistics for all non-published disclosures; only the 15 publicly published GitHub Security Advisories (state == PUBLISHED) are named.",
+  "primary_denominator": "github_ghsas_only",
+  "primary_denominator_note": "Primary Table 10 vulnerability statistics use github_ghsas_only (N=75 formal GitHub GHSAs: 15 PUBLISHED, 3 ACCEPTED (DRAFT), 1 FIX MERGED (Defense-in-Depth), 56 TRIAGE; 74 CVSS-scored with mean=7.45, median=7.7). Two early-wave open public Security Fix PRs (77 active disclosures total) are documented in anonymized aggregate in non_ghsa_submissions_footnote.",
+  "longitudinal_corpus": {
+    "total_audited_repositories": 659,
+    "total_audit_waves": 51,
+    "repos_with_recorded_stars": 629,
+    "recorded_star_sum_audited_corpus": 5247569,
+    "median_stars_recorded": 980,
+    "max_stars_recorded": 266455,
+    "repositories_clean_or_below_tier1_threshold": 582
+  },
+  "github_ghsas_only": {
+    "is_primary_denominator": true,
+    "total_ghsas_submitted": 75,
+    "total_stars_sum": 344824,
+    "by_status": {
+      "PUBLISHED": 15,
+      "TRIAGE": 56,
+      "FIX MERGED (Defense-in-Depth)": 1,
+      "ACCEPTED (DRAFT)": 3
+    },
+    "confirmed_outcomes_total": 19,
+    "confirmed_outcomes_breakdown": {
+      "published": 15,
+      "accepted_draft": 3,
+      "fix_merged_defense_in_depth": 1
+    },
+    "triage_pending": 56,
+    "by_severity": {
+      "CRITICAL": 14,
+      "HIGH": 34,
+      "MEDIUM": 24,
+      "LOW": 3
+    },
+    "cvss_summary": {
+      "scored_count": 74,
+      "unscored_count": 1,
+      "min": 3.0,
+      "max": 10.0,
+      "mean": 7.45,
+      "median": 7.7
+    },
+    "by_primary_cwe_family": {
+      "SSRF / DNS Rebinding / OAuth Discovery (CWE-918, CWE-367)": 27,
+      "Path & REST URL Traversal / Confinement (CWE-22, CWE-73, CWE-59)": 17,
+      "AuthN / AuthZ / RBAC / IDOR / Guardrail Parity (CWE-862, CWE-863, CWE-639, CWE-306)": 13,
+      "Transport Origin / Host / CSWSH / CORS (CWE-346, CWE-1385, CWE-942)": 10,
+      "SQL / Cypher / Query Injection (CWE-89, CWE-943)": 3,
+      "Stored XSS / Unsandboxed Active Content (CWE-79)": 3,
+      "Command / Arg Injection / Sandbox Escape / Deser (CWE-78, CWE-88, CWE-94, CWE-502)": 1,
+      "Resource Exhaustion / Uncontrolled Allocation (CWE-400, CWE-789)": 1
+    },
+    "by_multilabel_cwe_family": {
+      "SSRF / DNS Rebinding / OAuth & Off-Origin Exfil (CWE-918/367/522)": 28,
+      "AuthN / AuthZ / RBAC / IDOR / Guardrail Parity (CWE-862/863/639/285/306/287)": 28,
+      "Path / REST URL Traversal & File Confinement (CWE-22/73/59)": 21,
+      "Sensitive Data / Secret Exposure (CWE-200/209)": 12,
+      "Transport / DNS Rebinding / CSWSH / CORS (CWE-346/1385/942/350)": 11,
+      "Command / Arg Injection / Sandbox Escape / Deser (CWE-78/88/94/502)": 8,
+      "SQL / Cypher / Query Injection (CWE-89/943)": 4,
+      "Stored XSS / Active Content Serving (CWE-79)": 3,
+      "Resource Exhaustion / Uncontrolled Allocation (CWE-400/789)": 1
+    },
+    "top_individual_cwes": {
+      "CWE-918": 27,
+      "CWE-22": 21,
+      "CWE-863": 17,
+      "CWE-200": 12,
+      "CWE-346": 9,
+      "CWE-522": 6,
+      "CWE-639": 6,
+      "CWE-1385": 5,
+      "CWE-862": 4,
+      "CWE-89": 4,
+      "CWE-306": 4,
+      "CWE-20": 3,
+      "CWE-285": 3,
+      "CWE-78": 3,
+      "CWE-94": 3,
+      "CWE-88": 3,
+      "CWE-73": 3,
+      "CWE-284": 3,
+      "CWE-79": 3,
+      "CWE-942": 2
+    },
+    "by_sector_prefix": {
+      "S8": 14,
+      "S6/S8": 14,
+      "S6": 10,
+      "S4": 8,
+      "S5": 8,
+      "S3": 5,
+      "S7": 5,
+      "S5/S8": 5,
+      "S2": 3,
+      "S1": 1,
+      "S1/S4": 1,
+      "S5/S6": 1
+    }
+  },
+  "non_ghsa_submissions_footnote": {
+    "total_non_ghsa_submissions": 2,
+    "total_active_disclosures_including_footnote": 77,
+    "open_public_security_fix_prs": 2,
+    "by_channel": {
+      "Security Fix PR": 2
+    },
+    "by_status": {
+      "OPEN": 2
+    },
+    "by_severity": {
+      "HIGH": 2
+    },
+    "cvss_summary": {
+      "scored_count": 2,
+      "unscored_count": 0,
+      "min": 8.6,
+      "max": 8.8,
+      "mean": 8.7,
+      "median": 8.7
+    },
+    "by_primary_cwe_family": {
+      "SQL / Cypher / Query Injection (CWE-89, CWE-943)": 1,
+      "SSRF / DNS Rebinding / OAuth Discovery (CWE-918, CWE-367)": 1
+    },
+    "footnote_text": "Table 10 uses the 75 formal GitHub Security Advisories (github_ghsas_only) as its primary denominator. The remaining 2 early-wave open public Security Fix PRs (77 active disclosures total) are reported here strictly in anonymized aggregate."
+  },
+  "tracked_disclosures_all": {
+    "total_submissions": 77,
+    "total_stars_sum": 381505,
+    "by_channel": {
+      "GitHub GHSA": 75,
+      "Security Fix PR": 2
+    },
+    "by_status": {
+      "PUBLISHED": 15,
+      "TRIAGE": 56,
+      "FIX MERGED (Defense-in-Depth)": 1,
+      "ACCEPTED (DRAFT)": 3,
+      "OPEN": 2
+    },
+    "by_severity": {
+      "CRITICAL": 14,
+      "HIGH": 36,
+      "MEDIUM": 24,
+      "LOW": 3
+    },
+    "cvss_summary": {
+      "scored_count": 76,
+      "unscored_count": 1,
+      "min": 3.0,
+      "max": 10.0,
+      "mean": 7.48,
+      "median": 7.7
+    },
+    "by_primary_cwe_family": {
+      "SSRF / DNS Rebinding / OAuth Discovery (CWE-918, CWE-367)": 28,
+      "Path & REST URL Traversal / Confinement (CWE-22, CWE-73, CWE-59)": 17,
+      "AuthN / AuthZ / RBAC / IDOR / Guardrail Parity (CWE-862, CWE-863, CWE-639, CWE-306)": 13,
+      "Transport Origin / Host / CSWSH / CORS (CWE-346, CWE-1385, CWE-942)": 10,
+      "SQL / Cypher / Query Injection (CWE-89, CWE-943)": 4,
+      "Stored XSS / Unsandboxed Active Content (CWE-79)": 3,
+      "Command / Arg Injection / Sandbox Escape / Deser (CWE-78, CWE-88, CWE-94, CWE-502)": 1,
+      "Resource Exhaustion / Uncontrolled Allocation (CWE-400, CWE-789)": 1
+    },
+    "by_multilabel_cwe_family": {
+      "SSRF / DNS Rebinding / OAuth & Off-Origin Exfil (CWE-918/367/522)": 29,
+      "AuthN / AuthZ / RBAC / IDOR / Guardrail Parity (CWE-862/863/639/285/306/287)": 28,
+      "Path / REST URL Traversal & File Confinement (CWE-22/73/59)": 21,
+      "Sensitive Data / Secret Exposure (CWE-200/209)": 12,
+      "Transport / DNS Rebinding / CSWSH / CORS (CWE-346/1385/942/350)": 11,
+      "Command / Arg Injection / Sandbox Escape / Deser (CWE-78/88/94/502)": 9,
+      "SQL / Cypher / Query Injection (CWE-89/943)": 5,
+      "Stored XSS / Active Content Serving (CWE-79)": 3,
+      "Resource Exhaustion / Uncontrolled Allocation (CWE-400/789)": 1
+    },
+    "top_individual_cwes": {
+      "CWE-918": 28,
+      "CWE-22": 21,
+      "CWE-863": 17,
+      "CWE-200": 12,
+      "CWE-346": 9,
+      "CWE-522": 6,
+      "CWE-639": 6,
+      "CWE-89": 5,
+      "CWE-1385": 5,
+      "CWE-862": 4,
+      "CWE-94": 4,
+      "CWE-306": 4,
+      "CWE-20": 3,
+      "CWE-285": 3,
+      "CWE-78": 3,
+      "CWE-88": 3,
+      "CWE-73": 3,
+      "CWE-284": 3,
+      "CWE-79": 3,
+      "CWE-942": 2
+    },
+    "by_sector_prefix": {
+      "S8": 15,
+      "S6/S8": 14,
+      "S6": 10,
+      "S5": 9,
+      "S4": 8,
+      "S3": 5,
+      "S7": 5,
+      "S5/S8": 5,
+      "S2": 3,
+      "S1": 1,
+      "S1/S4": 1,
+      "S5/S6": 1
+    }
+  },
+  "published_ghsas_public_subset": {
+    "count": 15,
+    "total_stars_sum": 12651,
+    "by_severity": {
+      "CRITICAL": 1,
+      "HIGH": 5,
+      "MEDIUM": 7,
+      "LOW": 2
+    },
+    "cvss_summary": {
+      "scored_count": 14,
+      "unscored_count": 1,
+      "min": 3.0,
+      "max": 9.6,
+      "mean": 6.46,
+      "median": 6.5
+    },
+    "by_primary_cwe_family": {
+      "Path & REST URL Traversal / Confinement (CWE-22, CWE-73, CWE-59)": 6,
+      "SSRF / DNS Rebinding / OAuth Discovery (CWE-918, CWE-367)": 5,
+      "AuthN / AuthZ / RBAC / IDOR / Guardrail Parity (CWE-862, CWE-863, CWE-639, CWE-306)": 2,
+      "Stored XSS / Unsandboxed Active Content (CWE-79)": 1,
+      "Transport Origin / Host / CSWSH / CORS (CWE-346, CWE-1385, CWE-942)": 1
+    },
+    "by_multilabel_cwe_family": {
+      "Path / REST URL Traversal & File Confinement (CWE-22/73/59)": 6,
+      "SSRF / DNS Rebinding / OAuth & Off-Origin Exfil (CWE-918/367/522)": 5,
+      "AuthN / AuthZ / RBAC / IDOR / Guardrail Parity (CWE-862/863/639/285/306/287)": 4,
+      "Sensitive Data / Secret Exposure (CWE-200/209)": 4,
+      "Command / Arg Injection / Sandbox Escape / Deser (CWE-78/88/94/502)": 3,
+      "Transport / DNS Rebinding / CSWSH / CORS (CWE-346/1385/942/350)": 2,
+      "Stored XSS / Active Content Serving (CWE-79)": 1
+    },
+    "advisories": [
+      {
+        "ghsa_id": "GHSA-rvjm-7hvp-f868",
+        "repo": "datalayer/jupyter-mcp-server",
+        "stars": 1326,
+        "severity": "CRITICAL",
+        "cvss": 9.6,
+        "cwe_ids": [
+          "CWE-862",
+          "CWE-918",
+          "CWE-942"
+        ],
+        "state": "PUBLISHED"
+      },
+      {
+        "ghsa_id": "GHSA-fpff-ph4c-32c8",
+        "repo": "zcaceres/fetch-mcp",
+        "stars": 837,
+        "severity": "HIGH",
+        "cvss": 7.5,
+        "cwe_ids": [
+          "CWE-367",
+          "CWE-918"
+        ],
+        "state": "PUBLISHED"
+      },
+      {
+        "ghsa_id": "GHSA-45fv-p57j-w2qf",
+        "repo": "pamosima/network-mcp-docker-suite",
+        "stars": 59,
+        "severity": "HIGH",
+        "cvss": 7.1,
+        "cwe_ids": [
+          "CWE-20",
+          "CWE-22",
+          "CWE-285"
+        ],
+        "state": "PUBLISHED"
+      },
+      {
+        "ghsa_id": "GHSA-45jx-7m7g-3wx9",
+        "repo": "icoretech/warden-mcp",
+        "stars": 29,
+        "severity": "MEDIUM",
+        "cvss": 6.5,
+        "cwe_ids": [
+          "CWE-200",
+          "CWE-863"
+        ],
+        "state": "PUBLISHED"
+      },
+      {
+        "ghsa_id": "GHSA-98j6-f84w-wq7v",
+        "repo": "buildswithpaul/Frappe_Assistant_Core",
+        "stars": 337,
+        "severity": "MEDIUM",
+        "cvss": 4.3,
+        "cwe_ids": [
+          "CWE-200",
+          "CWE-639",
+          "CWE-863"
+        ],
+        "state": "PUBLISHED"
+      },
+      {
+        "ghsa_id": "GHSA-m7rc-5c8j-747x",
+        "repo": "patrickchugh/terravision",
+        "stars": 1693,
+        "severity": "LOW",
+        "cvss": null,
+        "cwe_ids": [
+          "CWE-22",
+          "CWE-78",
+          "CWE-88",
+          "CWE-200"
+        ],
+        "state": "PUBLISHED"
+      },
+      {
+        "ghsa_id": "GHSA-29pg-v242-fjjq",
+        "repo": "INFOKOM-KI/Wazuh-MCP-Server",
+        "stars": 106,
+        "severity": "MEDIUM",
+        "cvss": 6.5,
+        "cwe_ids": [
+          "CWE-22",
+          "CWE-73",
+          "CWE-200"
+        ],
+        "state": "PUBLISHED"
+      },
+      {
+        "ghsa_id": "GHSA-6rqg-r9wj-92j9",
+        "repo": "OpenOSINT/OpenOSINT",
+        "stars": 42,
+        "severity": "MEDIUM",
+        "cvss": 4.8,
+        "cwe_ids": [
+          "CWE-22",
+          "CWE-73",
+          "CWE-88"
+        ],
+        "state": "PUBLISHED"
+      },
+      {
+        "ghsa_id": "GHSA-r998-943j-x5rg",
+        "repo": "oaslananka/kicad-mcp-pro",
+        "stars": 230,
+        "severity": "MEDIUM",
+        "cvss": 5.2,
+        "cwe_ids": [
+          "CWE-22"
+        ],
+        "state": "PUBLISHED"
+      },
+      {
+        "ghsa_id": "GHSA-chxw-mx4j-gf5m",
+        "repo": "customermates/customermates",
+        "stars": 220,
+        "severity": "MEDIUM",
+        "cvss": 5.4,
+        "cwe_ids": [
+          "CWE-79"
+        ],
+        "state": "PUBLISHED"
+      },
+      {
+        "ghsa_id": "GHSA-x3cv-wcmc-vxf2",
+        "repo": "markrai/scrumboy",
+        "stars": 453,
+        "severity": "LOW",
+        "cvss": 3.0,
+        "cwe_ids": [
+          "CWE-918"
+        ],
+        "state": "PUBLISHED"
+      },
+      {
+        "ghsa_id": "GHSA-qcqc-f354-xx2c",
+        "repo": "cisco-open/network-sketcher",
+        "stars": 421,
+        "severity": "HIGH",
+        "cvss": 7.4,
+        "cwe_ids": [
+          "CWE-22",
+          "CWE-88"
+        ],
+        "state": "PUBLISHED"
+      },
+      {
+        "ghsa_id": "GHSA-c583-5mg8-qmwc",
+        "repo": "lgazo/drawio-mcp-server",
+        "stars": 1502,
+        "severity": "HIGH",
+        "cvss": 8.3,
+        "cwe_ids": [
+          "CWE-346",
+          "CWE-1385"
+        ],
+        "state": "PUBLISHED"
+      },
+      {
+        "ghsa_id": "GHSA-m6gx-9rvr-xgjg",
+        "repo": "buggregator/server",
+        "stars": 1085,
+        "severity": "MEDIUM",
+        "cvss": 6.4,
+        "cwe_ids": [
+          "CWE-918"
+        ],
+        "state": "PUBLISHED"
+      },
+      {
+        "ghsa_id": "GHSA-8qqg-v359-7gf6",
+        "repo": "ascending-llc/jarvis-registry",
+        "stars": 4311,
+        "severity": "HIGH",
+        "cvss": 8.5,
+        "cwe_ids": [
+          "CWE-918"
+        ],
+        "state": "PUBLISHED"
+      }
+    ]
+  },
+  "embargo_self_check": {
+    "passed": true,
+    "published_named_count": 15,
+    "non_published_anonymized_count": 63,
+    "leaks_detected": 0
+  }
+}

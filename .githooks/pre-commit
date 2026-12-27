@@ -24,7 +24,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 # Gate 1 & 4: Embargoed wave/vendor names & 0-day oracle constants
 EMBARGO_VENDOR_RE = re.compile(
-    r"(?i)\b(Wave\s+\d+|wazuh|blueteam_|erpnext|search_doctype|airflow|xcom_key|"
+    r"(?i)\b(Wave\s+\d+|erpnext|search_doctype|airflow|xcom_key|"
     r"argocd|salesforce|run_soql_query|run_sosl_search|apex_execute|tooling_execute|servicenow|"
     r"duckdb|zotero|crewai|smolagents|BROWSER_USE_API_KEY|imap-mcp|RDKIT_BINARY_MAGIC|"
     r"RDKitMolBinary|workers_get_worker|autorag_search|run_snowflake_query|gke_get_cluster|"

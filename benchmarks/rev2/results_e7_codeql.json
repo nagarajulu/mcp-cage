@@ -1,0 +1,829 @@
+{
+  "suite": "E7_CodeQL_SecurityExtended_Addon",
+  "timestamp_utc": "2026-12-25T19:01:38.088323+00:00",
+  "codeql_version": "CodeQL command-line toolchain release 2.27.7.",
+  "query_suites": {
+    "python": "codeql/python-queries:codeql-suites/python-security-extended.qls",
+    "javascript-typescript": "codeql/javascript-queries:codeql-suites/javascript-security-extended.qls",
+    "go": "codeql/go-queries:codeql-suites/go-security-extended.qls"
+  },
+  "matched_exclusions_applied": {
+    "skip_dirs": [
+      ".git",
+      "node_modules",
+      ".venv",
+      "venv",
+      "__pycache__",
+      "tests",
+      "test",
+      "__tests__",
+      "scripts",
+      "dist",
+      "build",
+      "vendor",
+      "target"
+    ],
+    "skip_file_globs": [
+      "*.test.ts",
+      "*.spec.ts",
+      "*.pact.test.ts",
+      "*.test.js",
+      "*.spec.js",
+      "*_test.py",
+      "*_test.go",
+      "*Test.kt",
+      "*Test.java",
+      "*.min.js",
+      "*.bundle.js",
+      "*.chunk.js",
+      "*.min.ts",
+      "test_*"
+    ],
+    "max_target_bytes": 512000
+  },
+  "summary": {
+    "applicable_repos": 15,
+    "analyzed_ok_repos": 15,
+    "strict_same_cwe_tp_count": 1,
+    "strict_same_cwe_recall_pct": 6.67,
+    "strict_same_cwe_95_ci_pct": [
+      0.17,
+      31.95
+    ],
+    "related_sink_cwe_tp_count": 1,
+    "related_sink_cwe_recall_pct": 6.67,
+    "related_sink_cwe_95_ci_pct": [
+      0.17,
+      31.95
+    ],
+    "coarse_file_cwe_hit_count": 2,
+    "total_alerts": 573,
+    "high_or_error_alerts": 563,
+    "median_alerts_per_repo": 6,
+    "total_elapsed_sec": 817.27
+  },
+  "per_repo": [
+    {
+      "index": 1,
+      "repo": "datalayer/jupyter-mcp-server",
+      "ghsa_id": "GHSA-rvjm-7hvp-f868",
+      "language": "python",
+      "severity": "CRITICAL",
+      "cvss": 9.6,
+      "ghsa_cwes": [
+        "CWE-862",
+        "CWE-918",
+        "CWE-942"
+      ],
+      "codeql": {
+        "applicable": true,
+        "language": "python",
+        "suite": "codeql/python-queries:codeql-suites/python-security-extended.qls",
+        "build_mode": "extractor",
+        "staged_files": 291,
+        "elapsed_sec": 24.165,
+        "db_create_ok": true,
+        "analyze_ok": true,
+        "total_findings": 14,
+        "high_or_error_findings": 14,
+        "strict_same_cwe_tp": false,
+        "related_sink_cwe_tp": false,
+        "coarse_file_cwe_hit": false,
+        "strict_hits": [],
+        "related_hits": [],
+        "coarse_hits": [],
+        "top_rule_ids": [
+          [
+            "py/log-injection",
+            9
+          ],
+          [
+            "py/stack-trace-exposure",
+            3
+          ],
+          [
+            "py/reflective-xss",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "repo": "zcaceres/fetch-mcp",
+      "ghsa_id": "GHSA-fpff-ph4c-32c8",
+      "language": "typescript",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "ghsa_cwes": [
+        "CWE-367",
+        "CWE-918"
+      ],
+      "codeql": {
+        "applicable": true,
+        "language": "javascript-typescript",
+        "suite": "codeql/javascript-queries:codeql-suites/javascript-security-extended.qls",
+        "build_mode": "extractor",
+        "staged_files": 11,
+        "elapsed_sec": 29.526,
+        "db_create_ok": true,
+        "analyze_ok": true,
+        "total_findings": 3,
+        "high_or_error_findings": 3,
+        "strict_same_cwe_tp": false,
+        "related_sink_cwe_tp": false,
+        "coarse_file_cwe_hit": false,
+        "strict_hits": [],
+        "related_hits": [],
+        "coarse_hits": [],
+        "top_rule_ids": [
+          [
+            "js/incomplete-multi-character-sanitization",
+            2
+          ],
+          [
+            "js/double-escaping",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "repo": "pamosima/network-mcp-docker-suite",
+      "ghsa_id": "GHSA-45fv-p57j-w2qf",
+      "language": "python",
+      "severity": "HIGH",
+      "cvss": 7.1,
+      "ghsa_cwes": [
+        "CWE-20",
+        "CWE-22",
+        "CWE-285"
+      ],
+      "codeql": {
+        "applicable": true,
+        "language": "python",
+        "suite": "codeql/python-queries:codeql-suites/python-security-extended.qls",
+        "build_mode": "extractor",
+        "staged_files": 71,
+        "elapsed_sec": 19.845,
+        "db_create_ok": true,
+        "analyze_ok": true,
+        "total_findings": 0,
+        "high_or_error_findings": 0,
+        "strict_same_cwe_tp": false,
+        "related_sink_cwe_tp": false,
+        "coarse_file_cwe_hit": false,
+        "strict_hits": [],
+        "related_hits": [],
+        "coarse_hits": [],
+        "top_rule_ids": []
+      }
+    },
+    {
+      "index": 4,
+      "repo": "icoretech/warden-mcp",
+      "ghsa_id": "GHSA-45jx-7m7g-3wx9",
+      "language": "typescript",
+      "severity": "MEDIUM",
+      "cvss": 6.5,
+      "ghsa_cwes": [
+        "CWE-200",
+        "CWE-863"
+      ],
+      "codeql": {
+        "applicable": true,
+        "language": "javascript-typescript",
+        "suite": "codeql/javascript-queries:codeql-suites/javascript-security-extended.qls",
+        "build_mode": "extractor",
+        "staged_files": 77,
+        "elapsed_sec": 33.172,
+        "db_create_ok": true,
+        "analyze_ok": true,
+        "total_findings": 3,
+        "high_or_error_findings": 3,
+        "strict_same_cwe_tp": false,
+        "related_sink_cwe_tp": false,
+        "coarse_file_cwe_hit": false,
+        "strict_hits": [],
+        "related_hits": [],
+        "coarse_hits": [],
+        "top_rule_ids": [
+          [
+            "js/clear-text-logging",
+            1
+          ],
+          [
+            "js/insufficient-password-hash",
+            1
+          ],
+          [
+            "js/log-injection",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "index": 5,
+      "repo": "buildswithpaul/Frappe_Assistant_Core",
+      "ghsa_id": "GHSA-98j6-f84w-wq7v",
+      "language": "python",
+      "severity": "MEDIUM",
+      "cvss": 4.3,
+      "ghsa_cwes": [
+        "CWE-200",
+        "CWE-639",
+        "CWE-863"
+      ],
+      "codeql": {
+        "applicable": true,
+        "language": "python",
+        "suite": "codeql/python-queries:codeql-suites/python-security-extended.qls",
+        "build_mode": "extractor",
+        "staged_files": 1233,
+        "elapsed_sec": 34.69,
+        "db_create_ok": true,
+        "analyze_ok": true,
+        "total_findings": 0,
+        "high_or_error_findings": 0,
+        "strict_same_cwe_tp": false,
+        "related_sink_cwe_tp": false,
+        "coarse_file_cwe_hit": false,
+        "strict_hits": [],
+        "related_hits": [],
+        "coarse_hits": [],
+        "top_rule_ids": []
+      }
+    },
+    {
+      "index": 6,
+      "repo": "patrickchugh/terravision",
+      "ghsa_id": "GHSA-m7rc-5c8j-747x",
+      "language": "python",
+      "severity": "LOW",
+      "cvss": null,
+      "ghsa_cwes": [
+        "CWE-22",
+        "CWE-78",
+        "CWE-88",
+        "CWE-200"
+      ],
+      "codeql": {
+        "applicable": true,
+        "language": "python",
+        "suite": "codeql/python-queries:codeql-suites/python-security-extended.qls",
+        "build_mode": "extractor",
+        "staged_files": 2317,
+        "elapsed_sec": 30.629,
+        "db_create_ok": true,
+        "analyze_ok": true,
+        "total_findings": 0,
+        "high_or_error_findings": 0,
+        "strict_same_cwe_tp": false,
+        "related_sink_cwe_tp": false,
+        "coarse_file_cwe_hit": false,
+        "strict_hits": [],
+        "related_hits": [],
+        "coarse_hits": [],
+        "top_rule_ids": []
+      }
+    },
+    {
+      "index": 7,
+      "repo": "INFOKOM-KI/Wazuh-MCP-Server",
+      "ghsa_id": "GHSA-29pg-v242-fjjq",
+      "language": "python",
+      "severity": "MEDIUM",
+      "cvss": 6.5,
+      "ghsa_cwes": [
+        "CWE-22",
+        "CWE-73",
+        "CWE-200"
+      ],
+      "codeql": {
+        "applicable": true,
+        "language": "python",
+        "suite": "codeql/python-queries:codeql-suites/python-security-extended.qls",
+        "build_mode": "extractor",
+        "staged_files": 172,
+        "elapsed_sec": 34.611,
+        "db_create_ok": true,
+        "analyze_ok": true,
+        "total_findings": 6,
+        "high_or_error_findings": 6,
+        "strict_same_cwe_tp": false,
+        "related_sink_cwe_tp": false,
+        "coarse_file_cwe_hit": false,
+        "strict_hits": [],
+        "related_hits": [],
+        "coarse_hits": [],
+        "top_rule_ids": [
+          [
+            "py/clear-text-logging-sensitive-data",
+            5
+          ],
+          [
+            "py/weak-sensitive-data-hashing",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "index": 8,
+      "repo": "OpenOSINT/OpenOSINT",
+      "ghsa_id": "GHSA-6rqg-r9wj-92j9",
+      "language": "python",
+      "severity": "MEDIUM",
+      "cvss": 4.8,
+      "ghsa_cwes": [
+        "CWE-22",
+        "CWE-73",
+        "CWE-88"
+      ],
+      "codeql": {
+        "applicable": true,
+        "language": "python",
+        "suite": "codeql/python-queries:codeql-suites/python-security-extended.qls",
+        "build_mode": "extractor",
+        "staged_files": 427,
+        "elapsed_sec": 27.208,
+        "db_create_ok": true,
+        "analyze_ok": true,
+        "total_findings": 17,
+        "high_or_error_findings": 17,
+        "strict_same_cwe_tp": false,
+        "related_sink_cwe_tp": false,
+        "coarse_file_cwe_hit": false,
+        "strict_hits": [],
+        "related_hits": [],
+        "coarse_hits": [],
+        "top_rule_ids": [
+          [
+            "py/log-injection",
+            7
+          ],
+          [
+            "py/stack-trace-exposure",
+            3
+          ],
+          [
+            "py/partial-ssrf",
+            3
+          ],
+          [
+            "py/incomplete-url-substring-sanitization",
+            1
+          ],
+          [
+            "py/clear-text-logging-sensitive-data",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9,
+      "repo": "oaslananka/kicad-mcp-pro",
+      "ghsa_id": "GHSA-r998-943j-x5rg",
+      "language": "python",
+      "severity": "MEDIUM",
+      "cvss": 5.2,
+      "ghsa_cwes": [
+        "CWE-22"
+      ],
+      "codeql": {
+        "applicable": true,
+        "language": "python",
+        "suite": "codeql/python-queries:codeql-suites/python-security-extended.qls",
+        "build_mode": "extractor",
+        "staged_files": 1492,
+        "elapsed_sec": 62.144,
+        "db_create_ok": true,
+        "analyze_ok": true,
+        "total_findings": 0,
+        "high_or_error_findings": 0,
+        "strict_same_cwe_tp": false,
+        "related_sink_cwe_tp": false,
+        "coarse_file_cwe_hit": false,
+        "strict_hits": [],
+        "related_hits": [],
+        "coarse_hits": [],
+        "top_rule_ids": []
+      }
+    },
+    {
+      "index": 10,
+      "repo": "customermates/customermates",
+      "ghsa_id": "GHSA-chxw-mx4j-gf5m",
+      "language": "typescript",
+      "severity": "MEDIUM",
+      "cvss": 5.4,
+      "ghsa_cwes": [
+        "CWE-79"
+      ],
+      "codeql": {
+        "applicable": true,
+        "language": "javascript-typescript",
+        "suite": "codeql/javascript-queries:codeql-suites/javascript-security-extended.qls",
+        "build_mode": "extractor",
+        "staged_files": 7466,
+        "elapsed_sec": 262.247,
+        "db_create_ok": true,
+        "analyze_ok": true,
+        "total_findings": 22,
+        "high_or_error_findings": 19,
+        "strict_same_cwe_tp": false,
+        "related_sink_cwe_tp": false,
+        "coarse_file_cwe_hit": false,
+        "strict_hits": [],
+        "related_hits": [],
+        "coarse_hits": [],
+        "top_rule_ids": [
+          [
+            "js/user-controlled-bypass",
+            9
+          ],
+          [
+            "js/remote-property-injection",
+            9
+          ],
+          [
+            "js/indirect-command-line-injection",
+            2
+          ],
+          [
+            "js/incomplete-sanitization",
+            1
+          ],
+          [
+            "js/file-access-to-http",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "index": 11,
+      "repo": "markrai/scrumboy",
+      "ghsa_id": "GHSA-x3cv-wcmc-vxf2",
+      "language": "go",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "ghsa_cwes": [
+        "CWE-918"
+      ],
+      "codeql": {
+        "applicable": true,
+        "language": "go",
+        "suite": "codeql/go-queries:codeql-suites/go-security-extended.qls",
+        "build_mode": "autobuild",
+        "staged_files": 989,
+        "elapsed_sec": 61.608,
+        "db_create_ok": true,
+        "analyze_ok": true,
+        "total_findings": 32,
+        "high_or_error_findings": 26,
+        "strict_same_cwe_tp": false,
+        "related_sink_cwe_tp": false,
+        "coarse_file_cwe_hit": false,
+        "strict_hits": [],
+        "related_hits": [],
+        "coarse_hits": [],
+        "top_rule_ids": [
+          [
+            "go/log-injection",
+            24
+          ],
+          [
+            "go/cookie-secure-not-set",
+            4
+          ],
+          [
+            "go/unvalidated-url-redirection",
+            2
+          ],
+          [
+            "go/weak-sensitive-data-hashing",
+            1
+          ],
+          [
+            "go/allocation-size-overflow",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "index": 12,
+      "repo": "cisco-open/network-sketcher",
+      "ghsa_id": "GHSA-qcqc-f354-xx2c",
+      "language": "python",
+      "severity": "HIGH",
+      "cvss": 7.4,
+      "ghsa_cwes": [
+        "CWE-22",
+        "CWE-88"
+      ],
+      "codeql": {
+        "applicable": true,
+        "language": "python",
+        "suite": "codeql/python-queries:codeql-suites/python-security-extended.qls",
+        "build_mode": "extractor",
+        "staged_files": 106,
+        "elapsed_sec": 58.385,
+        "db_create_ok": true,
+        "analyze_ok": true,
+        "total_findings": 139,
+        "high_or_error_findings": 139,
+        "strict_same_cwe_tp": false,
+        "related_sink_cwe_tp": false,
+        "coarse_file_cwe_hit": true,
+        "strict_hits": [],
+        "related_hits": [],
+        "coarse_hits": [
+          {
+            "rule_id": "py/path-injection",
+            "rel_path": "network-sketcher_online/ns_web_start.py",
+            "line": 532,
+            "end_line": 532,
+            "cwes": [
+              "CWE-22",
+              "CWE-23",
+              "CWE-36",
+              "CWE-73",
+              "CWE-99"
+            ],
+            "severity": "ERROR",
+            "security_severity": 7.5,
+            "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).\nThis path depends on a [user-provided value](3).\nThis path depends on a [user-provided value](4).\nThis path depends on a [user-provided value]"
+          },
+          {
+            "rule_id": "py/path-injection",
+            "rel_path": "network-sketcher_online/ns_web_start.py",
+            "line": 540,
+            "end_line": 540,
+            "cwes": [
+              "CWE-22",
+              "CWE-23",
+              "CWE-36",
+              "CWE-73",
+              "CWE-99"
+            ],
+            "severity": "ERROR",
+            "security_severity": 7.5,
+            "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).\nThis path depends on a [user-provided value](3).\nThis path depends on a [user-provided value](4).\nThis path depends on a [user-provided value]"
+          },
+          {
+            "rule_id": "py/path-injection",
+            "rel_path": "network-sketcher_online/ns_web_start.py",
+            "line": 541,
+            "end_line": 541,
+            "cwes": [
+              "CWE-22",
+              "CWE-23",
+              "CWE-36",
+              "CWE-73",
+              "CWE-99"
+            ],
+            "severity": "ERROR",
+            "security_severity": 7.5,
+            "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).\nThis path depends on a [user-provided value](3).\nThis path depends on a [user-provided value](4).\nThis path depends on a [user-provided value]"
+          },
+          {
+            "rule_id": "py/path-injection",
+            "rel_path": "network-sketcher_online/ns_web_start.py",
+            "line": 543,
+            "end_line": 543,
+            "cwes": [
+              "CWE-22",
+              "CWE-23",
+              "CWE-36",
+              "CWE-73",
+              "CWE-99"
+            ],
+            "severity": "ERROR",
+            "security_severity": 7.5,
+            "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).\nThis path depends on a [user-provided value](3).\nThis path depends on a [user-provided value](4).\nThis path depends on a [user-provided value]"
+          },
+          {
+            "rule_id": "py/path-injection",
+            "rel_path": "network-sketcher_online/ns_web_start.py",
+            "line": 550,
+            "end_line": 550,
+            "cwes": [
+              "CWE-22",
+              "CWE-23",
+              "CWE-36",
+              "CWE-73",
+              "CWE-99"
+            ],
+            "severity": "ERROR",
+            "security_severity": 7.5,
+            "message": "This path depends on a [user-provided value](1)."
+          }
+        ],
+        "top_rule_ids": [
+          [
+            "py/path-injection",
+            103
+          ],
+          [
+            "py/log-injection",
+            19
+          ],
+          [
+            "py/stack-trace-exposure",
+            11
+          ],
+          [
+            "py/reflective-xss",
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "index": 13,
+      "repo": "lgazo/drawio-mcp-server",
+      "ghsa_id": "GHSA-c583-5mg8-qmwc",
+      "language": "typescript",
+      "severity": "HIGH",
+      "cvss": 8.3,
+      "ghsa_cwes": [
+        "CWE-346",
+        "CWE-1385"
+      ],
+      "codeql": {
+        "applicable": true,
+        "language": "javascript-typescript",
+        "suite": "codeql/javascript-queries:codeql-suites/javascript-security-extended.qls",
+        "build_mode": "extractor",
+        "staged_files": 271,
+        "elapsed_sec": 36.101,
+        "db_create_ok": true,
+        "analyze_ok": true,
+        "total_findings": 6,
+        "high_or_error_findings": 5,
+        "strict_same_cwe_tp": false,
+        "related_sink_cwe_tp": false,
+        "coarse_file_cwe_hit": false,
+        "strict_hits": [],
+        "related_hits": [],
+        "coarse_hits": [],
+        "top_rule_ids": [
+          [
+            "js/log-injection",
+            4
+          ],
+          [
+            "js/missing-origin-check",
+            1
+          ],
+          [
+            "js/file-system-race",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "index": 14,
+      "repo": "buggregator/server",
+      "ghsa_id": "GHSA-m6gx-9rvr-xgjg",
+      "language": "go",
+      "severity": "MEDIUM",
+      "cvss": 6.4,
+      "ghsa_cwes": [
+        "CWE-918"
+      ],
+      "codeql": {
+        "applicable": true,
+        "language": "go",
+        "suite": "codeql/go-queries:codeql-suites/go-security-extended.qls",
+        "build_mode": "autobuild",
+        "staged_files": 347,
+        "elapsed_sec": 58.159,
+        "db_create_ok": true,
+        "analyze_ok": true,
+        "total_findings": 17,
+        "high_or_error_findings": 17,
+        "strict_same_cwe_tp": true,
+        "related_sink_cwe_tp": true,
+        "coarse_file_cwe_hit": true,
+        "strict_hits": [
+          {
+            "rule_id": "go/request-forgery",
+            "rel_path": "modules/httpdumps/mock_openapi.go",
+            "line": 91,
+            "end_line": 91,
+            "cwes": [
+              "CWE-918"
+            ],
+            "severity": "ERROR",
+            "security_severity": 9.1,
+            "message": "The [URL](1) of this request depends on a [user-provided value](2)."
+          }
+        ],
+        "related_hits": [
+          {
+            "rule_id": "go/request-forgery",
+            "rel_path": "modules/httpdumps/mock_openapi.go",
+            "line": 91,
+            "end_line": 91,
+            "cwes": [
+              "CWE-918"
+            ],
+            "severity": "ERROR",
+            "security_severity": 9.1,
+            "message": "The [URL](1) of this request depends on a [user-provided value](2)."
+          }
+        ],
+        "coarse_hits": [
+          {
+            "rule_id": "go/request-forgery",
+            "rel_path": "modules/httpdumps/mock_openapi.go",
+            "line": 91,
+            "end_line": 91,
+            "cwes": [
+              "CWE-918"
+            ],
+            "severity": "ERROR",
+            "security_severity": 9.1,
+            "message": "The [URL](1) of this request depends on a [user-provided value](2)."
+          }
+        ],
+        "top_rule_ids": [
+          [
+            "go/log-injection",
+            12
+          ],
+          [
+            "go/clear-text-logging",
+            3
+          ],
+          [
+            "go/request-forgery",
+            1
+          ],
+          [
+            "go/disabled-certificate-check",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "index": 15,
+      "repo": "ascending-llc/jarvis-registry",
+      "ghsa_id": "GHSA-8qqg-v359-7gf6",
+      "language": "python",
+      "severity": "HIGH",
+      "cvss": 8.5,
+      "ghsa_cwes": [
+        "CWE-918"
+      ],
+      "codeql": {
+        "applicable": true,
+        "language": "python",
+        "suite": "codeql/python-queries:codeql-suites/python-security-extended.qls",
+        "build_mode": "extractor",
+        "staged_files": 983,
+        "elapsed_sec": 43.499,
+        "db_create_ok": true,
+        "analyze_ok": true,
+        "total_findings": 314,
+        "high_or_error_findings": 314,
+        "strict_same_cwe_tp": false,
+        "related_sink_cwe_tp": false,
+        "coarse_file_cwe_hit": false,
+        "strict_hits": [],
+        "related_hits": [],
+        "coarse_hits": [],
+        "top_rule_ids": [
+          [
+            "py/log-injection",
+            285
+          ],
+          [
+            "py/clear-text-logging-sensitive-data",
+            16
+          ],
+          [
+            "py/url-redirection",
+            7
+          ],
+          [
+            "py/stack-trace-exposure",
+            3
+          ],
+          [
+            "py/incomplete-url-substring-sanitization",
+            1
+          ]
+        ]
+      }
+    }
+  ]
+}

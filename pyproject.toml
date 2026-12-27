@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mcp-cage"
-version = "0.4.8"
+version = "0.5.0"
 description = "Zero-Code Wire & Native-Hook Security Firewall for Claude Code, Cursor, Codex, Gemini CLI & MCP (Gitleaks + Little Snitch for AI Coding Agents)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -74,5 +74,7 @@ mcp-cage = "mcp_cage.cli:main"
 mcp-sploit = "mcp_cage.cli:main"
 
 [tool.setuptools]
-packages = ["mcp_cage"]
 py-modules = ["mcp_cage_core"]
+
+[tool.setuptools.packages.find]
+include = ["mcp_cage*"]

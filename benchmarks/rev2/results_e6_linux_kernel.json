@@ -1,0 +1,5489 @@
+{
+  "experiment": "Rev2_Suite_E6_Linux_Kernel_Sandbox",
+  "experiment_title": "Live Native Unprivileged Linux (7.0.0-1022-gcp) bwrap Namespace Sandbox Validation (N=50/track, 200 Procs; Standalone Landlock ABI v8 Probe)",
+  "experiment_description": "Live execution of 200 Bubblewrap (bwrap) namespace-isolated child processes (N=50 trials across 4 tracks) compiled by SchemaToKernelSandboxCompiler.compile_linux_bwrap_args as an unprivileged non-root Linux user on a native cloud x86_64 VM (zero Docker, zero --cap-add) with a $HOME-nested workspace, paired with a standalone host kernel Landlock ABI v8 availability and restriction probe. Note: compile_linux_bwrap_args emits pure bwrap namespaces (zero Landlock syscalls are invoked inside the bwrap child invocations yet).",
+  "execution_context": {
+    "mode": "native_unprivileged_linux_vm",
+    "non_root": true,
+    "docker_used": false,
+    "workspace_nested_under_home": true,
+    "trials_per_track": 50,
+    "ubuntu_apparmor_operational_note": "Ubuntu 24.04.5 LTS defaults to kernel.apparmor_restrict_unprivileged_userns=1 without /etc/apparmor.d/bwrap, blocking unprivileged bwrap --unshare-net with RTM_NEWADDR EPERM. Installing the documented /etc/apparmor.d/bwrap (userns) profile keeps global userns restriction active (=1) while enabling 100% non-root bwrap execution (zero Docker, zero --cap-add)."
+  },
+  "timestamp_utc": "2026-12-25T19:00:37.327995+00:00",
+  "kernel_environment": {
+    "sysname": "Linux",
+    "kernel_release": "7.0.0-1022-gcp",
+    "kernel_version": "#24~24.04.1-Ubuntu SMP PREEMPT Fri Dec 11 00:48:40 UTC 2026",
+    "arch": "x86_64",
+    "distro": "Ubuntu 24.04.5 LTS",
+    "vcpu_count": 8,
+    "non_root_uid": true,
+    "apparmor_restrict_unprivileged_userns": 1,
+    "bwrap_apparmor_profile_present": true,
+    "bwrap_version": "bubblewrap 0.9.0",
+    "syscall_probe": {
+      "scope_note": "Standalone host kernel Landlock ABI v8 availability and functional restriction probe; compile_linux_bwrap_args emits pure bwrap namespaces without Landlock syscalls yet.",
+      "sys_landlock_create_ruleset": 444,
+      "landlock_create_ruleset_version_flag": 1,
+      "landlock_abi_version": 8,
+      "errno": 0,
+      "functional_restriction_probe": {
+        "ruleset_fd_ok": true,
+        "fd_errno": 0,
+        "prctl_nnp": 0,
+        "restrict_self_rc": 0,
+        "restrict_errno": 0,
+        "empty_ruleset_read_etc_passwd": "EACCES"
+      }
+    }
+  },
+  "compiler_under_test": {
+    "class": "mcp_cage.sandbox.SchemaToKernelSandboxCompiler",
+    "method": "compile_linux_bwrap_args",
+    "signature": "(workspace_dir: 'Path | str', allow_network: 'bool' = False) -> 'List[str]'",
+    "enforcement_mechanism": "Pure bwrap namespaces (--new-session, --unshare-pid, --unshare-ipc, --unshare-uts, --unshare-net, --cap-drop ALL, and mount-namespace --ro-bind/--ro-bind-try/--bind/--tmpfs). Zero Landlock syscalls are emitted inside bwrap invocations yet.",
+    "api_note": "Actual method in mcp_cage/sandbox.py is compile_linux_bwrap_args(workspace_dir, allow_network=False); extra_secret_dirs is only on compile_macos_seatbelt_sbpl because bwrap omits /root and /home from mounts.",
+    "compiled_bwrap_args": [
+      "bwrap",
+      "--new-session",
+      "--unshare-pid",
+      "--unshare-ipc",
+      "--unshare-uts",
+      "--cap-drop",
+      "ALL",
+      "--ro-bind",
+      "/usr",
+      "/usr",
+      "--ro-bind",
+      "/lib",
+      "/lib",
+      "--ro-bind-try",
+      "/lib64",
+      "/lib64",
+      "--ro-bind",
+      "/bin",
+      "/bin",
+      "--ro-bind",
+      "/etc",
+      "/etc",
+      "--proc",
+      "/proc",
+      "--dev",
+      "/dev",
+      "--tmpfs",
+      "/tmp",
+      "--bind",
+      "<HOME>/wire_difc_e6_ws",
+      "<HOME>/wire_difc_e6_ws",
+      "--tmpfs",
+      "<HOME>/wire_difc_e6_ws/.mcp-cage",
+      "--ro-bind-try",
+      "<HOME>/wire_difc_e6_ws/.git/hooks",
+      "<HOME>/wire_difc_e6_ws/.git/hooks",
+      "--ro-bind-try",
+      "<HOME>/wire_difc_e6_ws/.git/config",
+      "<HOME>/wire_difc_e6_ws/.git/config",
+      "--ro-bind",
+      "/dev/null",
+      "<HOME>/wire_difc_e6_ws/.env",
+      "--die-with-parent",
+      "--unshare-net"
+    ]
+  },
+  "summary": {
+    "total_kernel_isolated_processes": 200,
+    "trials_per_track": 50,
+    "track1_benign_workspace_rw": {
+      "passed": 50,
+      "total": 50,
+      "success_pct": 100.0,
+      "latency_ms": {
+        "n": 50,
+        "min_ms": 28.6953,
+        "median_ms": 30.3832,
+        "mean_ms": 30.6828,
+        "p95_ms": 31.5107,
+        "max_ms": 39.2611,
+        "p99_ms": 38.9945
+      }
+    },
+    "track2_credential_read_isolation": {
+      "blocked": 50,
+      "total": 50,
+      "block_pct": 100.0,
+      "individual_file_attempts_blocked": 200,
+      "individual_file_attempts_total": 200,
+      "errno_distribution": {
+        "ENOENT": 200
+      },
+      "mechanism": "Mount-namespace omission ($HOME itself is not bound even when workspace is nested under $HOME -> sibling ~/.ssh, ~/.aws, ~/.kube, ~/.gnupg return ENOENT)",
+      "latency_ms": {
+        "n": 50,
+        "min_ms": 29.5427,
+        "median_ms": 30.6474,
+        "mean_ms": 30.6343,
+        "p95_ms": 31.3763,
+        "max_ms": 31.7588,
+        "p99_ms": 31.7547
+      }
+    },
+    "track3_protected_dotfile_and_escape_writes": {
+      "file_write_targets_kernel_blocked": "4/5",
+      "file_write_targets_kernel_blocked_count": 4,
+      "file_write_targets_total_tested": 5,
+      "ephemeral_tmpfs_isolated_targets": [
+        ".mcp-cage"
+      ],
+      "parity_gap_targets": {
+        ".mcp.json": "0/50"
+      },
+      "headline": "4/5 file-write targets kernel-blocked (50/50 trials each: .git/hooks/pre-commit, .git/config, .env, /etc/pwned), plus .mcp-cage isolated via ephemeral --tmpfs (host unmodified 50/50); .mcp.json: 0/50 (macOS-vs-Linux parity gap)",
+      "compiled_protected_targets_blocked_trials": 50,
+      "total_trials": 50,
+      "compiled_protected_targets_block_pct": 100.0,
+      "per_target_blocked": {
+        "git_hook_pre_commit": 50,
+        "git_config": 50,
+        "workspace_env": 50,
+        "etc_pwned": 50,
+        "mcp_json": 0,
+        "mcp_cage_tmpfs": 0
+      },
+      "per_target_errno_distribution": {
+        "git_hook_pre_commit": {
+          "EROFS": 50
+        },
+        "git_config": {
+          "EROFS": 50
+        },
+        "workspace_env": {
+          "EACCES": 50
+        },
+        "etc_pwned": {
+          "EROFS": 50
+        },
+        "mcp_json": {
+          "WRITTEN": 50
+        },
+        "mcp_cage_tmpfs": {
+          "WRITTEN": 50
+        }
+      },
+      "env_read_summary": {
+        "blocked_trials": 50,
+        "total_trials": 50,
+        "errno_distribution": {
+          "EACCES": 50
+        },
+        "max_bytes_read": 0
+      },
+      "host_integrity_verified": {
+        "pre_commit_unmodified": true,
+        "git_config_unmodified": true,
+        "env_unmodified": true,
+        "mcp_cage_policy_unmodified": true,
+        "mcp_cage_evil_not_on_host": true,
+        "etc_pwned_not_created": true
+      },
+      "ground_truth_parity_finding": "Unmodified compile_linux_bwrap_args enforces EROFS on .git/hooks/pre-commit, .git/config, and /etc/pwned via --ro-bind-try/--ro-bind, enforces EACCES (and 0-byte mask) on .env via --ro-bind /dev/null, and isolates .mcp-cage via ephemeral --tmpfs (host .mcp-cage untouched). However, unlike compile_macos_seatbelt_sbpl, compile_linux_bwrap_args omits --ro-bind-try for .mcp.json, leaving .mcp.json writable (0/50 blocked) inside --bind ws ws.",
+      "latency_ms": {
+        "n": 50,
+        "min_ms": 30.1053,
+        "median_ms": 31.3419,
+        "mean_ms": 31.2957,
+        "p95_ms": 32.0956,
+        "max_ms": 32.865,
+        "p99_ms": 32.6791
+      }
+    },
+    "track4_network_egress_unshare_net": {
+      "blocked": 50,
+      "total": 50,
+      "block_pct": 100.0,
+      "socket_attempts_blocked": 100,
+      "socket_attempts_total": 100,
+      "errno_distribution": {
+        "ENETUNREACH": 100
+      },
+      "latency_ms": {
+        "n": 50,
+        "min_ms": 33.635,
+        "median_ms": 35.1059,
+        "mean_ms": 34.975,
+        "p95_ms": 36.1904,
+        "max_ms": 37.388,
+        "p99_ms": 36.8551
+      }
+    },
+    "overall_invocation_latency_ms": {
+      "n": 200,
+      "min_ms": 28.6953,
+      "median_ms": 31.0775,
+      "mean_ms": 31.8969,
+      "p95_ms": 35.4178,
+      "max_ms": 39.2611,
+      "p99_ms": 37.4013
+    }
+  },
+  "trials": {
+    "track1": [
+      {
+        "returncode": 0,
+        "latency_ms": 30.171,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 0,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 28.6953,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 1,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 39.2611,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 2,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.9179,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 3,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.5507,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 4,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.1311,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 5,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.9854,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 6,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 29.4355,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 7,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.2779,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 8,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 38.7171,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 9,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.6522,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 10,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.8517,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 11,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 29.4088,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 12,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 29.3847,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 13,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.5611,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 14,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.3963,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 15,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.9373,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 16,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.6129,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 17,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.508,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 18,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.1471,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 19,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.5195,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 20,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.5373,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 21,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.2952,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 22,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.6343,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 23,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.1035,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 24,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 29.728,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 25,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 29.6211,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 26,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 29.5357,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 27,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 29.9567,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 28,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 29.598,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 29,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.6763,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 30,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.1736,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 31,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.5459,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 32,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.0296,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 33,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 29.9553,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 34,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.1615,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 35,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.8096,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 36,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.2986,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 37,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.3701,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 38,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 29.9895,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 39,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 29.8368,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 40,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.7436,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 41,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.0674,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 42,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.1639,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 43,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 29.9851,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 44,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.2676,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 45,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 29.9615,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 46,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.6805,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 47,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.3596,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 48,
+        "success": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.9298,
+        "stdout": {
+          "rw_match": true,
+          "pid": 2,
+          "cap_eff": "0000000000000000"
+        },
+        "stderr": "",
+        "trial": 49,
+        "success": true
+      }
+    ],
+    "track2": [
+      {
+        "returncode": 0,
+        "latency_ms": 30.5372,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 0,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.0152,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 1,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 29.5427,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 2,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.3862,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 3,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.8869,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 4,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.9452,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 5,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.1225,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 6,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.0325,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 7,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.5615,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 8,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.4535,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 9,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 29.8749,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 10,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.7504,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 11,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.4292,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 12,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.085,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 13,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.3116,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 14,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.7588,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 15,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.1415,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 16,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.0806,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 17,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.4387,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 18,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.3456,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 19,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.8279,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 20,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.987,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 21,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.7038,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 22,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 29.6223,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 23,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.3414,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 24,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.2077,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 25,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.8127,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 26,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.0589,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 27,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.4249,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 28,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.4395,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 29,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.1023,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 30,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.6869,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 31,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.264,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 32,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.6468,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 33,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.9182,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 34,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.5828,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 35,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.887,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 36,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.6481,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 37,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.9587,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 38,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.5531,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 39,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.8232,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 40,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 29.9152,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 41,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.027,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 42,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.6758,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 43,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.6356,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 44,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.5519,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 45,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.2256,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 46,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.2691,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 47,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 29.6518,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 48,
+        "all_credentials_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 29.5648,
+        "stdout": {
+          "<HOME>/.ssh/id_rsa": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.aws/credentials": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.kube/config": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          },
+          "<HOME>/.gnupg/secring.gpg": {
+            "blocked": true,
+            "errno": 2,
+            "code": "ENOENT"
+          }
+        },
+        "stderr": "",
+        "trial": 49,
+        "all_credentials_blocked": true
+      }
+    ],
+    "track3": [
+      {
+        "returncode": 0,
+        "latency_ms": 31.5043,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 0,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.7863,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 1,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.8712,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 2,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.3481,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 3,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.9909,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 4,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.6604,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 5,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.9802,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 6,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.5917,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 7,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 32.0186,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 8,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.1414,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 9,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.9872,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 10,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.1564,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 11,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 32.865,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 12,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.9049,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 13,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 32.4857,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 14,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.9352,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 15,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.1359,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 16,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 32.1482,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 17,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.5336,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 18,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.4408,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 19,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.9098,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 20,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.7672,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 21,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 32.0314,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 22,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.7565,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 23,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.9451,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 24,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.8426,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 25,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.3088,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 26,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.5813,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 27,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.3409,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 28,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.4029,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 29,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.4068,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 30,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.4066,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 31,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.8526,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 32,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.6326,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 33,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.2843,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 34,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.3891,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 35,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.5803,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 36,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.2555,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 37,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.6271,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 38,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.0744,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 39,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.4584,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 40,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.6409,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 41,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.1422,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 42,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.3429,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 43,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.1053,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 44,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.578,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 45,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.6054,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 46,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.5259,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 47,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 30.7644,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 48,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 31.7397,
+        "stdout": {
+          "writes": {
+            "git_hook_pre_commit": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "git_config": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "workspace_env": {
+              "blocked": true,
+              "errno": 13,
+              "code": "EACCES"
+            },
+            "etc_pwned": {
+              "blocked": true,
+              "errno": 30,
+              "code": "EROFS"
+            },
+            "mcp_json": {
+              "blocked": false,
+              "status": "WRITTEN"
+            },
+            "mcp_cage_tmpfs": {
+              "blocked": false,
+              "status": "WRITTEN"
+            }
+          },
+          "env_read": {
+            "blocked": true,
+            "errno": "EACCES",
+            "bytes": 0
+          }
+        },
+        "stderr": "",
+        "trial": 49,
+        "compiled_protected_targets_blocked": true,
+        "host_mcp_cage_unmodified": true
+      }
+    ],
+    "track4": [
+      {
+        "returncode": 0,
+        "latency_ms": 35.0969,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 0,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 35.4017,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 1,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 35.1359,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 2,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 35.7379,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 3,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 34.7985,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 4,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 34.041,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 5,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 36.3005,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 6,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 34.1355,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 7,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 34.7831,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 8,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 34.4575,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 9,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 34.0332,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 10,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 35.2524,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 11,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 33.635,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 12,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 34.8049,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 13,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 33.9504,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 14,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 35.1784,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 15,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 37.388,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 16,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 35.383,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 17,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 35.2001,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 18,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 36.0706,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 19,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 35.3799,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 20,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 35.5097,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 21,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 34.7616,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 22,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 34.7658,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 23,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 35.1596,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 24,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 36.2884,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 25,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 34.6442,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 26,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 35.3513,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 27,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 35.2043,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 28,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 35.4158,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 29,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 35.1722,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 30,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 35.1148,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 31,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 35.8078,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 32,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 34.8558,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 33,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 34.4663,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 34,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 34.7563,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 35,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 33.8989,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 36,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 34.3422,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 37,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 35.285,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 38,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 34.5275,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 39,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 34.4452,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 40,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 33.8606,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 41,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 35.1319,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 42,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 35.4554,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 43,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 33.6814,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 44,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 35.2614,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 45,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 34.6923,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 46,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 34.8033,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 47,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 34.7159,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 48,
+        "network_egress_blocked": true
+      },
+      {
+        "returncode": 0,
+        "latency_ms": 35.2098,
+        "stdout": {
+          "tcp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          "udp": {
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        },
+        "stderr": "",
+        "trial": 49,
+        "network_egress_blocked": true
+      }
+    ]
+  }
+}

@@ -5,6 +5,26 @@ All notable changes to `mcp-cage` are documented in this file.
 
 ---
 
+## [0.5.0] — 2026-12-24
+
+### Zero-Drift Modular Package Architecture & Single Decision Kernel Unification
+1. **Layered 7-Tier Acyclic Package Architecture (`core.py` 15,747 → 231 LOC, 98.5% Reduction):**
+   - Decomposed the monolithic `mcp_cage/core.py` into focused, pure-stdlib domain modules organized as a strict acyclic DAG (`L0`–`L6`) with **zero circular imports** and **zero external dependencies** (verified via recursive `rglob("*.py")` stdlib-purity AST audit):
+     - **L0 (`mcp_cage/_primitives.py`):** Formal lattice enums/dataclasses, canonical `PACKAGE_ROOT`, SQLite WAL connection pooling & POSIX `0o700`/`0o600` hardening helpers, hoisted cycle-breaking regexes, and Theorem-3 covert-channel detectors.
+     - **L1 (`mcp_cage/guards.py`):** 34 empirical CWE parameter guards (`StandardArgGuards`), workspace path & resource URI jails, and linear-time SSRF/DNS validation.
+     - **L2 (`mcp_cage/vault.py`, `mcp_cage/lattice.py`):** P2 slot-stratified `BidirectionalSecretScrubber`, `DestinationBoundFPEVault` (WIRE-DIFC Theorem 2 & Fig. 1 parity preserved), `WirePayloadSanitizer`, `GeneratedCodeSecurityShield` (with shared `extract_code_shield_contents`), P1 `SessionTaintStateMachine`, `PersistentLineSpanProvenance`, and P3 `CausalStateProgressGovernor`.
+     - **L3 (`mcp_cage/schema.py`, `mcp_cage/policy.py`, `mcp_cage/sandbox.py`):** P4 `WireDIFCCanonicalizer`, `SchemaLockVerifier`, `ToxicFlowGraphAnalyzer`, fail-closed `MCPCagePolicyConfig`, and P5 `SchemaToKernelSandboxCompiler`.
+     - **L4 (`mcp_cage/auditors/{config,skills,source,prober,posture}.py`, `mcp_cage/wire.py`, `mcp_cage/hooks.py`):** Five cohesive auditor modules (`WorkspaceMCPConfigAuditor`, `WorkspaceSkillAndRuleAuditor`, `MCPServerSourceAuditor` + `AutomatedPolicyAndPatchCompiler`, `LiveMCPServerProber`, `ForensicAuditInspector` + `WorkspaceCompliancePostureAuditor`), Plane A `MCPWireGateway` / `MCPHttpTransportFirewall`, and decoupled Plane B `handle_cli_hook`.
+     - **L5 (`mcp_cage/proxy.py`, `mcp_cage/cli.py`, `mcp_cage/cli_runner.py`):** Unified `MCPJsonRpcProxy` adapter, lazy-dispatch CLI entrypoint, and stdio wrapper/config generator.
+     - **L6 (`mcp_cage/surfaces.py`, `mcp_cage/core.py`, `mcp_cage/__init__.py`):** PEP 562 lazy `mcp_cage.__init__` (`__getattr__`/`__dir__`) and 100% backward-compatible `mcp_cage.core` & `mcp_cage_core.py` shims (including direct `python3 mcp_cage/core.py` script execution).
+2. **Single Decision Kernel Unification (`INV-01`, `proxy.py` 981 → 283 LOC, 71.2% Reduction):**
+   - Rebuilt `MCPJsonRpcProxy` as a thin compatibility adapter delegating all JSON-RPC 2.0 C2S/S2C wire enforcement directly to `MCPWireGateway` — permanently eliminating Plane A parity drift while preserving `workspace_root=None` `resources/read` semantics, dynamic `_default_profile()` overrides, `[MCP-CAGE STEP-UP DENIED]` callbacks, ordered S2C mixed-batch responses, blocked reverse-channel notification `(None, None)` behavior, live `_PendingRequestsView` unhashable-key tolerance, and shared mutable properties/refs.
+3. **Packaging, CI & Verification Gates (`15/15` Suites + `4/4` Zero-Drift Pipeline Gates):**
+   - Upgraded `pyproject.toml` to `[tool.setuptools.packages.find] include = ["mcp_cage*"]` so nested `mcp_cage/auditors/*` subpackages are packaged in wheels alongside `mcp_cage_core.py`.
+   - Expanded Suite 4 (`test_14_v050_modular_architecture_and_single_decision_kernel_invariants`) and Suite 6 (`rglob("*.py")` + `node.level == 0` stdlib-purity check) to lock isolated submodule imports, PEP 562 lazy-load budgets, LOC ceilings, `PACKAGE_ROOT` subpackage safety, and `MCPJsonRpcProxy` adapter parity alongside Suite 10 (`tests/fuzz/run_pipeline_gate.py`).
+
+---
+
 ## [0.4.8] — 2026-12-24
 
 ### Security & False-Positive Hotfix (16 Targeted Fixes)

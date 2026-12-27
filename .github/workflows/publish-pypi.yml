@@ -63,6 +63,8 @@ jobs:
               pyproj.write_text(re.sub(r"^(version\s*=\s*\")[^\"]+(\")", rf"\g<1>{new_ver}\2", txt, count=1, flags=re.M), encoding="utf-8")
               core = Path("mcp_cage/core.py")
               core.write_text(re.sub(r"^(__version__\s*=\s*\")[^\"]+(\")", rf"\g<1>{new_ver}\2", core.read_text(encoding="utf-8"), count=1, flags=re.M), encoding="utf-8")
+              prim = Path("mcp_cage/_primitives.py")
+              prim.write_text(re.sub(r"^(__version__(?::\s*str)?\s*=\s*\")[^\"]+(\")", rf"\g<1>{new_ver}\2", prim.read_text(encoding="utf-8"), count=1, flags=re.M), encoding="utf-8")
           else:
               print(f"Version {ver} is new on PyPI; building {ver} as-is.")
           '

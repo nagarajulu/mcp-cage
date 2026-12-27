@@ -17,17 +17,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping
 
-from mcp_cage.core import (
-    BidirectionalSecretScrubber,
+from mcp_cage._primitives import (
     EnforcementMode,
     GateDecisionType,
     GateEvaluation,
-    MCPCageEngine,
-    SchemaLockVerifier,
-    SessionTaintStateMachine,
     ToolRole,
     ToolSecurityProfile,
-    ToxicFlowGraphAnalyzer,
 )
 
 
@@ -571,7 +566,12 @@ class MCPCagePolicyConfig:
         workspace_root: Path,
         state_dir: Path | None = None,
         session_id: str = "default",
-    ) -> MCPCageEngine:
+    ) -> Any:
+        from mcp_cage.lattice import SessionTaintStateMachine
+        from mcp_cage.schema import SchemaLockVerifier
+        from mcp_cage.vault import BidirectionalSecretScrubber
+        from mcp_cage.wire import MCPCageEngine
+
         resolved_state = Path(state_dir) if state_dir is not None else (Path(workspace_root) / ".mcp-cage")
         resolved_state.mkdir(parents=True, exist_ok=True)
         db_path = resolved_state / "taint.db"
