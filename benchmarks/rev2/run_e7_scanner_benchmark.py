@@ -638,7 +638,7 @@ def match_findings(
         "same_file_finding_count": len(same_file_all),
         "strict_hit_findings": strict_hits,
         "related_hit_findings": related_hits,
-        "coarse_hit_findings": coarse_hits,
+        "coarse_hit_count": len(coarse_hits),
     }
 
 
@@ -1014,7 +1014,7 @@ def main() -> None:
                 "errors_on_vulnerable_targets": meta_sg["errors_on_vulnerable_targets"],
                 "error_types_summary": meta_sg["error_types_summary"],
                 "error_file_extensions": meta_sg["error_file_extensions"],
-                "sample_error_messages": meta_sg["sample_messages"],
+                "sample_error_count": len(meta_sg["sample_messages"]),
                 **s_sg,
             }
 
@@ -1084,8 +1084,10 @@ def main() -> None:
                     "pre_existing_related_sink_cwe_tp": s_mc_pre["related_sink_cwe_tp"],
                     "codesigned_regression_strict_same_cwe_tp": s_mc["strict_same_cwe_tp"],
                     "codesigned_regression_related_sink_cwe_tp": s_mc["related_sink_cwe_tp"],
-                    "all_findings": f_mc,
-                    "non_ghsa_alerts": repo_non_ghsa,
+                    "ghsa_tp_findings": s_mc.get("related_hit_findings", []),
+                    "non_ghsa_alerts_counts_by_category": dict(
+                        Counter(a["category"] for a in repo_non_ghsa)
+                    ),
                     **s_mc,
                 },
                 **sg_entries,
@@ -1228,8 +1230,7 @@ def main() -> None:
             ),
             "coarse_file_cwe_hit": (
                 "True iff scanner emits any finding in a vulnerable file whose CWE intersects ghsa_cwes "
-                "regardless of line/function (e.g. Wazuh host_forensics.py:332 guarded sibling blueteam_hash_file "
-                "vs actual GHSA line 131 blueteam_read_web_log; strictly scored TP=False)."
+                "regardless of line/function (e.g. a guarded sibling function in the same file as a GHSA target; strictly scored TP=False)."
             ),
         },
         "statistical_tests": statistical_tests,
@@ -1238,7 +1239,7 @@ def main() -> None:
             "exact_ghsa_tp_alerts": mc_agg["exact_tp_alert_count"],
             "total_non_ghsa_alerts": mc_agg["non_ghsa_alert_count"],
             "counts_by_category": {k: len(v) for k, v in non_ghsa_buckets.items()},
-            "alerts_by_category": non_ghsa_buckets,
+            "redaction_note": "All non-GHSA third-party alert locations redacted to aggregate category counts for responsible-disclosure hygiene.",
         },
         "summary": agg,
         "repositories": per_repo_results,

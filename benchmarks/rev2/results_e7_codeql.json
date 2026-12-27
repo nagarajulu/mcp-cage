@@ -542,88 +542,7 @@
         "coarse_file_cwe_hit": true,
         "strict_hits": [],
         "related_hits": [],
-        "coarse_hits": [
-          {
-            "rule_id": "py/path-injection",
-            "rel_path": "network-sketcher_online/ns_web_start.py",
-            "line": 532,
-            "end_line": 532,
-            "cwes": [
-              "CWE-22",
-              "CWE-23",
-              "CWE-36",
-              "CWE-73",
-              "CWE-99"
-            ],
-            "severity": "ERROR",
-            "security_severity": 7.5,
-            "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).\nThis path depends on a [user-provided value](3).\nThis path depends on a [user-provided value](4).\nThis path depends on a [user-provided value]"
-          },
-          {
-            "rule_id": "py/path-injection",
-            "rel_path": "network-sketcher_online/ns_web_start.py",
-            "line": 540,
-            "end_line": 540,
-            "cwes": [
-              "CWE-22",
-              "CWE-23",
-              "CWE-36",
-              "CWE-73",
-              "CWE-99"
-            ],
-            "severity": "ERROR",
-            "security_severity": 7.5,
-            "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).\nThis path depends on a [user-provided value](3).\nThis path depends on a [user-provided value](4).\nThis path depends on a [user-provided value]"
-          },
-          {
-            "rule_id": "py/path-injection",
-            "rel_path": "network-sketcher_online/ns_web_start.py",
-            "line": 541,
-            "end_line": 541,
-            "cwes": [
-              "CWE-22",
-              "CWE-23",
-              "CWE-36",
-              "CWE-73",
-              "CWE-99"
-            ],
-            "severity": "ERROR",
-            "security_severity": 7.5,
-            "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).\nThis path depends on a [user-provided value](3).\nThis path depends on a [user-provided value](4).\nThis path depends on a [user-provided value]"
-          },
-          {
-            "rule_id": "py/path-injection",
-            "rel_path": "network-sketcher_online/ns_web_start.py",
-            "line": 543,
-            "end_line": 543,
-            "cwes": [
-              "CWE-22",
-              "CWE-23",
-              "CWE-36",
-              "CWE-73",
-              "CWE-99"
-            ],
-            "severity": "ERROR",
-            "security_severity": 7.5,
-            "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).\nThis path depends on a [user-provided value](3).\nThis path depends on a [user-provided value](4).\nThis path depends on a [user-provided value]"
-          },
-          {
-            "rule_id": "py/path-injection",
-            "rel_path": "network-sketcher_online/ns_web_start.py",
-            "line": 550,
-            "end_line": 550,
-            "cwes": [
-              "CWE-22",
-              "CWE-23",
-              "CWE-36",
-              "CWE-73",
-              "CWE-99"
-            ],
-            "severity": "ERROR",
-            "security_severity": 7.5,
-            "message": "This path depends on a [user-provided value](1)."
-          }
-        ],
+        "coarse_hits": [],
         "top_rule_ids": [
           [
             "py/path-injection",
@@ -641,7 +560,9 @@
             "py/reflective-xss",
             6
           ]
-        ]
+        ],
+        "coarse_hits_count": 5,
+        "coarse_hits_redaction_note": "Non-GHSA coarse file:line locations redacted for responsible-disclosure hygiene."
       }
     },
     {

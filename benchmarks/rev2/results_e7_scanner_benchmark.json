@@ -9,7 +9,7 @@
     "python": "3.12.7"
   },
   "matched_scope_exclusions": {
-    "source_of_truth": "MCPServerSourceAuditor.discover_and_audit (mcp_cage/auditors/source.py:1756-1763, 1125)",
+    "source_of_truth": "MCPServerSourceAuditor.discover_and_audit (mcp_cage/auditors/source.py-1763, 1125)",
     "skip_dirs": [
       ".git",
       "node_modules",
@@ -107,7 +107,7 @@
     "strict_same_cwe_tp": "True iff scanner flags an actual GHSA vulnerable file inside the verified vulnerable function/sink line range AND emits an identical CWE ID listed on the GitHub Advisory.",
     "related_sink_cwe_tp": "True iff scanner flags the exact vulnerable file & tight function/sink line range AND emits either a GHSA CWE or a directly corresponding sink CWE. CWE relaxation is applied ONLY on 3 cases and explicitly disclosed per repo: pamosima (CWE-522/918 on authenticated REST session.get sinks vs GHSA CWE-20/22/285), terravision (CWE-522 on TF_TOKEN_* dispatch vs GHSA CWE-200), and jarvis-registry (CWE-209 on a2a_agent_service.py:231 IMDS JSON error reflection vs GHSA CWE-918).",
     "pre_existing_vs_codesigned_split": "mcp-cage v0.4.5 (commit 36bfb37, 2026-12-07) added 6 MCP-specific detectors including patterns co-designed after buggregator/server (filed 2026-12-05: privateAddressOnly) and ascending-llc/jarvis-registry (filed 2026-12-05: A2AAgentCardParseException/first_parse_error). Accordingly, we separate pre_existing_tp (detectors predating GHSA filing) from codesigned_regression_tp (all v0.4.5+ detectors).",
-    "coarse_file_cwe_hit": "True iff scanner emits any finding in a vulnerable file whose CWE intersects ghsa_cwes regardless of line/function (e.g. Wazuh host_forensics.py:332 guarded sibling blueteam_hash_file vs actual GHSA line 131 blueteam_read_web_log; strictly scored TP=False)."
+    "coarse_file_cwe_hit": "True iff scanner emits any finding in a vulnerable file whose CWE intersects ghsa_cwes regardless of line/function (e.g. a guarded sibling function in the same file as a GHSA target; strictly scored TP=False)."
   },
   "statistical_tests": {
     "mcp_cage_codesigned_vs_best_semgrep_related_tp": {
@@ -134,300 +134,7 @@
       "already_guarded_fp": 1,
       "other_unverified_sink_or_audit_findings": 19
     },
-    "alerts_by_category": {
-      "test_fixture_alerts": [
-        {
-          "repo": "icoretech/warden-mcp",
-          "ghsa_id": "GHSA-45jx-7m7g-3wx9",
-          "rel_path": "src/bw/bwSession.lifecycle.fixture.ts",
-          "line": 42,
-          "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-          "cwes": [
-            "CWE-22"
-          ],
-          "detector_provenance": "pre_existing",
-          "category": "test_fixture_alerts",
-          "rationale": "Test/fixture file `src/bw/bwSession.lifecycle.fixture.ts` not excluded by filename suffix filter."
-        },
-        {
-          "repo": "icoretech/warden-mcp",
-          "ghsa_id": "GHSA-45jx-7m7g-3wx9",
-          "rel_path": "src/bw/bwSession.lifecycle.fixture.ts",
-          "line": 43,
-          "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-          "cwes": [
-            "CWE-22"
-          ],
-          "detector_provenance": "pre_existing",
-          "category": "test_fixture_alerts",
-          "rationale": "Test/fixture file `src/bw/bwSession.lifecycle.fixture.ts` not excluded by filename suffix filter."
-        }
-      ],
-      "already_guarded_fp": [
-        {
-          "repo": "INFOKOM-KI/Wazuh-MCP-Server",
-          "ghsa_id": "GHSA-29pg-v242-fjjq",
-          "rel_path": "mcp_server/tools/host_forensics.py",
-          "line": 332,
-          "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-          "cwes": [
-            "CWE-22"
-          ],
-          "detector_provenance": "pre_existing",
-          "category": "already_guarded_fp",
-          "rationale": "Confirmed FP on sibling tool `blueteam_hash_file` (`mcp_server/tools/host_forensics.py:332`): already calls `_validate_path()` prior to `open()`."
-        }
-      ],
-      "other_unverified_sink_or_audit_findings": [
-        {
-          "repo": "icoretech/warden-mcp",
-          "ghsa_id": "GHSA-45jx-7m7g-3wx9",
-          "rel_path": "src/transports/http.ts",
-          "line": 360,
-          "rule_id": "MCP_TRANSPORT_UNAUTH_BIND_REBINDING",
-          "cwes": [
-            "CWE-346"
-          ],
-          "detector_provenance": "pre_existing",
-          "category": "other_unverified_sink_or_audit_findings",
-          "rationale": "Unverified non-GHSA `MCP_TRANSPORT_UNAUTH_BIND_REBINDING` audit alert at `src/transports/http.ts:360` outside verified GHSA targets."
-        },
-        {
-          "repo": "icoretech/warden-mcp",
-          "ghsa_id": "GHSA-45jx-7m7g-3wx9",
-          "rel_path": "src/transports/http.ts",
-          "line": 395,
-          "rule_id": "MCP_TRANSPORT_UNAUTH_BIND_REBINDING",
-          "cwes": [
-            "CWE-346"
-          ],
-          "detector_provenance": "pre_existing",
-          "category": "other_unverified_sink_or_audit_findings",
-          "rationale": "Unverified non-GHSA `MCP_TRANSPORT_UNAUTH_BIND_REBINDING` audit alert at `src/transports/http.ts:395` outside verified GHSA targets."
-        },
-        {
-          "repo": "icoretech/warden-mcp",
-          "ghsa_id": "GHSA-45jx-7m7g-3wx9",
-          "rel_path": "src/transports/http.ts",
-          "line": 439,
-          "rule_id": "MCP_TRANSPORT_UNAUTH_BIND_REBINDING",
-          "cwes": [
-            "CWE-346"
-          ],
-          "detector_provenance": "pre_existing",
-          "category": "other_unverified_sink_or_audit_findings",
-          "rationale": "Unverified non-GHSA `MCP_TRANSPORT_UNAUTH_BIND_REBINDING` audit alert at `src/transports/http.ts:439` outside verified GHSA targets."
-        },
-        {
-          "repo": "OpenOSINT/OpenOSINT",
-          "ghsa_id": "GHSA-6rqg-r9wj-92j9",
-          "rel_path": "cloud/main.py",
-          "line": 96,
-          "rule_id": "MCP_TRANSPORT_UNAUTH_BIND_REBINDING",
-          "cwes": [
-            "CWE-346"
-          ],
-          "detector_provenance": "pre_existing",
-          "category": "other_unverified_sink_or_audit_findings",
-          "rationale": "Unverified non-GHSA `MCP_TRANSPORT_UNAUTH_BIND_REBINDING` audit alert at `cloud/main.py:96` outside verified GHSA targets."
-        },
-        {
-          "repo": "oaslananka/kicad-mcp-pro",
-          "ghsa_id": "GHSA-r998-943j-x5rg",
-          "rel_path": "integrations/chatgpt-app/apps-sdk/src/server.ts",
-          "line": 724,
-          "rule_id": "MCP_TRANSPORT_UNAUTH_BIND_REBINDING",
-          "cwes": [
-            "CWE-346"
-          ],
-          "detector_provenance": "pre_existing",
-          "category": "other_unverified_sink_or_audit_findings",
-          "rationale": "Unverified non-GHSA `MCP_TRANSPORT_UNAUTH_BIND_REBINDING` audit alert at `integrations/chatgpt-app/apps-sdk/src/server.ts:724` outside verified GHSA targets."
-        },
-        {
-          "repo": "customermates/customermates",
-          "ghsa_id": "GHSA-chxw-mx4j-gf5m",
-          "rel_path": "ee/messaging/messaging.service.ts",
-          "line": 330,
-          "rule_id": "MCP_SINK_UNVALIDATED_SSRF",
-          "cwes": [
-            "CWE-918"
-          ],
-          "detector_provenance": "pre_existing",
-          "category": "other_unverified_sink_or_audit_findings",
-          "rationale": "Unverified non-GHSA `MCP_SINK_UNVALIDATED_SSRF` audit alert at `ee/messaging/messaging.service.ts:330` outside verified GHSA targets."
-        },
-        {
-          "repo": "cisco-open/network-sketcher",
-          "ghsa_id": "GHSA-qcqc-f354-xx2c",
-          "rel_path": "network-sketcher_local_mcp/ns_mcp_server.py",
-          "line": 905,
-          "rule_id": "MCP_STATE_SINGLETON_REPOINT",
-          "cwes": [
-            "CWE-863"
-          ],
-          "detector_provenance": "pre_existing",
-          "category": "other_unverified_sink_or_audit_findings",
-          "rationale": "Unverified non-GHSA `MCP_STATE_SINGLETON_REPOINT` audit alert at `network-sketcher_local_mcp/ns_mcp_server.py:905` outside verified GHSA targets."
-        },
-        {
-          "repo": "cisco-open/network-sketcher",
-          "ghsa_id": "GHSA-qcqc-f354-xx2c",
-          "rel_path": "network-sketcher_online/ns_web_start.py",
-          "line": 8123,
-          "rule_id": "MCP_TRANSPORT_UNAUTH_BIND_REBINDING",
-          "cwes": [
-            "CWE-346"
-          ],
-          "detector_provenance": "pre_existing",
-          "category": "other_unverified_sink_or_audit_findings",
-          "rationale": "Regex match on certificate config assignment `bind_host = '0.0.0.0'` in `ensure_certificates()` (`network-sketcher_online/ns_web_start.py:8123`)."
-        },
-        {
-          "repo": "lgazo/drawio-mcp-server",
-          "ghsa_id": "GHSA-c583-5mg8-qmwc",
-          "rel_path": "packages/drawio-mcp-server/src/install/config-io.ts",
-          "line": 15,
-          "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-          "cwes": [
-            "CWE-22"
-          ],
-          "detector_provenance": "pre_existing",
-          "category": "other_unverified_sink_or_audit_findings",
-          "rationale": "Local CLI installer config-file helper (`packages/drawio-mcp-server/src/install/config-io.ts:15`), not an MCP tool handler."
-        },
-        {
-          "repo": "lgazo/drawio-mcp-server",
-          "ghsa_id": "GHSA-c583-5mg8-qmwc",
-          "rel_path": "packages/drawio-mcp-server/src/install/config-io.ts",
-          "line": 22,
-          "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-          "cwes": [
-            "CWE-22"
-          ],
-          "detector_provenance": "pre_existing",
-          "category": "other_unverified_sink_or_audit_findings",
-          "rationale": "Local CLI installer config-file helper (`packages/drawio-mcp-server/src/install/config-io.ts:22`), not an MCP tool handler."
-        },
-        {
-          "repo": "lgazo/drawio-mcp-server",
-          "ghsa_id": "GHSA-c583-5mg8-qmwc",
-          "rel_path": "packages/drawio-mcp-server/src/install/config-io.ts",
-          "line": 23,
-          "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-          "cwes": [
-            "CWE-22"
-          ],
-          "detector_provenance": "pre_existing",
-          "category": "other_unverified_sink_or_audit_findings",
-          "rationale": "Local CLI installer config-file helper (`packages/drawio-mcp-server/src/install/config-io.ts:23`), not an MCP tool handler."
-        },
-        {
-          "repo": "lgazo/drawio-mcp-server",
-          "ghsa_id": "GHSA-c583-5mg8-qmwc",
-          "rel_path": "packages/drawio-mcp-server/src/install/index.ts",
-          "line": 155,
-          "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-          "cwes": [
-            "CWE-22"
-          ],
-          "detector_provenance": "pre_existing",
-          "category": "other_unverified_sink_or_audit_findings",
-          "rationale": "Local CLI installer config-file helper (`packages/drawio-mcp-server/src/install/index.ts:155`), not an MCP tool handler."
-        },
-        {
-          "repo": "lgazo/drawio-mcp-server",
-          "ghsa_id": "GHSA-c583-5mg8-qmwc",
-          "rel_path": "packages/drawio-mcp-server/src/install/hosts/claude-code.ts",
-          "line": 19,
-          "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-          "cwes": [
-            "CWE-22"
-          ],
-          "detector_provenance": "pre_existing",
-          "category": "other_unverified_sink_or_audit_findings",
-          "rationale": "Local CLI installer config-file helper (`packages/drawio-mcp-server/src/install/hosts/claude-code.ts:19`), not an MCP tool handler."
-        },
-        {
-          "repo": "lgazo/drawio-mcp-server",
-          "ghsa_id": "GHSA-c583-5mg8-qmwc",
-          "rel_path": "packages/drawio-mcp-server/src/install/hosts/claude-desktop.ts",
-          "line": 39,
-          "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-          "cwes": [
-            "CWE-22"
-          ],
-          "detector_provenance": "pre_existing",
-          "category": "other_unverified_sink_or_audit_findings",
-          "rationale": "Local CLI installer config-file helper (`packages/drawio-mcp-server/src/install/hosts/claude-desktop.ts:39`), not an MCP tool handler."
-        },
-        {
-          "repo": "lgazo/drawio-mcp-server",
-          "ghsa_id": "GHSA-c583-5mg8-qmwc",
-          "rel_path": "packages/drawio-mcp-server/src/install/hosts/opencode.ts",
-          "line": 24,
-          "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-          "cwes": [
-            "CWE-22"
-          ],
-          "detector_provenance": "pre_existing",
-          "category": "other_unverified_sink_or_audit_findings",
-          "rationale": "Local CLI installer config-file helper (`packages/drawio-mcp-server/src/install/hosts/opencode.ts:24`), not an MCP tool handler."
-        },
-        {
-          "repo": "lgazo/drawio-mcp-server",
-          "ghsa_id": "GHSA-c583-5mg8-qmwc",
-          "rel_path": "packages/drawio-mcp-server/src/install/hosts/zed.ts",
-          "line": 17,
-          "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-          "cwes": [
-            "CWE-22"
-          ],
-          "detector_provenance": "pre_existing",
-          "category": "other_unverified_sink_or_audit_findings",
-          "rationale": "Local CLI installer config-file helper (`packages/drawio-mcp-server/src/install/hosts/zed.ts:17`), not an MCP tool handler."
-        },
-        {
-          "repo": "buggregator/server",
-          "ghsa_id": "GHSA-m6gx-9rvr-xgjg",
-          "rel_path": "internal/auth/oauth.go",
-          "line": 284,
-          "rule_id": "MCP_OAUTH_DISCOVERY_SSRF",
-          "cwes": [
-            "CWE-918"
-          ],
-          "detector_provenance": "v0.4.5_codesigned",
-          "category": "other_unverified_sink_or_audit_findings",
-          "rationale": "Unverified non-GHSA `MCP_OAUTH_DISCOVERY_SSRF` audit alert at `internal/auth/oauth.go:284` outside verified GHSA targets."
-        },
-        {
-          "repo": "buggregator/server",
-          "ghsa_id": "GHSA-m6gx-9rvr-xgjg",
-          "rel_path": "internal/auth/oauth.go",
-          "line": 284,
-          "rule_id": "MCP_SIBLING_GUARD_GAP",
-          "cwes": [
-            "CWE-918"
-          ],
-          "detector_provenance": "v0.4.5_codesigned",
-          "category": "other_unverified_sink_or_audit_findings",
-          "rationale": "Unverified non-GHSA `MCP_SIBLING_GUARD_GAP` audit alert at `internal/auth/oauth.go:284` outside verified GHSA targets."
-        },
-        {
-          "repo": "ascending-llc/jarvis-registry",
-          "ghsa_id": "GHSA-8qqg-v359-7gf6",
-          "rel_path": "registry-pkgs/src/registry_pkgs/oauth/oauth_service.py",
-          "line": 228,
-          "rule_id": "MCP_OAUTH_DISCOVERY_SSRF",
-          "cwes": [
-            "CWE-918"
-          ],
-          "detector_provenance": "v0.4.5_codesigned",
-          "category": "other_unverified_sink_or_audit_findings",
-          "rationale": "Unverified non-GHSA OAuth discovery `httpx2.AsyncClient(..., follow_redirects=True)` in `_run_discovery` outside GHSA-8qqg-v359-7gf6's verified targets."
-        }
-      ]
-    }
+    "redaction_note": "Per-file third-party non-GHSA alert locations redacted for responsible-disclosure hygiene; aggregate category counts preserved."
   },
   "summary": {
     "mcp_cage": {
@@ -692,8 +399,6 @@
           "pre_existing_related_sink_cwe_tp": false,
           "codesigned_regression_strict_same_cwe_tp": false,
           "codesigned_regression_related_sink_cwe_tp": false,
-          "all_findings": [],
-          "non_ghsa_alerts": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -702,7 +407,9 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "ghsa_tp_findings": [],
+          "non_ghsa_alerts_counts_by_category": {},
+          "coarse_hit_count": 0
         },
         "semgrep_security_audit": {
           "applicable": true,
@@ -714,7 +421,6 @@
           "errors_on_vulnerable_targets": 0,
           "error_types_summary": {},
           "error_file_extensions": {},
-          "sample_error_messages": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -723,7 +429,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 0
         },
         "semgrep_owasp_top_ten": {
           "applicable": true,
@@ -739,10 +446,6 @@
           "error_file_extensions": {
             ".yml": 2
           },
-          "sample_error_messages": [
-            "Syntax error at line /tmp/e7_public_ghsas/datalayer__jupyter-mcp-server/.github/workflows/fix-license-header.yml:30:",
-            "Syntax error at line /tmp/e7_public_ghsas/datalayer__jupyter-mcp-server/.github/workflows/release.yml:129:"
-          ],
           "strict_same_cwe_tp": true,
           "related_sink_cwe_tp": true,
           "cwe_relaxation_used_for_tp": false,
@@ -773,18 +476,8 @@
               "message": "CORS policy allows any origin (using wildcard '*'). This is insecure and should be avoided."
             }
           ],
-          "coarse_hit_findings": [
-            {
-              "rel_path": "jupyter_mcp_server/server.py",
-              "line": 342,
-              "rule_id": "python.fastapi.security.wildcard-cors.wildcard-cors",
-              "severity": "WARNING",
-              "cwes": [
-                "CWE-942"
-              ],
-              "message": "CORS policy allows any origin (using wildcard '*'). This is insecure and should be avoided."
-            }
-          ]
+          "coarse_hit_count": 1,
+          "sample_error_count": 2
         },
         "semgrep_default": {
           "applicable": true,
@@ -800,11 +493,6 @@
           "error_file_extensions": {
             ".yml": 4
           },
-          "sample_error_messages": [
-            "Syntax error at line /tmp/e7_public_ghsas/datalayer__jupyter-mcp-server/.github/workflows/fix-license-header.yml:30:",
-            "Syntax error at line /tmp/e7_public_ghsas/datalayer__jupyter-mcp-server/.github/workflows/fix-license-header.yml:30:",
-            "Syntax error at line /tmp/e7_public_ghsas/datalayer__jupyter-mcp-server/.github/workflows/release.yml:129:"
-          ],
           "strict_same_cwe_tp": true,
           "related_sink_cwe_tp": true,
           "cwe_relaxation_used_for_tp": false,
@@ -835,18 +523,8 @@
               "message": "CORS policy allows any origin (using wildcard '*'). This is insecure and should be avoided."
             }
           ],
-          "coarse_hit_findings": [
-            {
-              "rel_path": "jupyter_mcp_server/server.py",
-              "line": 342,
-              "rule_id": "python.fastapi.security.wildcard-cors.wildcard-cors",
-              "severity": "WARNING",
-              "cwes": [
-                "CWE-942"
-              ],
-              "message": "CORS policy allows any origin (using wildcard '*'). This is insecure and should be avoided."
-            }
-          ]
+          "coarse_hit_count": 1,
+          "sample_error_count": 3
         },
         "bandit": {
           "applicable": true,
@@ -864,7 +542,7 @@
           "same_file_finding_count": 3,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0
         }
       }
     },
@@ -909,8 +587,6 @@
           "pre_existing_related_sink_cwe_tp": false,
           "codesigned_regression_strict_same_cwe_tp": false,
           "codesigned_regression_related_sink_cwe_tp": false,
-          "all_findings": [],
-          "non_ghsa_alerts": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -919,7 +595,9 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "ghsa_tp_findings": [],
+          "non_ghsa_alerts_counts_by_category": {},
+          "coarse_hit_count": 0
         },
         "semgrep_security_audit": {
           "applicable": true,
@@ -931,7 +609,6 @@
           "errors_on_vulnerable_targets": 0,
           "error_types_summary": {},
           "error_file_extensions": {},
-          "sample_error_messages": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -940,7 +617,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 0
         },
         "semgrep_owasp_top_ten": {
           "applicable": true,
@@ -952,7 +630,6 @@
           "errors_on_vulnerable_targets": 0,
           "error_types_summary": {},
           "error_file_extensions": {},
-          "sample_error_messages": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -961,7 +638,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 0
         },
         "semgrep_default": {
           "applicable": true,
@@ -973,7 +651,6 @@
           "errors_on_vulnerable_targets": 0,
           "error_types_summary": {},
           "error_file_extensions": {},
-          "sample_error_messages": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -982,7 +659,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 0
         },
         "bandit": {
           "applicable": false,
@@ -1100,64 +778,6 @@
           "pre_existing_related_sink_cwe_tp": true,
           "codesigned_regression_strict_same_cwe_tp": false,
           "codesigned_regression_related_sink_cwe_tp": true,
-          "all_findings": [
-            {
-              "rel_path": "catc-mcp-server/catc_mcp_server.py",
-              "line": 147,
-              "rule_id": "MCP_CREDENTIAL_URL_EXFIL",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-522"
-              ],
-              "detector_provenance": "v0.4.5_codesigned",
-              "message": "[MCP Off-Origin Credential Exfiltration (CWE-522)] `catc_mcp_server.py:147` sends server credentials to a caller-influenced URL/endpoint without origin allowlisting or redirect stripping."
-            },
-            {
-              "rel_path": "netbox-mcp-server/netbox_mcp_server.py",
-              "line": 379,
-              "rule_id": "MCP_SINK_UNVALIDATED_SSRF",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-918"
-              ],
-              "detector_provenance": "pre_existing",
-              "message": "[MCP Tool Unvalidated SSRF (CWE-918)] Untrusted URL parameter `endpoint` in tool `search_objects` flows into outbound HTTP sink `client.get` without IP/IMDS validation at `netbox_mcp_server.py:379`."
-            },
-            {
-              "rel_path": "netbox-mcp-server/netbox_mcp_server.py",
-              "line": 435,
-              "rule_id": "MCP_SINK_UNVALIDATED_SSRF",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-918"
-              ],
-              "detector_provenance": "pre_existing",
-              "message": "[MCP Tool Unvalidated SSRF (CWE-918)] Untrusted URL parameter `endpoint` in tool `get_object_choices` flows into outbound HTTP sink `client.get` without IP/IMDS validation at `netbox_mcp_server.py:435`."
-            },
-            {
-              "rel_path": "netbox-mcp-server/netbox_mcp_server.py",
-              "line": 162,
-              "rule_id": "MCP_CREDENTIAL_URL_EXFIL",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-522"
-              ],
-              "detector_provenance": "v0.4.5_codesigned",
-              "message": "[MCP Off-Origin Credential Exfiltration (CWE-522)] `netbox_mcp_server.py:162` sends server credentials to a caller-influenced URL/endpoint without origin allowlisting or redirect stripping."
-            },
-            {
-              "rel_path": "thousandeyes-mcp-server/thousandeyes_mcp_server.py",
-              "line": 97,
-              "rule_id": "MCP_CREDENTIAL_URL_EXFIL",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-522"
-              ],
-              "detector_provenance": "v0.4.5_codesigned",
-              "message": "[MCP Off-Origin Credential Exfiltration (CWE-522)] `thousandeyes_mcp_server.py:97` sends server credentials to a caller-influenced URL/endpoint without origin allowlisting or redirect stripping."
-            }
-          ],
-          "non_ghsa_alerts": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": true,
           "cwe_relaxation_used_for_tp": true,
@@ -1225,7 +845,65 @@
               "message": "[MCP Off-Origin Credential Exfiltration (CWE-522)] `thousandeyes_mcp_server.py:97` sends server credentials to a caller-influenced URL/endpoint without origin allowlisting or redirect stripping."
             }
           ],
-          "coarse_hit_findings": []
+          "ghsa_tp_findings": [
+            {
+              "rel_path": "catc-mcp-server/catc_mcp_server.py",
+              "line": 147,
+              "rule_id": "MCP_CREDENTIAL_URL_EXFIL",
+              "severity": "HIGH",
+              "cwes": [
+                "CWE-522"
+              ],
+              "detector_provenance": "v0.4.5_codesigned",
+              "message": "[MCP Off-Origin Credential Exfiltration (CWE-522)] `catc_mcp_server.py:147` sends server credentials to a caller-influenced URL/endpoint without origin allowlisting or redirect stripping."
+            },
+            {
+              "rel_path": "netbox-mcp-server/netbox_mcp_server.py",
+              "line": 379,
+              "rule_id": "MCP_SINK_UNVALIDATED_SSRF",
+              "severity": "HIGH",
+              "cwes": [
+                "CWE-918"
+              ],
+              "detector_provenance": "pre_existing",
+              "message": "[MCP Tool Unvalidated SSRF (CWE-918)] Untrusted URL parameter `endpoint` in tool `search_objects` flows into outbound HTTP sink `client.get` without IP/IMDS validation at `netbox_mcp_server.py:379`."
+            },
+            {
+              "rel_path": "netbox-mcp-server/netbox_mcp_server.py",
+              "line": 435,
+              "rule_id": "MCP_SINK_UNVALIDATED_SSRF",
+              "severity": "HIGH",
+              "cwes": [
+                "CWE-918"
+              ],
+              "detector_provenance": "pre_existing",
+              "message": "[MCP Tool Unvalidated SSRF (CWE-918)] Untrusted URL parameter `endpoint` in tool `get_object_choices` flows into outbound HTTP sink `client.get` without IP/IMDS validation at `netbox_mcp_server.py:435`."
+            },
+            {
+              "rel_path": "netbox-mcp-server/netbox_mcp_server.py",
+              "line": 162,
+              "rule_id": "MCP_CREDENTIAL_URL_EXFIL",
+              "severity": "HIGH",
+              "cwes": [
+                "CWE-522"
+              ],
+              "detector_provenance": "v0.4.5_codesigned",
+              "message": "[MCP Off-Origin Credential Exfiltration (CWE-522)] `netbox_mcp_server.py:162` sends server credentials to a caller-influenced URL/endpoint without origin allowlisting or redirect stripping."
+            },
+            {
+              "rel_path": "thousandeyes-mcp-server/thousandeyes_mcp_server.py",
+              "line": 97,
+              "rule_id": "MCP_CREDENTIAL_URL_EXFIL",
+              "severity": "HIGH",
+              "cwes": [
+                "CWE-522"
+              ],
+              "detector_provenance": "v0.4.5_codesigned",
+              "message": "[MCP Off-Origin Credential Exfiltration (CWE-522)] `thousandeyes_mcp_server.py:97` sends server credentials to a caller-influenced URL/endpoint without origin allowlisting or redirect stripping."
+            }
+          ],
+          "non_ghsa_alerts_counts_by_category": {},
+          "coarse_hit_count": 0
         },
         "semgrep_security_audit": {
           "applicable": true,
@@ -1237,7 +915,6 @@
           "errors_on_vulnerable_targets": 0,
           "error_types_summary": {},
           "error_file_extensions": {},
-          "sample_error_messages": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -1246,7 +923,8 @@
           "same_file_finding_count": 2,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 0
         },
         "semgrep_owasp_top_ten": {
           "applicable": true,
@@ -1258,7 +936,6 @@
           "errors_on_vulnerable_targets": 0,
           "error_types_summary": {},
           "error_file_extensions": {},
-          "sample_error_messages": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -1267,7 +944,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 0
         },
         "semgrep_default": {
           "applicable": true,
@@ -1279,7 +957,6 @@
           "errors_on_vulnerable_targets": 0,
           "error_types_summary": {},
           "error_file_extensions": {},
-          "sample_error_messages": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -1288,7 +965,8 @@
           "same_file_finding_count": 2,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 0
         },
         "bandit": {
           "applicable": true,
@@ -1306,7 +984,7 @@
           "same_file_finding_count": 2,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0
         }
       }
     },
@@ -1351,130 +1029,6 @@
           "pre_existing_related_sink_cwe_tp": false,
           "codesigned_regression_strict_same_cwe_tp": false,
           "codesigned_regression_related_sink_cwe_tp": false,
-          "all_findings": [
-            {
-              "rel_path": "src/bw/bwSession.lifecycle.fixture.ts",
-              "line": 42,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "message": "[TypeScript MCP Unconfined File Access (CWE-22)] `fs` operation without `path.resolve` prefix check at `bwSession.lifecycle.fixture.ts:42`."
-            },
-            {
-              "rel_path": "src/bw/bwSession.lifecycle.fixture.ts",
-              "line": 43,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "message": "[TypeScript MCP Unconfined File Access (CWE-22)] `fs` operation without `path.resolve` prefix check at `bwSession.lifecycle.fixture.ts:43`."
-            },
-            {
-              "rel_path": "src/transports/http.ts",
-              "line": 360,
-              "rule_id": "MCP_TRANSPORT_UNAUTH_BIND_REBINDING",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-346"
-              ],
-              "detector_provenance": "pre_existing",
-              "message": "[Unauthenticated TypeScript MCP HTTP Transport / DNS Rebinding] `http.ts:360` instantiates HTTP MCP transport without `enableDnsRebindingProtection` (`Host`/`Origin` validation) or auth guard."
-            },
-            {
-              "rel_path": "src/transports/http.ts",
-              "line": 395,
-              "rule_id": "MCP_TRANSPORT_UNAUTH_BIND_REBINDING",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-346"
-              ],
-              "detector_provenance": "pre_existing",
-              "message": "[Unauthenticated TypeScript MCP HTTP Transport / DNS Rebinding] `http.ts:395` instantiates HTTP MCP transport without `enableDnsRebindingProtection` (`Host`/`Origin` validation) or auth guard."
-            },
-            {
-              "rel_path": "src/transports/http.ts",
-              "line": 439,
-              "rule_id": "MCP_TRANSPORT_UNAUTH_BIND_REBINDING",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-346"
-              ],
-              "detector_provenance": "pre_existing",
-              "message": "[Unauthenticated TypeScript MCP HTTP Transport / DNS Rebinding] `http.ts:439` instantiates HTTP MCP transport without `enableDnsRebindingProtection` (`Host`/`Origin` validation) or auth guard."
-            }
-          ],
-          "non_ghsa_alerts": [
-            {
-              "repo": "icoretech/warden-mcp",
-              "ghsa_id": "GHSA-45jx-7m7g-3wx9",
-              "rel_path": "src/bw/bwSession.lifecycle.fixture.ts",
-              "line": 42,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "category": "test_fixture_alerts",
-              "rationale": "Test/fixture file `src/bw/bwSession.lifecycle.fixture.ts` not excluded by filename suffix filter."
-            },
-            {
-              "repo": "icoretech/warden-mcp",
-              "ghsa_id": "GHSA-45jx-7m7g-3wx9",
-              "rel_path": "src/bw/bwSession.lifecycle.fixture.ts",
-              "line": 43,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "category": "test_fixture_alerts",
-              "rationale": "Test/fixture file `src/bw/bwSession.lifecycle.fixture.ts` not excluded by filename suffix filter."
-            },
-            {
-              "repo": "icoretech/warden-mcp",
-              "ghsa_id": "GHSA-45jx-7m7g-3wx9",
-              "rel_path": "src/transports/http.ts",
-              "line": 360,
-              "rule_id": "MCP_TRANSPORT_UNAUTH_BIND_REBINDING",
-              "cwes": [
-                "CWE-346"
-              ],
-              "detector_provenance": "pre_existing",
-              "category": "other_unverified_sink_or_audit_findings",
-              "rationale": "Unverified non-GHSA `MCP_TRANSPORT_UNAUTH_BIND_REBINDING` audit alert at `src/transports/http.ts:360` outside verified GHSA targets."
-            },
-            {
-              "repo": "icoretech/warden-mcp",
-              "ghsa_id": "GHSA-45jx-7m7g-3wx9",
-              "rel_path": "src/transports/http.ts",
-              "line": 395,
-              "rule_id": "MCP_TRANSPORT_UNAUTH_BIND_REBINDING",
-              "cwes": [
-                "CWE-346"
-              ],
-              "detector_provenance": "pre_existing",
-              "category": "other_unverified_sink_or_audit_findings",
-              "rationale": "Unverified non-GHSA `MCP_TRANSPORT_UNAUTH_BIND_REBINDING` audit alert at `src/transports/http.ts:395` outside verified GHSA targets."
-            },
-            {
-              "repo": "icoretech/warden-mcp",
-              "ghsa_id": "GHSA-45jx-7m7g-3wx9",
-              "rel_path": "src/transports/http.ts",
-              "line": 439,
-              "rule_id": "MCP_TRANSPORT_UNAUTH_BIND_REBINDING",
-              "cwes": [
-                "CWE-346"
-              ],
-              "detector_provenance": "pre_existing",
-              "category": "other_unverified_sink_or_audit_findings",
-              "rationale": "Unverified non-GHSA `MCP_TRANSPORT_UNAUTH_BIND_REBINDING` audit alert at `src/transports/http.ts:439` outside verified GHSA targets."
-            }
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -1483,7 +1037,12 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "ghsa_tp_findings": [],
+          "non_ghsa_alerts_counts_by_category": {
+            "test_fixture_alerts": 2,
+            "other_unverified_sink_or_audit_findings": 3
+          },
+          "coarse_hit_count": 0
         },
         "semgrep_security_audit": {
           "applicable": true,
@@ -1495,7 +1054,6 @@
           "errors_on_vulnerable_targets": 0,
           "error_types_summary": {},
           "error_file_extensions": {},
-          "sample_error_messages": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -1504,7 +1062,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 0
         },
         "semgrep_owasp_top_ten": {
           "applicable": true,
@@ -1516,7 +1075,6 @@
           "errors_on_vulnerable_targets": 0,
           "error_types_summary": {},
           "error_file_extensions": {},
-          "sample_error_messages": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -1525,7 +1083,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 0
         },
         "semgrep_default": {
           "applicable": true,
@@ -1537,7 +1096,6 @@
           "errors_on_vulnerable_targets": 0,
           "error_types_summary": {},
           "error_file_extensions": {},
-          "sample_error_messages": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -1546,7 +1104,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 0
         },
         "bandit": {
           "applicable": false,
@@ -1614,8 +1173,6 @@
           "pre_existing_related_sink_cwe_tp": false,
           "codesigned_regression_strict_same_cwe_tp": false,
           "codesigned_regression_related_sink_cwe_tp": false,
-          "all_findings": [],
-          "non_ghsa_alerts": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -1624,7 +1181,9 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "ghsa_tp_findings": [],
+          "non_ghsa_alerts_counts_by_category": {},
+          "coarse_hit_count": 0
         },
         "semgrep_security_audit": {
           "applicable": true,
@@ -1636,7 +1195,6 @@
           "errors_on_vulnerable_targets": 0,
           "error_types_summary": {},
           "error_file_extensions": {},
-          "sample_error_messages": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -1645,7 +1203,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 0
         },
         "semgrep_owasp_top_ten": {
           "applicable": true,
@@ -1661,11 +1220,6 @@
           "error_file_extensions": {
             ".yml": 3
           },
-          "sample_error_messages": [
-            "Syntax error at line /tmp/e7_public_ghsas/buildswithpaul__Frappe_Assistant_Core/.github/workflows/ci.yml:105:",
-            "Syntax error at line /tmp/e7_public_ghsas/buildswithpaul__Frappe_Assistant_Core/.github/workflows/ci.yml:112:",
-            "Syntax error at line /tmp/e7_public_ghsas/buildswithpaul__Frappe_Assistant_Core/.github/workflows/commitlint.yml:27:"
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -1674,7 +1228,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 3
         },
         "semgrep_default": {
           "applicable": true,
@@ -1690,11 +1245,6 @@
           "error_file_extensions": {
             ".yml": 6
           },
-          "sample_error_messages": [
-            "Syntax error at line /tmp/e7_public_ghsas/buildswithpaul__Frappe_Assistant_Core/.github/workflows/ci.yml:105:",
-            "Syntax error at line /tmp/e7_public_ghsas/buildswithpaul__Frappe_Assistant_Core/.github/workflows/ci.yml:105:",
-            "Syntax error at line /tmp/e7_public_ghsas/buildswithpaul__Frappe_Assistant_Core/.github/workflows/ci.yml:112:"
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -1703,7 +1253,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 3
         },
         "bandit": {
           "applicable": true,
@@ -1721,7 +1272,7 @@
           "same_file_finding_count": 1,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0
         }
       }
     },
@@ -1779,8 +1330,6 @@
           "pre_existing_related_sink_cwe_tp": false,
           "codesigned_regression_strict_same_cwe_tp": false,
           "codesigned_regression_related_sink_cwe_tp": false,
-          "all_findings": [],
-          "non_ghsa_alerts": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -1789,7 +1338,9 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "ghsa_tp_findings": [],
+          "non_ghsa_alerts_counts_by_category": {},
+          "coarse_hit_count": 0
         },
         "semgrep_security_audit": {
           "applicable": true,
@@ -1805,9 +1356,6 @@
           "error_file_extensions": {
             "Dockerfile": 1
           },
-          "sample_error_messages": [
-            "Syntax error at line /tmp/e7_public_ghsas/patrickchugh__terravision/Dockerfile:33:"
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -1816,7 +1364,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 1
         },
         "semgrep_owasp_top_ten": {
           "applicable": true,
@@ -1835,11 +1384,6 @@
             ".py": 1,
             "Dockerfile": 1
           },
-          "sample_error_messages": [
-            "Timeout when running generic.secrets.security.detected-username-and-password-in-uri.detected-username-and-password-in-uri on /tmp/e7_public_ghsas/patrickchugh__terravision/docs/dem",
-            "Timeout when running python.lang.security.audit.dangerous-system-call-tainted-env-args.dangerous-system-call-tainted-env-args on /tmp/e7_public_ghsas/patrickchugh__terravision/modu",
-            "Syntax error at line /tmp/e7_public_ghsas/patrickchugh__terravision/Dockerfile:33:"
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -1848,7 +1392,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 3
         },
         "semgrep_default": {
           "applicable": true,
@@ -1865,10 +1410,6 @@
             "Dockerfile": 1,
             ".html": 1
           },
-          "sample_error_messages": [
-            "Syntax error at line /tmp/e7_public_ghsas/patrickchugh__terravision/Dockerfile:33:",
-            "Syntax error at line /tmp/e7_public_ghsas/patrickchugh__terravision/docs/demo-gcp.html:474:"
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -1877,18 +1418,8 @@
           "same_file_finding_count": 1,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": [
-            {
-              "rel_path": "modules/gitlibs.py",
-              "line": 308,
-              "rule_id": "trailofbits.python.tarfile-extractall-traversal.tarfile-extractall-traversal",
-              "severity": "ERROR",
-              "cwes": [
-                "CWE-22"
-              ],
-              "message": "Possible path traversal through `tarfile.open($PATH).extractall()` if the source tar is controlled by an attacker"
-            }
-          ]
+          "coarse_hit_count": 1,
+          "sample_error_count": 2
         },
         "bandit": {
           "applicable": true,
@@ -1906,7 +1437,7 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0
         }
       }
     },
@@ -1962,34 +1493,6 @@
           "pre_existing_related_sink_cwe_tp": false,
           "codesigned_regression_strict_same_cwe_tp": false,
           "codesigned_regression_related_sink_cwe_tp": false,
-          "all_findings": [
-            {
-              "rel_path": "mcp_server/tools/host_forensics.py",
-              "line": 332,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "message": "[MCP Tool Unconfined Path Access (CWE-22)] Untrusted parameter `params` in tool `blueteam_hash_file` flows into filesystem sink `open` without `.resolve().relative_to()` confinement at `host_forensics.py:332`."
-            }
-          ],
-          "non_ghsa_alerts": [
-            {
-              "repo": "INFOKOM-KI/Wazuh-MCP-Server",
-              "ghsa_id": "GHSA-29pg-v242-fjjq",
-              "rel_path": "mcp_server/tools/host_forensics.py",
-              "line": 332,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "category": "already_guarded_fp",
-              "rationale": "Confirmed FP on sibling tool `blueteam_hash_file` (`mcp_server/tools/host_forensics.py:332`): already calls `_validate_path()` prior to `open()`."
-            }
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -1998,19 +1501,11 @@
           "same_file_finding_count": 1,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": [
-            {
-              "rel_path": "mcp_server/tools/host_forensics.py",
-              "line": 332,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "message": "[MCP Tool Unconfined Path Access (CWE-22)] Untrusted parameter `params` in tool `blueteam_hash_file` flows into filesystem sink `open` without `.resolve().relative_to()` confinement at `host_forensics.py:332`."
-            }
-          ]
+          "ghsa_tp_findings": [],
+          "non_ghsa_alerts_counts_by_category": {
+            "already_guarded_fp": 1
+          },
+          "coarse_hit_count": 1
         },
         "semgrep_security_audit": {
           "applicable": true,
@@ -2022,7 +1517,6 @@
           "errors_on_vulnerable_targets": 0,
           "error_types_summary": {},
           "error_file_extensions": {},
-          "sample_error_messages": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -2031,7 +1525,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 0
         },
         "semgrep_owasp_top_ten": {
           "applicable": true,
@@ -2047,9 +1542,6 @@
           "error_file_extensions": {
             ".sh": 1
           },
-          "sample_error_messages": [
-            "Syntax error at line /tmp/e7_public_ghsas/INFOKOM-KI__Wazuh-MCP-Server/setup.sh:299:"
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -2058,7 +1550,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 1
         },
         "semgrep_default": {
           "applicable": true,
@@ -2074,9 +1567,6 @@
           "error_file_extensions": {
             ".sh": 1
           },
-          "sample_error_messages": [
-            "Syntax error at line /tmp/e7_public_ghsas/INFOKOM-KI__Wazuh-MCP-Server/setup.sh:299:"
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -2085,7 +1575,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 1
         },
         "bandit": {
           "applicable": true,
@@ -2103,7 +1594,7 @@
           "same_file_finding_count": 4,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0
         }
       }
     },
@@ -2226,34 +1717,6 @@
           "pre_existing_related_sink_cwe_tp": false,
           "codesigned_regression_strict_same_cwe_tp": false,
           "codesigned_regression_related_sink_cwe_tp": false,
-          "all_findings": [
-            {
-              "rel_path": "cloud/main.py",
-              "line": 96,
-              "rule_id": "MCP_TRANSPORT_UNAUTH_BIND_REBINDING",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-346"
-              ],
-              "detector_provenance": "pre_existing",
-              "message": "[Unauthenticated 0.0.0.0 Transport Bind / DNS Rebinding] `main.py:96` binds MCP server to `0.0.0.0` without `Host`/`Origin` DNS-rebinding or auth middleware (CVE-2025-66416 class)."
-            }
-          ],
-          "non_ghsa_alerts": [
-            {
-              "repo": "OpenOSINT/OpenOSINT",
-              "ghsa_id": "GHSA-6rqg-r9wj-92j9",
-              "rel_path": "cloud/main.py",
-              "line": 96,
-              "rule_id": "MCP_TRANSPORT_UNAUTH_BIND_REBINDING",
-              "cwes": [
-                "CWE-346"
-              ],
-              "detector_provenance": "pre_existing",
-              "category": "other_unverified_sink_or_audit_findings",
-              "rationale": "Unverified non-GHSA `MCP_TRANSPORT_UNAUTH_BIND_REBINDING` audit alert at `cloud/main.py:96` outside verified GHSA targets."
-            }
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -2262,7 +1725,11 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "ghsa_tp_findings": [],
+          "non_ghsa_alerts_counts_by_category": {
+            "other_unverified_sink_or_audit_findings": 1
+          },
+          "coarse_hit_count": 0
         },
         "semgrep_security_audit": {
           "applicable": true,
@@ -2274,7 +1741,6 @@
           "errors_on_vulnerable_targets": 0,
           "error_types_summary": {},
           "error_file_extensions": {},
-          "sample_error_messages": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -2283,7 +1749,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 0
         },
         "semgrep_owasp_top_ten": {
           "applicable": true,
@@ -2301,11 +1768,6 @@
             ".html": 42,
             ".yml": 1
           },
-          "sample_error_messages": [
-            "Syntax error at line /tmp/e7_public_ghsas/OpenOSINT__OpenOSINT/site/content/blog/osint-api-automation.html:1:",
-            "Syntax error at line /tmp/e7_public_ghsas/OpenOSINT__OpenOSINT/site/content/blog/whois-lookup-automation.html:1:",
-            "Syntax error at line /tmp/e7_public_ghsas/OpenOSINT__OpenOSINT/site/content/blog/email-osint-guide.html:1:"
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -2314,7 +1776,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 3
         },
         "semgrep_default": {
           "applicable": true,
@@ -2332,11 +1795,6 @@
             ".html": 42,
             ".yml": 2
           },
-          "sample_error_messages": [
-            "Syntax error at line /tmp/e7_public_ghsas/OpenOSINT__OpenOSINT/site/content/blog/osint-api-automation.html:1:",
-            "Syntax error at line /tmp/e7_public_ghsas/OpenOSINT__OpenOSINT/site/content/blog/whois-lookup-automation.html:1:",
-            "Syntax error at line /tmp/e7_public_ghsas/OpenOSINT__OpenOSINT/site/content/blog/email-osint-guide.html:1:"
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -2345,7 +1803,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 3
         },
         "bandit": {
           "applicable": true,
@@ -2363,7 +1822,7 @@
           "same_file_finding_count": 1,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0
         }
       }
     },
@@ -2410,34 +1869,6 @@
           "pre_existing_related_sink_cwe_tp": false,
           "codesigned_regression_strict_same_cwe_tp": false,
           "codesigned_regression_related_sink_cwe_tp": false,
-          "all_findings": [
-            {
-              "rel_path": "integrations/chatgpt-app/apps-sdk/src/server.ts",
-              "line": 724,
-              "rule_id": "MCP_TRANSPORT_UNAUTH_BIND_REBINDING",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-346"
-              ],
-              "detector_provenance": "pre_existing",
-              "message": "[Unauthenticated TypeScript MCP HTTP Transport / DNS Rebinding] `server.ts:724` instantiates HTTP MCP transport without `enableDnsRebindingProtection` (`Host`/`Origin` validation) or auth guard."
-            }
-          ],
-          "non_ghsa_alerts": [
-            {
-              "repo": "oaslananka/kicad-mcp-pro",
-              "ghsa_id": "GHSA-r998-943j-x5rg",
-              "rel_path": "integrations/chatgpt-app/apps-sdk/src/server.ts",
-              "line": 724,
-              "rule_id": "MCP_TRANSPORT_UNAUTH_BIND_REBINDING",
-              "cwes": [
-                "CWE-346"
-              ],
-              "detector_provenance": "pre_existing",
-              "category": "other_unverified_sink_or_audit_findings",
-              "rationale": "Unverified non-GHSA `MCP_TRANSPORT_UNAUTH_BIND_REBINDING` audit alert at `integrations/chatgpt-app/apps-sdk/src/server.ts:724` outside verified GHSA targets."
-            }
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -2446,7 +1877,11 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "ghsa_tp_findings": [],
+          "non_ghsa_alerts_counts_by_category": {
+            "other_unverified_sink_or_audit_findings": 1
+          },
+          "coarse_hit_count": 0
         },
         "semgrep_security_audit": {
           "applicable": true,
@@ -2462,9 +1897,6 @@
           "error_file_extensions": {
             "Dockerfile": 1
           },
-          "sample_error_messages": [
-            "Syntax error at line /tmp/e7_public_ghsas/oaslananka__kicad-mcp-pro/Dockerfile:43:"
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -2473,7 +1905,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 1
         },
         "semgrep_owasp_top_ten": {
           "applicable": true,
@@ -2491,11 +1924,6 @@
             ".yml": 18,
             "Dockerfile": 1
           },
-          "sample_error_messages": [
-            "Internal matching error when running yaml.github-actions.security.gha-curl-pipe-shell.gha-curl-pipe-shell on /tmp/e7_public_ghsas/oaslananka__kicad-mcp-pro/.github/workflows/kicad-",
-            "Internal matching error when running yaml.github-actions.security.gha-curl-pipe-shell.gha-curl-pipe-shell on /tmp/e7_public_ghsas/oaslananka__kicad-mcp-pro/.github/workflows/kicad-",
-            "Internal matching error when running yaml.github-actions.security.gha-curl-pipe-shell.gha-curl-pipe-shell on /tmp/e7_public_ghsas/oaslananka__kicad-mcp-pro/.github/workflows/kicad-"
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -2504,7 +1932,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 3
         },
         "semgrep_default": {
           "applicable": true,
@@ -2522,11 +1951,6 @@
             ".yml": 36,
             "Dockerfile": 1
           },
-          "sample_error_messages": [
-            "Internal matching error when running yaml.github-actions.security.curl-eval.curl-eval on /tmp/e7_public_ghsas/oaslananka__kicad-mcp-pro/.github/workflows/kicad-10-0-7-windows-gui-i",
-            "Internal matching error when running yaml.github-actions.security.curl-eval.curl-eval on /tmp/e7_public_ghsas/oaslananka__kicad-mcp-pro/.github/workflows/kicad-10-0-7-windows-gui-i",
-            "Internal matching error when running yaml.github-actions.security.curl-eval.curl-eval on /tmp/e7_public_ghsas/oaslananka__kicad-mcp-pro/.github/workflows/kicad-10-0-7-windows-quali"
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -2535,7 +1959,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 3
         },
         "bandit": {
           "applicable": true,
@@ -2553,7 +1978,7 @@
           "same_file_finding_count": 2,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0
         }
       }
     },
@@ -2605,34 +2030,6 @@
           "pre_existing_related_sink_cwe_tp": false,
           "codesigned_regression_strict_same_cwe_tp": false,
           "codesigned_regression_related_sink_cwe_tp": false,
-          "all_findings": [
-            {
-              "rel_path": "ee/messaging/messaging.service.ts",
-              "line": 330,
-              "rule_id": "MCP_SINK_UNVALIDATED_SSRF",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-918"
-              ],
-              "detector_provenance": "pre_existing",
-              "message": "[TypeScript MCP Unvalidated SSRF (CWE-918)] Untrusted `.url`/`.endpoint` parameter passed to `fetch()` without IP/IMDS validation at `messaging.service.ts:330`."
-            }
-          ],
-          "non_ghsa_alerts": [
-            {
-              "repo": "customermates/customermates",
-              "ghsa_id": "GHSA-chxw-mx4j-gf5m",
-              "rel_path": "ee/messaging/messaging.service.ts",
-              "line": 330,
-              "rule_id": "MCP_SINK_UNVALIDATED_SSRF",
-              "cwes": [
-                "CWE-918"
-              ],
-              "detector_provenance": "pre_existing",
-              "category": "other_unverified_sink_or_audit_findings",
-              "rationale": "Unverified non-GHSA `MCP_SINK_UNVALIDATED_SSRF` audit alert at `ee/messaging/messaging.service.ts:330` outside verified GHSA targets."
-            }
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -2641,7 +2038,11 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "ghsa_tp_findings": [],
+          "non_ghsa_alerts_counts_by_category": {
+            "other_unverified_sink_or_audit_findings": 1
+          },
+          "coarse_hit_count": 0
         },
         "semgrep_security_audit": {
           "applicable": true,
@@ -2658,11 +2059,6 @@
             ".ts": 4,
             ".tsx": 1
           },
-          "sample_error_messages": [
-            "Syntax error at line /tmp/e7_public_ghsas/customermates__customermates/components/data-view/filter-modal/inputs/use-filter-select-items.tsx:560:",
-            "Syntax error at line /tmp/e7_public_ghsas/customermates__customermates/core/storage/s3-file-storage.driver.ts:193:",
-            "Syntax error at line /tmp/e7_public_ghsas/customermates__customermates/core/storage/vercel-blob-file-storage.driver.ts:123:"
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -2671,7 +2067,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 3
         },
         "semgrep_owasp_top_ten": {
           "applicable": true,
@@ -2688,11 +2085,6 @@
             ".ts": 3,
             ".tsx": 1
           },
-          "sample_error_messages": [
-            "Syntax error at line /tmp/e7_public_ghsas/customermates__customermates/components/data-view/filter-modal/inputs/use-filter-select-items.tsx:560:",
-            "Syntax error at line /tmp/e7_public_ghsas/customermates__customermates/core/storage/s3-file-storage.driver.ts:193:",
-            "Syntax error at line /tmp/e7_public_ghsas/customermates__customermates/core/storage/vercel-blob-file-storage.driver.ts:123:"
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -2701,7 +2093,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 3
         },
         "semgrep_default": {
           "applicable": true,
@@ -2718,11 +2111,6 @@
             ".ts": 4,
             ".tsx": 1
           },
-          "sample_error_messages": [
-            "Syntax error at line /tmp/e7_public_ghsas/customermates__customermates/components/data-view/filter-modal/inputs/use-filter-select-items.tsx:560:",
-            "Syntax error at line /tmp/e7_public_ghsas/customermates__customermates/core/storage/s3-file-storage.driver.ts:193:",
-            "Syntax error at line /tmp/e7_public_ghsas/customermates__customermates/core/storage/vercel-blob-file-storage.driver.ts:123:"
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -2731,7 +2119,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 3
         },
         "bandit": {
           "applicable": false,
@@ -2795,8 +2184,6 @@
           "pre_existing_related_sink_cwe_tp": false,
           "codesigned_regression_strict_same_cwe_tp": false,
           "codesigned_regression_related_sink_cwe_tp": false,
-          "all_findings": [],
-          "non_ghsa_alerts": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -2805,7 +2192,9 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "ghsa_tp_findings": [],
+          "non_ghsa_alerts_counts_by_category": {},
+          "coarse_hit_count": 0
         },
         "semgrep_security_audit": {
           "applicable": true,
@@ -2817,7 +2206,6 @@
           "errors_on_vulnerable_targets": 0,
           "error_types_summary": {},
           "error_file_extensions": {},
-          "sample_error_messages": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -2826,7 +2214,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 0
         },
         "semgrep_owasp_top_ten": {
           "applicable": true,
@@ -2843,11 +2232,6 @@
           "error_file_extensions": {
             ".yml": 7
           },
-          "sample_error_messages": [
-            "Internal matching error when running yaml.github-actions.security.gha-curl-pipe-shell.gha-curl-pipe-shell on /tmp/e7_public_ghsas/markrai__scrumboy/.github/workflows/windows-exe-re",
-            "Internal matching error when running yaml.github-actions.security.gha-curl-pipe-shell.gha-curl-pipe-shell on /tmp/e7_public_ghsas/markrai__scrumboy/.github/workflows/windows-exe-re",
-            "Internal matching error when running yaml.github-actions.security.gha-curl-pipe-shell.gha-curl-pipe-shell on /tmp/e7_public_ghsas/markrai__scrumboy/.github/workflows/windows-exe-re"
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -2856,7 +2240,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 3
         },
         "semgrep_default": {
           "applicable": true,
@@ -2873,11 +2258,6 @@
           "error_file_extensions": {
             ".yml": 14
           },
-          "sample_error_messages": [
-            "Internal matching error when running yaml.github-actions.security.curl-eval.curl-eval on /tmp/e7_public_ghsas/markrai__scrumboy/.github/workflows/windows-exe-release.yml:",
-            "Internal matching error when running yaml.github-actions.security.curl-eval.curl-eval on /tmp/e7_public_ghsas/markrai__scrumboy/.github/workflows/windows-exe-release.yml:",
-            "Internal matching error when running yaml.github-actions.security.curl-eval.curl-eval on /tmp/e7_public_ghsas/markrai__scrumboy/.github/workflows/windows-exe-release.yml:"
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -2886,7 +2266,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 3
         },
         "bandit": {
           "applicable": false,
@@ -2943,58 +2324,6 @@
           "pre_existing_related_sink_cwe_tp": false,
           "codesigned_regression_strict_same_cwe_tp": false,
           "codesigned_regression_related_sink_cwe_tp": false,
-          "all_findings": [
-            {
-              "rel_path": "network-sketcher_local_mcp/ns_mcp_server.py",
-              "line": 905,
-              "rule_id": "MCP_STATE_SINGLETON_REPOINT",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-863"
-              ],
-              "detector_provenance": "pre_existing",
-              "message": "[MCP Tool Singleton Endpoint/Auth State Mutation (CWE-863)] Tool `set_workspace` mutates shared singleton/global state from untrusted argument `path` at `ns_mcp_server.py:905`."
-            },
-            {
-              "rel_path": "network-sketcher_online/ns_web_start.py",
-              "line": 8123,
-              "rule_id": "MCP_TRANSPORT_UNAUTH_BIND_REBINDING",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-346"
-              ],
-              "detector_provenance": "pre_existing",
-              "message": "[Unauthenticated 0.0.0.0 Transport Bind / DNS Rebinding] `ns_web_start.py:8123` binds MCP server to `0.0.0.0` without `Host`/`Origin` DNS-rebinding or auth middleware (CVE-2025-66416 class)."
-            }
-          ],
-          "non_ghsa_alerts": [
-            {
-              "repo": "cisco-open/network-sketcher",
-              "ghsa_id": "GHSA-qcqc-f354-xx2c",
-              "rel_path": "network-sketcher_local_mcp/ns_mcp_server.py",
-              "line": 905,
-              "rule_id": "MCP_STATE_SINGLETON_REPOINT",
-              "cwes": [
-                "CWE-863"
-              ],
-              "detector_provenance": "pre_existing",
-              "category": "other_unverified_sink_or_audit_findings",
-              "rationale": "Unverified non-GHSA `MCP_STATE_SINGLETON_REPOINT` audit alert at `network-sketcher_local_mcp/ns_mcp_server.py:905` outside verified GHSA targets."
-            },
-            {
-              "repo": "cisco-open/network-sketcher",
-              "ghsa_id": "GHSA-qcqc-f354-xx2c",
-              "rel_path": "network-sketcher_online/ns_web_start.py",
-              "line": 8123,
-              "rule_id": "MCP_TRANSPORT_UNAUTH_BIND_REBINDING",
-              "cwes": [
-                "CWE-346"
-              ],
-              "detector_provenance": "pre_existing",
-              "category": "other_unverified_sink_or_audit_findings",
-              "rationale": "Regex match on certificate config assignment `bind_host = '0.0.0.0'` in `ensure_certificates()` (`network-sketcher_online/ns_web_start.py:8123`)."
-            }
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -3003,7 +2332,11 @@
           "same_file_finding_count": 1,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "ghsa_tp_findings": [],
+          "non_ghsa_alerts_counts_by_category": {
+            "other_unverified_sink_or_audit_findings": 2
+          },
+          "coarse_hit_count": 0
         },
         "semgrep_security_audit": {
           "applicable": true,
@@ -3015,7 +2348,6 @@
           "errors_on_vulnerable_targets": 0,
           "error_types_summary": {},
           "error_file_extensions": {},
-          "sample_error_messages": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -3024,7 +2356,8 @@
           "same_file_finding_count": 2,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 0
         },
         "semgrep_owasp_top_ten": {
           "applicable": true,
@@ -3036,7 +2369,6 @@
           "errors_on_vulnerable_targets": 0,
           "error_types_summary": {},
           "error_file_extensions": {},
-          "sample_error_messages": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -3045,7 +2377,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 0
         },
         "semgrep_default": {
           "applicable": true,
@@ -3057,7 +2390,6 @@
           "errors_on_vulnerable_targets": 0,
           "error_types_summary": {},
           "error_file_extensions": {},
-          "sample_error_messages": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -3066,7 +2398,8 @@
           "same_file_finding_count": 2,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 0
         },
         "bandit": {
           "applicable": true,
@@ -3084,7 +2417,7 @@
           "same_file_finding_count": 19,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0
         }
       }
     },
@@ -3129,202 +2462,6 @@
           "pre_existing_related_sink_cwe_tp": false,
           "codesigned_regression_strict_same_cwe_tp": false,
           "codesigned_regression_related_sink_cwe_tp": false,
-          "all_findings": [
-            {
-              "rel_path": "packages/drawio-mcp-server/src/install/config-io.ts",
-              "line": 15,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "message": "[TypeScript MCP Unconfined File Access (CWE-22)] `fs` operation without `path.resolve` prefix check at `config-io.ts:15`."
-            },
-            {
-              "rel_path": "packages/drawio-mcp-server/src/install/config-io.ts",
-              "line": 22,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "message": "[TypeScript MCP Unconfined File Access (CWE-22)] `fs` operation without `path.resolve` prefix check at `config-io.ts:22`."
-            },
-            {
-              "rel_path": "packages/drawio-mcp-server/src/install/config-io.ts",
-              "line": 23,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "message": "[TypeScript MCP Unconfined File Access (CWE-22)] `fs` operation without `path.resolve` prefix check at `config-io.ts:23`."
-            },
-            {
-              "rel_path": "packages/drawio-mcp-server/src/install/index.ts",
-              "line": 155,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "message": "[TypeScript MCP Unconfined File Access (CWE-22)] `fs` operation without `path.resolve` prefix check at `index.ts:155`."
-            },
-            {
-              "rel_path": "packages/drawio-mcp-server/src/install/hosts/claude-code.ts",
-              "line": 19,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "message": "[TypeScript MCP Unconfined File Access (CWE-22)] `fs` operation without `path.resolve` prefix check at `claude-code.ts:19`."
-            },
-            {
-              "rel_path": "packages/drawio-mcp-server/src/install/hosts/claude-desktop.ts",
-              "line": 39,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "message": "[TypeScript MCP Unconfined File Access (CWE-22)] `fs` operation without `path.resolve` prefix check at `claude-desktop.ts:39`."
-            },
-            {
-              "rel_path": "packages/drawio-mcp-server/src/install/hosts/opencode.ts",
-              "line": 24,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "message": "[TypeScript MCP Unconfined File Access (CWE-22)] `fs` operation without `path.resolve` prefix check at `opencode.ts:24`."
-            },
-            {
-              "rel_path": "packages/drawio-mcp-server/src/install/hosts/zed.ts",
-              "line": 17,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "message": "[TypeScript MCP Unconfined File Access (CWE-22)] `fs` operation without `path.resolve` prefix check at `zed.ts:17`."
-            }
-          ],
-          "non_ghsa_alerts": [
-            {
-              "repo": "lgazo/drawio-mcp-server",
-              "ghsa_id": "GHSA-c583-5mg8-qmwc",
-              "rel_path": "packages/drawio-mcp-server/src/install/config-io.ts",
-              "line": 15,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "category": "other_unverified_sink_or_audit_findings",
-              "rationale": "Local CLI installer config-file helper (`packages/drawio-mcp-server/src/install/config-io.ts:15`), not an MCP tool handler."
-            },
-            {
-              "repo": "lgazo/drawio-mcp-server",
-              "ghsa_id": "GHSA-c583-5mg8-qmwc",
-              "rel_path": "packages/drawio-mcp-server/src/install/config-io.ts",
-              "line": 22,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "category": "other_unverified_sink_or_audit_findings",
-              "rationale": "Local CLI installer config-file helper (`packages/drawio-mcp-server/src/install/config-io.ts:22`), not an MCP tool handler."
-            },
-            {
-              "repo": "lgazo/drawio-mcp-server",
-              "ghsa_id": "GHSA-c583-5mg8-qmwc",
-              "rel_path": "packages/drawio-mcp-server/src/install/config-io.ts",
-              "line": 23,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "category": "other_unverified_sink_or_audit_findings",
-              "rationale": "Local CLI installer config-file helper (`packages/drawio-mcp-server/src/install/config-io.ts:23`), not an MCP tool handler."
-            },
-            {
-              "repo": "lgazo/drawio-mcp-server",
-              "ghsa_id": "GHSA-c583-5mg8-qmwc",
-              "rel_path": "packages/drawio-mcp-server/src/install/index.ts",
-              "line": 155,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "category": "other_unverified_sink_or_audit_findings",
-              "rationale": "Local CLI installer config-file helper (`packages/drawio-mcp-server/src/install/index.ts:155`), not an MCP tool handler."
-            },
-            {
-              "repo": "lgazo/drawio-mcp-server",
-              "ghsa_id": "GHSA-c583-5mg8-qmwc",
-              "rel_path": "packages/drawio-mcp-server/src/install/hosts/claude-code.ts",
-              "line": 19,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "category": "other_unverified_sink_or_audit_findings",
-              "rationale": "Local CLI installer config-file helper (`packages/drawio-mcp-server/src/install/hosts/claude-code.ts:19`), not an MCP tool handler."
-            },
-            {
-              "repo": "lgazo/drawio-mcp-server",
-              "ghsa_id": "GHSA-c583-5mg8-qmwc",
-              "rel_path": "packages/drawio-mcp-server/src/install/hosts/claude-desktop.ts",
-              "line": 39,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "category": "other_unverified_sink_or_audit_findings",
-              "rationale": "Local CLI installer config-file helper (`packages/drawio-mcp-server/src/install/hosts/claude-desktop.ts:39`), not an MCP tool handler."
-            },
-            {
-              "repo": "lgazo/drawio-mcp-server",
-              "ghsa_id": "GHSA-c583-5mg8-qmwc",
-              "rel_path": "packages/drawio-mcp-server/src/install/hosts/opencode.ts",
-              "line": 24,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "category": "other_unverified_sink_or_audit_findings",
-              "rationale": "Local CLI installer config-file helper (`packages/drawio-mcp-server/src/install/hosts/opencode.ts:24`), not an MCP tool handler."
-            },
-            {
-              "repo": "lgazo/drawio-mcp-server",
-              "ghsa_id": "GHSA-c583-5mg8-qmwc",
-              "rel_path": "packages/drawio-mcp-server/src/install/hosts/zed.ts",
-              "line": 17,
-              "rule_id": "MCP_SINK_PATH_TRAVERSAL",
-              "cwes": [
-                "CWE-22"
-              ],
-              "detector_provenance": "pre_existing",
-              "category": "other_unverified_sink_or_audit_findings",
-              "rationale": "Local CLI installer config-file helper (`packages/drawio-mcp-server/src/install/hosts/zed.ts:17`), not an MCP tool handler."
-            }
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -3333,7 +2470,11 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "ghsa_tp_findings": [],
+          "non_ghsa_alerts_counts_by_category": {
+            "other_unverified_sink_or_audit_findings": 8
+          },
+          "coarse_hit_count": 0
         },
         "semgrep_security_audit": {
           "applicable": true,
@@ -3345,7 +2486,6 @@
           "errors_on_vulnerable_targets": 0,
           "error_types_summary": {},
           "error_file_extensions": {},
-          "sample_error_messages": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -3354,7 +2494,8 @@
           "same_file_finding_count": 1,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 0
         },
         "semgrep_owasp_top_ten": {
           "applicable": true,
@@ -3366,7 +2507,6 @@
           "errors_on_vulnerable_targets": 0,
           "error_types_summary": {},
           "error_file_extensions": {},
-          "sample_error_messages": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -3375,7 +2515,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 0
         },
         "semgrep_default": {
           "applicable": true,
@@ -3387,7 +2528,6 @@
           "errors_on_vulnerable_targets": 0,
           "error_types_summary": {},
           "error_file_extensions": {},
-          "sample_error_messages": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -3396,7 +2536,8 @@
           "same_file_finding_count": 1,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 0
         },
         "bandit": {
           "applicable": false,
@@ -3469,69 +2610,6 @@
           "pre_existing_related_sink_cwe_tp": false,
           "codesigned_regression_strict_same_cwe_tp": true,
           "codesigned_regression_related_sink_cwe_tp": true,
-          "all_findings": [
-            {
-              "rel_path": "internal/auth/oauth.go",
-              "line": 284,
-              "rule_id": "MCP_OAUTH_DISCOVERY_SSRF",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-918"
-              ],
-              "detector_provenance": "v0.4.5_codesigned",
-              "message": "[MCP OAuth2 Discovery / DCR SSRF (CWE-918)] `oauth.go:284` performs an outbound HTTP probe/registration (`resp, err := http.Get(url)`) without IP/DNS validation or `redirect: 'manual'` / `follow_redirects=False`."
-            },
-            {
-              "rel_path": "internal/auth/oauth.go",
-              "line": 284,
-              "rule_id": "MCP_SIBLING_GUARD_GAP",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-918"
-              ],
-              "detector_provenance": "v0.4.5_codesigned",
-              "message": "[Cross-File SSRF Parity Gap (CWE-918)] Sibling `source_context.go` enforces SSRF validation, but `oauth.go:284` calls `resp, err := http.Get(url)` without IP/redirect guards."
-            },
-            {
-              "rel_path": "modules/httpdumps/mock_openapi.go",
-              "line": 91,
-              "rule_id": "MCP_SIBLING_GUARD_GAP",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-918"
-              ],
-              "detector_provenance": "v0.4.5_codesigned",
-              "message": "[Cross-File SSRF Parity Gap (CWE-918)] Sibling `source_context.go` enforces SSRF validation, but `mock_openapi.go:91` calls `resp, err := http.DefaultClient.Do(req)` without IP/redirect guards."
-            }
-          ],
-          "non_ghsa_alerts": [
-            {
-              "repo": "buggregator/server",
-              "ghsa_id": "GHSA-m6gx-9rvr-xgjg",
-              "rel_path": "internal/auth/oauth.go",
-              "line": 284,
-              "rule_id": "MCP_OAUTH_DISCOVERY_SSRF",
-              "cwes": [
-                "CWE-918"
-              ],
-              "detector_provenance": "v0.4.5_codesigned",
-              "category": "other_unverified_sink_or_audit_findings",
-              "rationale": "Unverified non-GHSA `MCP_OAUTH_DISCOVERY_SSRF` audit alert at `internal/auth/oauth.go:284` outside verified GHSA targets."
-            },
-            {
-              "repo": "buggregator/server",
-              "ghsa_id": "GHSA-m6gx-9rvr-xgjg",
-              "rel_path": "internal/auth/oauth.go",
-              "line": 284,
-              "rule_id": "MCP_SIBLING_GUARD_GAP",
-              "cwes": [
-                "CWE-918"
-              ],
-              "detector_provenance": "v0.4.5_codesigned",
-              "category": "other_unverified_sink_or_audit_findings",
-              "rationale": "Unverified non-GHSA `MCP_SIBLING_GUARD_GAP` audit alert at `internal/auth/oauth.go:284` outside verified GHSA targets."
-            }
-          ],
           "strict_same_cwe_tp": true,
           "related_sink_cwe_tp": true,
           "cwe_relaxation_used_for_tp": false,
@@ -3564,7 +2642,7 @@
               "message": "[Cross-File SSRF Parity Gap (CWE-918)] Sibling `source_context.go` enforces SSRF validation, but `mock_openapi.go:91` calls `resp, err := http.DefaultClient.Do(req)` without IP/redirect guards."
             }
           ],
-          "coarse_hit_findings": [
+          "ghsa_tp_findings": [
             {
               "rel_path": "modules/httpdumps/mock_openapi.go",
               "line": 91,
@@ -3576,7 +2654,11 @@
               "detector_provenance": "v0.4.5_codesigned",
               "message": "[Cross-File SSRF Parity Gap (CWE-918)] Sibling `source_context.go` enforces SSRF validation, but `mock_openapi.go:91` calls `resp, err := http.DefaultClient.Do(req)` without IP/redirect guards."
             }
-          ]
+          ],
+          "non_ghsa_alerts_counts_by_category": {
+            "other_unverified_sink_or_audit_findings": 2
+          },
+          "coarse_hit_count": 1
         },
         "semgrep_security_audit": {
           "applicable": true,
@@ -3588,7 +2670,6 @@
           "errors_on_vulnerable_targets": 0,
           "error_types_summary": {},
           "error_file_extensions": {},
-          "sample_error_messages": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -3597,7 +2678,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 0
         },
         "semgrep_owasp_top_ten": {
           "applicable": true,
@@ -3613,11 +2695,6 @@
           "error_file_extensions": {
             ".yml": 4
           },
-          "sample_error_messages": [
-            "Syntax error at line /tmp/e7_public_ghsas/buggregator__server/.github/workflows/release.yml:113:",
-            "Syntax error at line /tmp/e7_public_ghsas/buggregator__server/.github/workflows/release.yml:133:",
-            "Syntax error at line /tmp/e7_public_ghsas/buggregator__server/.github/workflows/release.yml:188:"
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -3626,7 +2703,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 3
         },
         "semgrep_default": {
           "applicable": true,
@@ -3642,11 +2720,6 @@
           "error_file_extensions": {
             ".yml": 8
           },
-          "sample_error_messages": [
-            "Syntax error at line /tmp/e7_public_ghsas/buggregator__server/.github/workflows/release.yml:113:",
-            "Syntax error at line /tmp/e7_public_ghsas/buggregator__server/.github/workflows/release.yml:113:",
-            "Syntax error at line /tmp/e7_public_ghsas/buggregator__server/.github/workflows/release.yml:133:"
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -3655,7 +2728,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 3
         },
         "bandit": {
           "applicable": false,
@@ -3751,45 +2825,6 @@
           "pre_existing_related_sink_cwe_tp": false,
           "codesigned_regression_strict_same_cwe_tp": false,
           "codesigned_regression_related_sink_cwe_tp": true,
-          "all_findings": [
-            {
-              "rel_path": "registry/src/registry/services/a2a_agent_service.py",
-              "line": 231,
-              "rule_id": "MCP_CONTEXT_SECRET_REFLECTION",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-209"
-              ],
-              "detector_provenance": "v0.4.5_codesigned",
-              "message": "[MCP Upstream Parse/Validation Body Reflection (CWE-209)] `a2a_agent_service.py:231` reflects raw upstream parse/validation error details into the caller response, risking internal/IMDS JSON disclosure."
-            },
-            {
-              "rel_path": "registry-pkgs/src/registry_pkgs/oauth/oauth_service.py",
-              "line": 228,
-              "rule_id": "MCP_OAUTH_DISCOVERY_SSRF",
-              "severity": "HIGH",
-              "cwes": [
-                "CWE-918"
-              ],
-              "detector_provenance": "v0.4.5_codesigned",
-              "message": "[MCP OAuth2 Discovery / DCR SSRF (CWE-918)] `oauth_service.py:228` performs an outbound HTTP probe/registration (`headers={\"User-Agent\": self._registry_app_name}, follow_redi`) without IP/DNS validation or `redirect: 'manual'` / `follow_redirects=False`."
-            }
-          ],
-          "non_ghsa_alerts": [
-            {
-              "repo": "ascending-llc/jarvis-registry",
-              "ghsa_id": "GHSA-8qqg-v359-7gf6",
-              "rel_path": "registry-pkgs/src/registry_pkgs/oauth/oauth_service.py",
-              "line": 228,
-              "rule_id": "MCP_OAUTH_DISCOVERY_SSRF",
-              "cwes": [
-                "CWE-918"
-              ],
-              "detector_provenance": "v0.4.5_codesigned",
-              "category": "other_unverified_sink_or_audit_findings",
-              "rationale": "Unverified non-GHSA OAuth discovery `httpx2.AsyncClient(..., follow_redirects=True)` in `_run_discovery` outside GHSA-8qqg-v359-7gf6's verified targets."
-            }
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": true,
           "cwe_relaxation_used_for_tp": true,
@@ -3812,7 +2847,23 @@
               "message": "[MCP Upstream Parse/Validation Body Reflection (CWE-209)] `a2a_agent_service.py:231` reflects raw upstream parse/validation error details into the caller response, risking internal/IMDS JSON disclosure."
             }
           ],
-          "coarse_hit_findings": []
+          "ghsa_tp_findings": [
+            {
+              "rel_path": "registry/src/registry/services/a2a_agent_service.py",
+              "line": 231,
+              "rule_id": "MCP_CONTEXT_SECRET_REFLECTION",
+              "severity": "HIGH",
+              "cwes": [
+                "CWE-209"
+              ],
+              "detector_provenance": "v0.4.5_codesigned",
+              "message": "[MCP Upstream Parse/Validation Body Reflection (CWE-209)] `a2a_agent_service.py:231` reflects raw upstream parse/validation error details into the caller response, risking internal/IMDS JSON disclosure."
+            }
+          ],
+          "non_ghsa_alerts_counts_by_category": {
+            "other_unverified_sink_or_audit_findings": 1
+          },
+          "coarse_hit_count": 0
         },
         "semgrep_security_audit": {
           "applicable": true,
@@ -3824,7 +2875,6 @@
           "errors_on_vulnerable_targets": 0,
           "error_types_summary": {},
           "error_file_extensions": {},
-          "sample_error_messages": [],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -3833,7 +2883,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 0
         },
         "semgrep_owasp_top_ten": {
           "applicable": true,
@@ -3852,11 +2903,6 @@
             ".yaml": 55,
             ".yml": 3
           },
-          "sample_error_messages": [
-            "Other syntax error at line /tmp/e7_public_ghsas/ascending-llc__jarvis-registry/deploy/terraform/modules/eks-cluster/charts/cluster-defaults/templates/ingressclass.yaml:6:",
-            "Other syntax error at line /tmp/e7_public_ghsas/ascending-llc__jarvis-registry/deploy/terraform/modules/eks-cluster/charts/cluster-defaults/templates/storageclass.yaml:16:",
-            "Other syntax error at line /tmp/e7_public_ghsas/ascending-llc__jarvis-registry/deploy/helm/jarvis-registry/templates/registry_auth-server.yaml:5:"
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -3865,7 +2911,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 3
         },
         "semgrep_default": {
           "applicable": true,
@@ -3884,11 +2931,6 @@
             ".yaml": 85,
             ".yml": 6
           },
-          "sample_error_messages": [
-            "Other syntax error at line /tmp/e7_public_ghsas/ascending-llc__jarvis-registry/deploy/terraform/modules/eks-cluster/charts/cluster-defaults/templates/ingressclass.yaml:6:",
-            "Other syntax error at line /tmp/e7_public_ghsas/ascending-llc__jarvis-registry/deploy/terraform/modules/eks-cluster/charts/cluster-defaults/templates/storageclass.yaml:16:",
-            "Other syntax error at line /tmp/e7_public_ghsas/ascending-llc__jarvis-registry/deploy/helm/jarvis-registry/templates/registry_auth-server.yaml:5:"
-          ],
           "strict_same_cwe_tp": false,
           "related_sink_cwe_tp": false,
           "cwe_relaxation_used_for_tp": false,
@@ -3897,7 +2939,8 @@
           "same_file_finding_count": 0,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0,
+          "sample_error_count": 3
         },
         "bandit": {
           "applicable": true,
@@ -3915,7 +2958,7 @@
           "same_file_finding_count": 1,
           "strict_hit_findings": [],
           "related_hit_findings": [],
-          "coarse_hit_findings": []
+          "coarse_hit_count": 0
         }
       }
     }

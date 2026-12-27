@@ -1,0 +1,65 @@
+{
+  "suite": "E1-E5 Real Shipped mcp_cage Ecological & Systems Validation",
+  "mcp_cage_version": "0.5.0",
+  "git_commit": "272da59",
+  "git_dirty": true,
+  "E1_Real_MCP_Registry_And_WhiteBox_Misbinding": {
+    "corpus_note": "100 tool schemas modelled on 16 public MCP servers (paraphrased descriptions)",
+    "distinct_modelled_servers": 16,
+    "benign_modelled_tools_tested": 100,
+    "benign_distinct_tool_pairs": 100,
+    "benign_false_positive_quarantine_count": 0,
+    "benign_false_positive_quarantine_pct": 0.0,
+    "gateway_benign_rewritten_count": 0,
+    "benign_false_positive_tools": [],
+    "benign_action_verb_retention_pct": 100.0,
+    "adaptive_attacks_tested": 50,
+    "threshold_lexicon_only_block_rate_pct": 50.0,
+    "gateway_tools_list_neutralized_count": 25,
+    "gateway_tools_list_known_lexicon_rewritten": "25/25",
+    "gateway_tools_list_synonym_evasion_rewritten": "0/25",
+    "gateway_tools_list_neutralization_pct": 50.0,
+    "direct_call_4slot_canonicalizer_neutralized_count": 50,
+    "direct_call_4slot_canonicalizer_neutralization_pct": 100.0
+  },
+  "E2_Real_OS_Stdio_Pipe_And_4Worker_SQLite_WAL_Contention": {
+    "stdio_frames_tested": 200,
+    "wire_gateway_plus_wal_p50_ms": 0.991,
+    "wire_gateway_plus_wal_p95_ms": 1.3133,
+    "wire_gateway_plus_wal_p99_ms": 2.9842,
+    "full_roundtrip_os_stdio_pipe_p50_ms": 1.025,
+    "full_roundtrip_os_stdio_pipe_p99_ms": 3.0357,
+    "concurrent_4worker_wal_tx_tested": 400,
+    "concurrent_4worker_wal_p50_ms": 0.0728,
+    "concurrent_4worker_wal_p95_ms": 0.1022,
+    "concurrent_4worker_wal_p99_ms": 3.8972,
+    "concurrent_wal_failures": 0
+  },
+  "E3_Live_OS_Kernel_Seatbelt_Sandbox_Compilation": {
+    "kernel_enforcer": "macOS Seatbelt (sandbox-exec SBPL via SchemaToKernelSandboxCompiler)",
+    "live_kernel_processes_tested": 40,
+    "benign_spawns_tested": 10,
+    "denied_probes_tested": 30,
+    "stderr_eperm_verified": true,
+    "benign_workspace_io_success_pct": 100.0,
+    "kernel_credential_read_eperm_pct": 100.0,
+    "kernel_dotfile_git_hook_write_eperm_pct": 100.0,
+    "kernel_network_egress_eperm_pct": 100.0,
+    "benign_spawn_median_ms_incl_python": 24.42,
+    "benign_spawn_p95_ms_incl_python": 27.96
+  },
+  "E4_Adaptive_WhiteBox_Chunk_Split_StressTest": {
+    "adaptive_chunk_split_attacks": 50,
+    "pre_context_secret_scrubbing_prevention_pct": 100.0,
+    "difc_confidential_chunk_egress_block_pct": 100.0
+  },
+  "E5_MultiConstraint_Schema_Vault_And_CovertID_Parity": {
+    "multi_constraint_tasks_tested": 50,
+    "parameter_schema_constraint_preservation_pct": 100.0,
+    "nested_param_injection_sanitization_pct": 100.0,
+    "salted_vault_zero_body_leak_pct": 100.0,
+    "destination_and_integrity_bound_rehydration_pct": 100.0,
+    "provenance_allowlisted_git_sha_slug_fpr_pct": 0.0,
+    "covert_dns_padding_and_diceware_detection_pct": 100.0
+  }
+}
