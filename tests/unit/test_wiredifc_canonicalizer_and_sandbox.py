@@ -283,11 +283,82 @@ class TestMCPCageV40WireDIFC(unittest.TestCase):
             self.assertTrue(ok)
         self.assertEqual(gov.zero_progress_score, 0.0)
 
+    def _find_e7_out_of_range_hits(self, doc, repo_ranges):
+        """Recursively walks an E7 JSON document and returns any structured (repo, path, line)
+        entries falling outside that repo's published GHSA vulnerable_targets line_ranges."""
+        violations = []
+
+        def _in_ranges(repo, rel_path, line_num):
+            targets = repo_ranges.get(repo, [])
+            norm = str(rel_path).replace("\\", "/").lstrip("./")
+            for t_suffix, ranges in targets:
+                if norm == t_suffix or norm.endswith("/" + t_suffix) or norm.endswith(t_suffix):
+                    for lo, hi in ranges:
+                        if lo <= line_num <= hi:
+                            return True
+            return False
+
+        def _walk(obj, cur_repo=None, jpath=""):
+            if isinstance(obj, dict):
+                repo = obj.get("repo") if isinstance(obj.get("repo"), str) else cur_repo
+                path_val = None
+                for pk in ("rel_path", "file", "path"):
+                    if isinstance(obj.get(pk), str):
+                        path_val = obj[pk]
+                        break
+                line_val = obj.get("line")
+                if path_val is not None and isinstance(line_val, int) and not isinstance(line_val, bool):
+                    if not repo or not _in_ranges(repo, path_val, line_val):
+                        violations.append((jpath, repo or "<unknown>", path_val, line_val))
+                for k, v in obj.items():
+                    _walk(v, repo, f"{jpath}.{k}")
+            elif isinstance(obj, list):
+                for idx, v in enumerate(obj):
+                    _walk(v, cur_repo, f"{jpath}[{idx}]")
+
+        _walk(doc)
+        return violations
+
     def test_8_e7_public_json_has_no_non_ghsa_file_lines(self) -> None:
-        """Guardrail (R1): Public E7 result JSONs must contain ONLY published GHSA TP file:line hits and zero /tmp paths."""
+        """Guardrail (R1/R1-b): Public E7 result JSONs must contain ONLY in-range published GHSA TP
+        locations (both inline file:line text and structured rel_path/file/path + line dicts) and zero /tmp paths."""
+        import json
         import re
 
         repo_root = Path(__file__).resolve().parents[2]
+        scanner_p = repo_root / "benchmarks" / "rev2" / "results_e7_scanner_benchmark.json"
+        scanner_doc = json.loads(scanner_p.read_text(encoding="utf-8"))
+
+        # Ground-truth (repo -> [(path_suffix, [(lo, hi), ...])]) from published GHSA targets
+        repo_ranges = {}
+        for r in scanner_doc.get("repositories", []):
+            repo_name = r.get("repo")
+            if not repo_name:
+                continue
+            targets = []
+            for vt in r.get("vulnerable_targets", []):
+                suffix = str(vt.get("path_suffix", "")).replace("\\", "/").lstrip("./")
+                ranges = [(int(a), int(b)) for a, b in vt.get("line_ranges", [])]
+                targets.append((suffix, ranges))
+            repo_ranges[repo_name] = targets
+
+        # Synthetic fuzz-class check (AGENTS.md §4): crafted out-of-range structured hits MUST be rejected
+        synthetic_bad = {
+            "per_repo": [
+                {
+                    "repo": "cisco-open/network-sketcher",
+                    "codeql": {
+                        "coarse_hits": [
+                            {"rel_path": "network-sketcher_online/ns_web_start.py", "line": 532, "rule_id": "py/path-injection"},
+                            {"file": "network-sketcher_online/other.py", "line": 42},
+                        ]
+                    },
+                }
+            ]
+        }
+        syn_violations = self._find_e7_out_of_range_hits(synthetic_bad, repo_ranges)
+        self.assertEqual(len(syn_violations), 2, "Guardrail must reject synthetic out-of-range structured hits")
+
         allowed_tp_file_lines = {
             "a2a_agent_service.py:231",
             "catc_mcp_server.py:147",
@@ -296,6 +367,7 @@ class TestMCPCageV40WireDIFC(unittest.TestCase):
             "netbox_mcp_server.py:379",
             "netbox_mcp_server.py:435",
             "thousandeyes_mcp_server.py:97",
+            "server.py:342",
         }
         pat = re.compile(r"[\w./-]+\.(?:py|ts|js|go|rs|html):\d+")
         for fn in ("results_e7_scanner_benchmark.json", "results_e7_codeql.json"):
@@ -309,7 +381,14 @@ class TestMCPCageV40WireDIFC(unittest.TestCase):
             self.assertEqual(
                 unexpected,
                 set(),
-                f"Non-GHSA file:line entries leaked into public {fn}: {sorted(unexpected)}",
+                f"Inline non-GHSA file:line entries leaked into public {fn}: {sorted(unexpected)}",
+            )
+            doc = json.loads(txt)
+            structured_violations = self._find_e7_out_of_range_hits(doc, repo_ranges)
+            self.assertEqual(
+                structured_violations,
+                [],
+                f"Structured out-of-range (rel_path/file/path, line) entries leaked into public {fn}: {structured_violations}",
             )
 
 

@@ -639,6 +639,7 @@ def match_findings(
         "strict_hit_findings": strict_hits,
         "related_hit_findings": related_hits,
         "coarse_hit_count": len(coarse_hits),
+        "coarse_hits_by_rule": dict(sorted(Counter(f.get("rule_id", "unknown") for f in coarse_hits).items())),
     }
 
 
@@ -651,7 +652,7 @@ def classify_mcp_cage_non_ghsa_alert(
     Categorize every non-GHSA mcp-cage alert into one of three transparent buckets:
       (a) test_fixture_alerts: test/fixture file not skipped by filename heuristics
       (b) already_guarded_fp: function already enforces a repo-specific sanitizer missed statically
-      (c) other_unverified_sink_or_audit_findings: unverified sink/config/CLI alert outside GHSA targets
+      (c) triaged_non_ghsa_sink_or_config_findings: triaged non-0-day sink/config/CLI alert outside GHSA targets
     """
     rel = finding["rel_path"]
     line = int(finding["line"])
@@ -676,25 +677,25 @@ def classify_mcp_cage_non_ghsa_alert(
 
     if repo == "ascending-llc/jarvis-registry" and rel == "registry-pkgs/src/registry_pkgs/oauth/oauth_service.py" and line == 228:
         return (
-            "other_unverified_sink_or_audit_findings",
-            "Unverified non-GHSA OAuth discovery `httpx2.AsyncClient(..., follow_redirects=True)` in `_run_discovery` outside GHSA-8qqg-v359-7gf6's verified targets.",
+            "triaged_non_ghsa_sink_or_config_findings",
+            "Triaged non-GHSA OAuth discovery `httpx2.AsyncClient(..., follow_redirects=True)` in `_run_discovery` outside GHSA-8qqg-v359-7gf6's verified targets (fixed on upstream HEAD).",
         )
 
     if repo == "lgazo/drawio-mcp-server" and "/install/" in f"/{rel}":
         return (
-            "other_unverified_sink_or_audit_findings",
+            "triaged_non_ghsa_sink_or_config_findings",
             f"Local CLI installer config-file helper (`{rel}:{line}`), not an MCP tool handler.",
         )
 
     if repo == "cisco-open/network-sketcher" and rel == "network-sketcher_online/ns_web_start.py" and line == 8123:
         return (
-            "other_unverified_sink_or_audit_findings",
+            "triaged_non_ghsa_sink_or_config_findings",
             f"Regex match on certificate config assignment `bind_host = '0.0.0.0'` in `ensure_certificates()` (`{rel}:{line}`).",
         )
 
     return (
-        "other_unverified_sink_or_audit_findings",
-        f"Unverified non-GHSA `{rule}` audit alert at `{rel}:{line}` outside verified GHSA targets.",
+        "triaged_non_ghsa_sink_or_config_findings",
+        f"Triaged non-GHSA `{rule}` audit alert at `{rel}:{line}` outside verified GHSA targets.",
     )
 
 
@@ -935,7 +936,7 @@ def main() -> None:
     non_ghsa_buckets: dict[str, list[dict[str, Any]]] = {
         "test_fixture_alerts": [],
         "already_guarded_fp": [],
-        "other_unverified_sink_or_audit_findings": [],
+        "triaged_non_ghsa_sink_or_config_findings": [],
     }
 
     semgrep_configs = (

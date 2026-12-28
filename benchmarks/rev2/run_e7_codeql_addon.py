@@ -260,7 +260,9 @@ def run_codeql_on_case(
             "coarse_file_cwe_hit": scored["coarse_file_cwe_hit"],
             "strict_hits": scored["strict_hit_findings"][:5],
             "related_hits": scored["related_hit_findings"][:5],
-            "coarse_hits_count": len(scored["coarse_hit_findings"]),
+            "coarse_hits": [],
+            "coarse_hits_count": scored["coarse_hit_count"],
+            "coarse_hits_by_rule": scored.get("coarse_hits_by_rule", {}),
             "top_rule_ids": Counter(f["rule_id"] for f in findings).most_common(5),
         }
 

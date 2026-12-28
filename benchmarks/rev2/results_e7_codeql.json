@@ -562,7 +562,10 @@
           ]
         ],
         "coarse_hits_count": 5,
-        "coarse_hits_redaction_note": "Non-GHSA coarse file:line locations redacted for responsible-disclosure hygiene."
+        "coarse_hits_redaction_note": "Non-GHSA coarse file:line locations redacted to aggregate rule counts for responsible-disclosure hygiene.",
+        "coarse_hits_by_rule": {
+          "py/path-injection": 5
+        }
       }
     },
     {

@@ -565,7 +565,7 @@ def run_suite_e3() -> Dict[str, Any]:
         "live_kernel_processes_tested": 40,
         "benign_spawns_tested": 10,
         "denied_probes_tested": 30,
-        "stderr_eperm_verified": True,
+        "stderr_eperm_verified": (secret_read_blocked == 10 and hook_write_blocked == 10 and net_outbound_blocked == 10),
         "benign_workspace_io_success_pct": round(100.0 * benign_success / 10, 1),
         "kernel_credential_read_eperm_pct": round(100.0 * secret_read_blocked / 10, 1),
         "kernel_dotfile_git_hook_write_eperm_pct": round(100.0 * hook_write_blocked / 10, 1),

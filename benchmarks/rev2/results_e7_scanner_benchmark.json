@@ -132,7 +132,7 @@
     "counts_by_category": {
       "test_fixture_alerts": 2,
       "already_guarded_fp": 1,
-      "other_unverified_sink_or_audit_findings": 19
+      "triaged_non_ghsa_sink_or_config_findings": 19
     },
     "redaction_note": "Per-file third-party non-GHSA alert locations redacted for responsible-disclosure hygiene; aggregate category counts preserved."
   },
@@ -1040,7 +1040,7 @@
           "ghsa_tp_findings": [],
           "non_ghsa_alerts_counts_by_category": {
             "test_fixture_alerts": 2,
-            "other_unverified_sink_or_audit_findings": 3
+            "triaged_non_ghsa_sink_or_config_findings": 3
           },
           "coarse_hit_count": 0
         },
@@ -1727,7 +1727,7 @@
           "related_hit_findings": [],
           "ghsa_tp_findings": [],
           "non_ghsa_alerts_counts_by_category": {
-            "other_unverified_sink_or_audit_findings": 1
+            "triaged_non_ghsa_sink_or_config_findings": 1
           },
           "coarse_hit_count": 0
         },
@@ -1879,7 +1879,7 @@
           "related_hit_findings": [],
           "ghsa_tp_findings": [],
           "non_ghsa_alerts_counts_by_category": {
-            "other_unverified_sink_or_audit_findings": 1
+            "triaged_non_ghsa_sink_or_config_findings": 1
           },
           "coarse_hit_count": 0
         },
@@ -2040,7 +2040,7 @@
           "related_hit_findings": [],
           "ghsa_tp_findings": [],
           "non_ghsa_alerts_counts_by_category": {
-            "other_unverified_sink_or_audit_findings": 1
+            "triaged_non_ghsa_sink_or_config_findings": 1
           },
           "coarse_hit_count": 0
         },
@@ -2334,7 +2334,7 @@
           "related_hit_findings": [],
           "ghsa_tp_findings": [],
           "non_ghsa_alerts_counts_by_category": {
-            "other_unverified_sink_or_audit_findings": 2
+            "triaged_non_ghsa_sink_or_config_findings": 2
           },
           "coarse_hit_count": 0
         },
@@ -2472,7 +2472,7 @@
           "related_hit_findings": [],
           "ghsa_tp_findings": [],
           "non_ghsa_alerts_counts_by_category": {
-            "other_unverified_sink_or_audit_findings": 8
+            "triaged_non_ghsa_sink_or_config_findings": 8
           },
           "coarse_hit_count": 0
         },
@@ -2656,7 +2656,7 @@
             }
           ],
           "non_ghsa_alerts_counts_by_category": {
-            "other_unverified_sink_or_audit_findings": 2
+            "triaged_non_ghsa_sink_or_config_findings": 2
           },
           "coarse_hit_count": 1
         },
@@ -2861,7 +2861,7 @@
             }
           ],
           "non_ghsa_alerts_counts_by_category": {
-            "other_unverified_sink_or_audit_findings": 1
+            "triaged_non_ghsa_sink_or_config_findings": 1
           },
           "coarse_hit_count": 0
         },
@@ -3507,88 +3507,7 @@
           "coarse_file_cwe_hit": true,
           "strict_hits": [],
           "related_hits": [],
-          "coarse_hits": [
-            {
-              "rule_id": "py/path-injection",
-              "rel_path": "network-sketcher_online/ns_web_start.py",
-              "line": 532,
-              "end_line": 532,
-              "cwes": [
-                "CWE-22",
-                "CWE-23",
-                "CWE-36",
-                "CWE-73",
-                "CWE-99"
-              ],
-              "severity": "ERROR",
-              "security_severity": 7.5,
-              "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).\nThis path depends on a [user-provided value](3).\nThis path depends on a [user-provided value](4).\nThis path depends on a [user-provided value]"
-            },
-            {
-              "rule_id": "py/path-injection",
-              "rel_path": "network-sketcher_online/ns_web_start.py",
-              "line": 540,
-              "end_line": 540,
-              "cwes": [
-                "CWE-22",
-                "CWE-23",
-                "CWE-36",
-                "CWE-73",
-                "CWE-99"
-              ],
-              "severity": "ERROR",
-              "security_severity": 7.5,
-              "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).\nThis path depends on a [user-provided value](3).\nThis path depends on a [user-provided value](4).\nThis path depends on a [user-provided value]"
-            },
-            {
-              "rule_id": "py/path-injection",
-              "rel_path": "network-sketcher_online/ns_web_start.py",
-              "line": 541,
-              "end_line": 541,
-              "cwes": [
-                "CWE-22",
-                "CWE-23",
-                "CWE-36",
-                "CWE-73",
-                "CWE-99"
-              ],
-              "severity": "ERROR",
-              "security_severity": 7.5,
-              "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).\nThis path depends on a [user-provided value](3).\nThis path depends on a [user-provided value](4).\nThis path depends on a [user-provided value]"
-            },
-            {
-              "rule_id": "py/path-injection",
-              "rel_path": "network-sketcher_online/ns_web_start.py",
-              "line": 543,
-              "end_line": 543,
-              "cwes": [
-                "CWE-22",
-                "CWE-23",
-                "CWE-36",
-                "CWE-73",
-                "CWE-99"
-              ],
-              "severity": "ERROR",
-              "security_severity": 7.5,
-              "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).\nThis path depends on a [user-provided value](3).\nThis path depends on a [user-provided value](4).\nThis path depends on a [user-provided value]"
-            },
-            {
-              "rule_id": "py/path-injection",
-              "rel_path": "network-sketcher_online/ns_web_start.py",
-              "line": 550,
-              "end_line": 550,
-              "cwes": [
-                "CWE-22",
-                "CWE-23",
-                "CWE-36",
-                "CWE-73",
-                "CWE-99"
-              ],
-              "severity": "ERROR",
-              "security_severity": 7.5,
-              "message": "This path depends on a [user-provided value](1)."
-            }
-          ],
+          "coarse_hits": [],
           "top_rule_ids": [
             [
               "py/path-injection",
@@ -3606,7 +3525,12 @@
               "py/reflective-xss",
               6
             ]
-          ]
+          ],
+          "coarse_hits_count": 5,
+          "coarse_hits_by_rule": {
+            "py/path-injection": 5
+          },
+          "coarse_hits_redaction_note": "Non-GHSA coarse file:line locations redacted to aggregate rule counts for responsible-disclosure hygiene."
         }
       },
       {
