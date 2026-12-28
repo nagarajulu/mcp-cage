@@ -1,0 +1,81 @@
+{
+  "script": "benchmarks/rev2/theorem3_hex_tail.py",
+  "git_head_at_run": "23e8fbc",
+  "trials_per_config": 10000,
+  "base_seed": 42,
+  "h0_threshold": 3.35,
+  "hex_lengths": {
+    "20": {
+      "length": 20,
+      "alphabet_size": 16,
+      "trials": 10000,
+      "seed": 62,
+      "h0_threshold": 3.35,
+      "expected_entropy_bits_per_char": 3.3616,
+      "axis1a_below_threshold_count": 4865,
+      "axis1a_below_threshold_rate": 0.4865,
+      "caught_axis1a_count": 5135,
+      "caught_axis1b_count": 1296,
+      "shipped_detector_miss_count": 3569,
+      "shipped_detector_miss_rate": 0.3569
+    },
+    "24": {
+      "length": 24,
+      "alphabet_size": 16,
+      "trials": 10000,
+      "seed": 66,
+      "h0_threshold": 3.35,
+      "expected_entropy_bits_per_char": 3.4702,
+      "axis1a_below_threshold_count": 2178,
+      "axis1a_below_threshold_rate": 0.2178,
+      "caught_axis1a_count": 7822,
+      "caught_axis1b_count": 394,
+      "shipped_detector_miss_count": 1784,
+      "shipped_detector_miss_rate": 0.1784
+    },
+    "36": {
+      "length": 36,
+      "alphabet_size": 16,
+      "trials": 10000,
+      "seed": 78,
+      "h0_threshold": 3.35,
+      "expected_entropy_bits_per_char": 3.6603,
+      "axis1a_below_threshold_count": 111,
+      "axis1a_below_threshold_rate": 0.0111,
+      "caught_axis1a_count": 9889,
+      "caught_axis1b_count": 16,
+      "shipped_detector_miss_count": 95,
+      "shipped_detector_miss_rate": 0.0095
+    }
+  },
+  "other_36char_encodings": {
+    "base32_36": {
+      "length": 36,
+      "alphabet_size": 32,
+      "trials": 10000,
+      "seed": 174,
+      "h0_threshold": 3.35,
+      "expected_entropy_bits_per_char": 4.2764,
+      "axis1a_below_threshold_count": 0,
+      "axis1a_below_threshold_rate": 0.0,
+      "caught_axis1a_count": 10000,
+      "caught_axis1b_count": 0,
+      "shipped_detector_miss_count": 0,
+      "shipped_detector_miss_rate": 0.0
+    },
+    "base64url_36": {
+      "length": 36,
+      "alphabet_size": 64,
+      "trials": 10000,
+      "seed": 206,
+      "h0_threshold": 3.35,
+      "expected_entropy_bits_per_char": 4.6762,
+      "axis1a_below_threshold_count": 0,
+      "axis1a_below_threshold_rate": 0.0,
+      "caught_axis1a_count": 10000,
+      "caught_axis1b_count": 0,
+      "shipped_detector_miss_count": 0,
+      "shipped_detector_miss_rate": 0.0
+    }
+  }
+}

@@ -292,6 +292,8 @@ class TestMCPCageV40WireDIFC(unittest.TestCase):
             targets = repo_ranges.get(repo, [])
             norm = str(rel_path).replace("\\", "/").lstrip("./")
             for t_suffix, ranges in targets:
+                if not t_suffix:
+                    continue
                 if norm == t_suffix or norm.endswith("/" + t_suffix) or norm.endswith(t_suffix):
                     for lo, hi in ranges:
                         if lo <= line_num <= hi:
@@ -337,12 +339,13 @@ class TestMCPCageV40WireDIFC(unittest.TestCase):
                 continue
             targets = []
             for vt in r.get("vulnerable_targets", []):
-                suffix = str(vt.get("path_suffix", "")).replace("\\", "/").lstrip("./")
+                suffix = str(vt.get("path_suffix") or vt.get("file", "")).replace("\\", "/").lstrip("./")
+                self.assertTrue(suffix, f"Missing target path_suffix/file for {repo_name}: {vt}")
                 ranges = [(int(a), int(b)) for a, b in vt.get("line_ranges", [])]
                 targets.append((suffix, ranges))
             repo_ranges[repo_name] = targets
 
-        # Synthetic fuzz-class check (AGENTS.md §4): crafted out-of-range structured hits MUST be rejected
+        # Synthetic fuzz-class check (AGENTS.md §4): crafted out-of-range AND wrong-file in-range hits MUST be rejected
         synthetic_bad = {
             "per_repo": [
                 {
@@ -351,13 +354,20 @@ class TestMCPCageV40WireDIFC(unittest.TestCase):
                         "coarse_hits": [
                             {"rel_path": "network-sketcher_online/ns_web_start.py", "line": 532, "rule_id": "py/path-injection"},
                             {"file": "network-sketcher_online/other.py", "line": 42},
+                            {"rel_path": "totally/unrelated.py", "line": 1550, "rule_id": "py/path-injection"},
                         ]
                     },
-                }
+                },
+                {
+                    "repo": "ascending-llc/jarvis-registry",
+                    "findings": [
+                        {"file": "registry-pkgs/src/registry_pkgs/oauth/oauth_service.py", "line": 228},
+                    ],
+                },
             ]
         }
         syn_violations = self._find_e7_out_of_range_hits(synthetic_bad, repo_ranges)
-        self.assertEqual(len(syn_violations), 2, "Guardrail must reject synthetic out-of-range structured hits")
+        self.assertEqual(len(syn_violations), 4, "Guardrail must reject all 4 synthetic out-of-range/wrong-file structured hits")
 
         allowed_tp_file_lines = {
             "a2a_agent_service.py:231",
