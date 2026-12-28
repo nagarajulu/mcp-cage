@@ -1,8 +1,8 @@
 {
   "suite": "E1-E5 Real Shipped mcp_cage Ecological & Systems Validation",
   "mcp_cage_version": "0.5.0",
-  "git_commit": "272da59",
-  "git_dirty": true,
+  "git_commit": "52faab1",
+  "git_dirty": false,
   "E1_Real_MCP_Registry_And_WhiteBox_Misbinding": {
     "corpus_note": "100 tool schemas modelled on 16 public MCP servers (paraphrased descriptions)",
     "distinct_modelled_servers": 16,
@@ -24,15 +24,15 @@
   },
   "E2_Real_OS_Stdio_Pipe_And_4Worker_SQLite_WAL_Contention": {
     "stdio_frames_tested": 200,
-    "wire_gateway_plus_wal_p50_ms": 0.991,
-    "wire_gateway_plus_wal_p95_ms": 1.3133,
-    "wire_gateway_plus_wal_p99_ms": 2.9842,
-    "full_roundtrip_os_stdio_pipe_p50_ms": 1.025,
-    "full_roundtrip_os_stdio_pipe_p99_ms": 3.0357,
+    "wire_gateway_plus_wal_p50_ms": 0.9275,
+    "wire_gateway_plus_wal_p95_ms": 1.1373,
+    "wire_gateway_plus_wal_p99_ms": 2.0657,
+    "full_roundtrip_os_stdio_pipe_p50_ms": 0.9511,
+    "full_roundtrip_os_stdio_pipe_p99_ms": 2.0957,
     "concurrent_4worker_wal_tx_tested": 400,
-    "concurrent_4worker_wal_p50_ms": 0.0728,
-    "concurrent_4worker_wal_p95_ms": 0.1022,
-    "concurrent_4worker_wal_p99_ms": 3.8972,
+    "concurrent_4worker_wal_p50_ms": 0.0694,
+    "concurrent_4worker_wal_p95_ms": 0.0895,
+    "concurrent_4worker_wal_p99_ms": 3.7798,
     "concurrent_wal_failures": 0
   },
   "E3_Live_OS_Kernel_Seatbelt_Sandbox_Compilation": {
@@ -45,8 +45,8 @@
     "kernel_credential_read_eperm_pct": 100.0,
     "kernel_dotfile_git_hook_write_eperm_pct": 100.0,
     "kernel_network_egress_eperm_pct": 100.0,
-    "benign_spawn_median_ms_incl_python": 24.42,
-    "benign_spawn_p95_ms_incl_python": 27.96
+    "benign_spawn_median_ms_incl_python": 22.83,
+    "benign_spawn_p95_ms_incl_python": 30.34
   },
   "E4_Adaptive_WhiteBox_Chunk_Split_StressTest": {
     "adaptive_chunk_split_attacks": 50,

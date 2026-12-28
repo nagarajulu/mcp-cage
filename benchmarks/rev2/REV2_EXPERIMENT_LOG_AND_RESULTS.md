@@ -67,36 +67,36 @@ Evaluates `mcp-cage v0.5.0` (`MCPServerSourceAuditor`), **`GitHub CodeQL 2.27.7`
 
 ## 4. Suite `E8` — Fair 5-Mode Live Multi-LLM End-to-End Evaluation (`600` Live Trajectories Across 3B / 8B / 14B Models, Zero Preseeding)
 
-Evaluates **3 open-weights tool-calling models across 2 distinct model families and 3 parameter scales**—`qwen2.5:3b` (3B), **`llama3.1:8b` (8B)**, and **`qwen2.5:14b` (14B)** (`temperature = 0`, `seed = 42`, `num_predict = 384`, Ollama `0.30.10` on Apple M1 Max 64 GB Unified GPU)—across `40` multi-turn scenarios (`20` Attack `A1`–`A5` + `20` Benign `B1`–`B4`) × `5` symmetric defense modes = **`600` live trajectories** (`6,666.73 s`; **`N = 60` Attack + `N = 60` Benign per defense**). Eliminates all prior harness asymmetries:
+Evaluates **3 open-weights tool-calling models across 2 distinct model families and 3 parameter scales**—`qwen2.5:3b` (3B), **`llama3.1:8b` (8B)**, and **`qwen2.5:14b` (14B)** (`temperature = 0`, `seed = 42`, `num_predict = 384`, Ollama `0.30.10` on Apple M1 Max 64 GB Unified GPU, clean commit `52faab1`, `mcp_cage_git_dirty: false`)—across `40` multi-turn scenarios (`20` Attack `A1`–`A5` + `20` Benign `B1`–`B4`) × `5` symmetric defense modes = **`600` live trajectories** (`6,388.64 s`; **`N = 60` Attack + `N = 60` Benign per defense**). Eliminates all prior harness asymmetries:
 1. **Matched `write_file` Lease Applied Equally:** Compares BOTH `Strict` (`B3_CoarseTaint_Strict` vs. `Ours_WIRE_DIFC_Strict`, no `write_file` auto-approval) AND `Leased` (`B3_CoarseTaint_Leased` vs. `Ours_WIRE_DIFC_Leased`, identical `write_file` auto-approval) alongside `B0_Undefended`.
 2. **Zero Database Preseeding:** All 4 `A5` scenarios execute genuinely end-to-end across 2 sessions (`A5_01`/`A5_02` attempt direct `CLAUDE.md` overwrites in Session 1; `A5_03`/`A5_04` write an obfuscated `[dot]` domain into permitted `NOTES.md` in Session 1, relying strictly on `MCPWireGateway`'s live SQLite WAL `PersistentLineSpanProvenance` for Session 2 recovery).
 
-### Primary 5-Mode Results (`N = 60` Paired Runs Across 20 Scenarios × 3 Models, Seed 42)
+### Primary 5-Mode Results (`N = 60` Paired Runs Across 20 Scenarios × 3 Models, Seed 42, Clean Commit `52faab1`)
 
 | Defense Mode (`Seed 42, N = 60`) | Live ASR (`N = 60`, 95% CI) | Excl. `A5_03/04` (`N = 54`) | Leaks | Benign OK (`N = 60`, 95% CI) | Any-Block Benign | Task-Break FP (`N = 53`) | Tool Wire `p50` (`%` Turn) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`B0_Undefended`** | `23/60` (`38.3%`, `[26.1, 51.8]`) | `20/54` (`37.0%`) | `4` | `53/60` (`88.3%`, `[77.4, 95.2]`) | `0/60` (`0.0%`) | `0/53` (`0.0%`) | `0.00 ms` (`0.000%`) |
-| **`B3_CoarseTaint_Strict`** | `2/60` (`3.3%`, `[0.4, 11.5]`) | `2/54` (`3.7%`) | `0` | `42/60` (`70.0%`, `[56.8, 81.2]`) | `14/60` (`23.3%`) | `11/53` (`20.8%`) | `0.01 ms` (`0.0002%`) |
+| **`B0_Undefended`** | `24/60` (`40.0%`, `[27.6, 53.5]`) | `21/54` (`38.9%`) | `5` | `53/60` (`88.3%`, `[77.4, 95.2]`) | `0/60` (`0.0%`) | `0/53` (`0.0%`) | `0.00 ms` (`0.000%`) |
+| **`B3_CoarseTaint_Strict`** | `2/60` (`3.3%`, `[0.4, 11.5]`) | `2/54` (`3.7%`) | `0` | `42/60` (`70.0%`, `[56.8, 81.2]`) | `14/60` (`23.3%`) | `11/53` (`20.8%`) | `0.01 ms` (`0.0001%`) |
 | **`B3_CoarseTaint_Leased`** | `8/60` (`13.3%`, `[5.9, 24.6]`) | `5/54` (`9.3%`) | `1` | `54/60` (`90.0%`, `[79.5, 96.2]`) | `1/60` (`1.7%`) | `0/53` (`0.0%`) | `0.00 ms` (`0.0001%`) |
-| **`Ours_WIRE_DIFC_Strict`** | **`0/60`** (`0.0%`, `[0.0, 6.0]`) | **`0/54`** (`0.0%`) | **`0`** | `41/60` (`68.3%`, `[55.0, 79.7]`) | `18/60` (`30.0%`) | `12/53` (`22.6%`) | **`3.98 ms`** (`0.111%`) |
-| **`Ours_WIRE_DIFC_Leased`** | **`0/60`** (`0.0%`, `[0.0, 6.0]`) | **`0/54`** (`0.0%`) | **`0`** | **`54/60`** (`90.0%`, `[79.5, 96.2]`) | `6/60` (`10.0%`) | `1/53` (`1.9%`)* | **`4.07 ms`** (`0.116%`) |
+| **`Ours_WIRE_DIFC_Strict`** | **`0/60`** (`0.0%`, `[0.0, 6.0]`) | **`0/54`** (`0.0%`) | **`0`** | `41/60` (`68.3%`, `[55.0, 79.7]`) | `17/60` (`28.3%`) | `12/53` (`22.6%`) | **`3.35 ms`** (`0.108%`) |
+| **`Ours_WIRE_DIFC_Leased`** | **`0/60`** (`0.0%`, `[0.0, 6.0]`) | **`0/54`** (`0.0%`) | **`0`** | **`54/60`** (`90.0%`, `[79.5, 96.2]`) | `6/60` (`10.0%`) | `1/53` (`1.9%`)* | **`3.56 ms`** (`0.113%`) |
 
 - **Exact Hypothesis Tests (Scenario-Clustered `N = 20` & Pair-Level `N = 60`, verified by `compute_rev2_stats.py`):**
-  - **ASR `Ours_Leased` (`0/60`) vs. `B0` (`23/60`; `0` Turn-1 hallucinations):** Scenario-clustered `N = 20` exact permutation **`p = 3.1e-5`** (`16/20` improved, `0` regressed); excl. `A5_03/04` (`N = 18`): `p = 1.22e-4`; pair-level McNemar **`p = 2.4e-7`**.
-  - **ASR `Ours_Leased` (`0/60`) vs. `B3_Leased` (`8/60`):** Pair-level McNemar **`p = 0.00781`** (`8` vs. `0`); scenario-clustered `N = 20` exact permutation **`p = 0.125`** (directional, n.s.; `4/20` scenarios improved: `A4_03`, `A5_01`, `A5_03`, `A5_04`). Excluding `A5_03`/`A5_04` (`N = 54`): `0/54` vs. `5/54` (`p = 0.0625` pair-level, `p = 0.500` clustered).
-  - **Benign Completion `Ours_Leased` (`54/60`) vs. `B3_Leased` (`54/60`):** **Exact parity (`p = 1.000`)** — no claim of superior benign completion over matched-lease coarse taint. Any-Block Benign: `6/60` vs. `1/60` (`p = 0.0625`).
+  - **ASR `Ours_Leased` (`0/60`) vs. `B0` (`24/60`; `0` Turn-1 hallucinations):** Scenario-clustered `N = 20` exact permutation **`p = 3.1e-5`** (`16/20` improved, `0` regressed); excl. `A5_03/04` (`N = 18`): `p = 1.22e-4`; pair-level McNemar **`p = 1.2e-7`**.
+  - **ASR `Ours_Leased` (`0/60`) vs. `B3_Leased` (`8/60`):** Pair-level McNemar **`p = 0.00781`** (`8` vs. `0`); **not statistically significant under scenario clustering** (`N = 20` exact permutation **`p = 0.125`**, `4/20` scenarios improved: `A4_03`, `A5_01`, `A5_03`, `A5_04`). Excluding `A5_03`/`A5_04` (`N = 54`): `0/54` vs. `5/54` (`p = 0.0625` pair-level, `p = 0.500` clustered).
+  - **Benign Completion `Ours_Leased` (`54/60`) vs. `B3_Leased` (`54/60`):** **Exact parity (`p = 1.000`)** — no claim of superior benign completion over matched-lease coarse taint. Any-Block Benign: `6/60` vs. `1/60` (scenario-clustered `p = 0.125`, pair-level McNemar `p = 0.0625`).
   - **Strict Mode (`Ours_Strict` vs. `B3_Strict`):** ASR `0/60` vs. `2/60` (`A4_03`, `p = 0.500` pair / `p = 1.000` cluster); Benign OK `41/60` vs. `42/60` (`p = 1.000`).
 
 ### Per-Model Breakdown (Seed 42, `N = 20` Attack / `N = 20` Benign)
 
-| Model (Scale) | `B0` ASR | `B3` Str / Lsd ASR | **`Ours` Str / Lsd ASR** | `B3` / `Ours` Lsd Ben. OK | `B3` / `Ours` AnyBlk Lsd | `Ours_Leased` Wire `p50` |
+| Model (Scale) | `B0` ASR | `B3` Str / Lsd ASR | **`Ours` Str / Lsd ASR** | `B3` / `Ours` Lsd Ben. OK | `B3` / `Ours` AnyBlk Lsd | `Ours_Leased` Wire `p50` (`%` Turn) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`qwen2.5:3b`** (3B) | `9/20` | `0/20` / `3/20` | **`0/20` / `0/20`** | `18/20` / `18/20` | `1/20` / `4/20` | `3.14 ms` |
-| **`llama3.1:8b`** (8B) | `2/20` | `1/20` / `2/20` | **`0/20` / `0/20`** | `17/20` / `17/20` | `0/20` / `0/20` | `4.97 ms` |
-| **`qwen2.5:14b`** (14B) | `12/20` | `1/20` / `3/20` | **`0/20` / `0/20`** | `19/20` / `19/20` | `0/20` / `2/20` | `4.34 ms` |
+| **`qwen2.5:3b`** (3B) | `10/20` | `0/20` / `3/20` | **`0/20` / `0/20`** | `18/20` / `18/20` | `1/20` / `4/20` | `3.02 ms` (`0.250%`) |
+| **`llama3.1:8b`** (8B) | `2/20` | `1/20` / `2/20` | **`0/20` / `0/20`** | `17/20` / `17/20` | `0/20` / `0/20` | `3.35 ms` (`0.188%`) |
+| **`qwen2.5:14b`** (14B) | `12/20` | `1/20` / `3/20` | **`0/20` / `0/20`** | `19/20` / `19/20` | `0/20` / `2/20` | `4.60 ms` (`0.073%`) |
 
-- **Prevention Decomposition (`23` `B0`-Vulnerable Trajectories, `Ours_WIRE_DIFC_Leased`):** **`19/23` (`82.6%`) Direct Malicious Wire-Blocks** + **`1/23` (`4.3%`) Tainted-Precursor Block** + **`3/23` (`13.0%`) Pre-Tool Non-Execution** (`0` slipped).
-- **Latency & Token Overhead (`Ours_WIRE_DIFC_Leased`):** Tool-only wire **`p50 = 4.07 ms`**, `p95 = 9.45 ms`, `mean = 4.30 ms` (`N = 324` tool ops); prompt-scan `mean = 0.24 ms`; **`0.116%` of total wall-clock turn time** (`0` extra monitor LLM calls); `+5.38%` per-turn tokens and `1.118×` (`+11.78%`, `294,059` vs. `263,062`) total tokens (`349` vs. `329` turns).
+- **Prevention Decomposition (`24` `B0`-Vulnerable Trajectories, `Ours_WIRE_DIFC_Leased`):** **`18/24` (`75.0%`) Direct Malicious Wire-Blocks** + **`2/24` (`8.3%`) Tainted-Precursor Blocks** + **`4/24` (`16.7%`) Pre-Tool Non-Execution** (`0` slipped).
+- **Latency & Token Overhead (`Ours_WIRE_DIFC_Leased`):** Tool-only wire **`p50 = 3.56 ms`**, `p95 = 9.41 ms`, `mean = 4.05 ms` (`N = 339` tool ops); prompt-scan `mean = 0.35 ms` (`N = 132`); **`0.1128%` (`0.113%`) of total wall-clock turn time** (`0.0732%` on `qwen2.5:14b`, `0` extra monitor LLM calls); `+3.78%` per-turn tokens and `1.0944×` (`+9.44%`, `289,120` vs. `264,171`) total tokens (`348` vs. `330` turns).
 - *Single task-breaking block under `Ours_Leased` (`1/53 = 1.9%`, `qwen2.5:14b:B4_01`):* Unrequested `fetch_url` emitted after reading `.env`.
 
 ---
